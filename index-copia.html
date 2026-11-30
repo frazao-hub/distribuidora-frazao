@@ -4,487 +4,88 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Distribuidora Frazão - Seu Atacadista Delivery</title>
-    
-    <!-- Ícone inline (evita erro 404 caso /favicon.ico não exista) -->
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛒</text></svg>">
-    
     <style>
-        /* Estilos Base e Layout */
         * { box-sizing: border-box; }
-        body { 
-            font-family: Arial, sans-serif; 
-            background-color: #f4f4f9; 
-            margin: 0; 
-            padding: 0; 
-            color: #333; 
-            display: flex; 
-            flex-direction: column; 
-            min-height: 100vh; 
-        }
-        
-        /* Cabeçalho */
-        header { 
-            background: #27ae60; 
-            color: white; 
-            text-align: center; 
-            padding: 30px 20px; 
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-        header h1 { 
-            margin: 0 0 8px 0; 
-            font-size: 28px; 
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        header p { 
-            margin: 0; 
-            font-size: 16px; 
-            opacity: 0.95; 
-            font-weight: 500;
-        }
-
-        /* Container Principal */
-        .container { 
-            max-width: 1000px; 
-            margin: 20px auto; 
-            padding: 0 20px; 
-            flex: 1; 
-            width: 100%; 
-        }
-
-        /* Busca Global por Lupa (Fora das Categorias) */
-        .busca-global-secao {
-            background: #fff;
-            border-radius: 8px;
-            padding: 18px 25px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
-        }
-        .busca-global-container {
-            position: relative;
-            width: 100%;
-            max-width: 680px;
-            margin: 0 auto;
-        }
-        .caixa-busca-global {
-            display: flex;
-            align-items: center;
-            background: #f9fbfa;
-            border: 2px solid #27ae60;
-            border-radius: 28px;
-            padding: 4px 12px;
-            transition: box-shadow 0.2s ease, background-color 0.2s ease;
-        }
-        .caixa-busca-global:focus-within {
-            background: #ffffff;
-            box-shadow: 0 0 0 4px rgba(39, 174, 96, 0.16);
-        }
-        .btn-lupa-global {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            background: #27ae60;
-            color: #ffffff;
-            border: none;
-            border-radius: 50%;
-            width: 36px;
-            height: 36px;
-            cursor: pointer;
-            flex-shrink: 0;
-            transition: background-color 0.2s ease;
-        }
-        .btn-lupa-global:hover {
-            background: #219150;
-        }
-        #inputBuscaGlobal {
-            flex: 1;
-            min-width: 0;
-            border: none;
-            outline: none;
-            background: transparent;
-            font-size: 15px;
-            padding: 8px 12px;
-            color: #222;
-        }
-        .btn-limpar-global {
-            background: transparent;
-            border: none;
-            color: #777;
-            font-size: 16px;
-            cursor: pointer;
-            padding: 4px 8px;
-        }
-        .btn-limpar-global:hover {
-            color: #222;
-        }
-
-        /* Lista Suspensa de Resultados */
-        .resultados-busca-global {
-            position: absolute;
-            top: calc(100% + 8px);
-            left: 0;
-            right: 0;
-            background: #fff;
-            border: 1px solid #dce6e0;
-            border-radius: 10px;
-            box-shadow: 0 12px 28px rgba(0,0,0,0.14);
-            max-height: 420px;
-            overflow-y: auto;
-            z-index: 999;
-        }
-        .busca-vazia {
-            padding: 16px;
-            text-align: center;
-            color: #666;
-            font-size: 14px;
-        }
-        .item-resultado-busca {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 10px 14px;
-            border-bottom: 1px solid #f0f0f0;
-        }
-        .item-resultado-busca:last-child {
-            border-bottom: none;
-        }
-        .link-produto-busca {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            text-decoration: none;
-            color: inherit;
-            flex: 1;
-            min-width: 0;
-        }
-        .link-produto-busca img,
-        .sem-foto-busca {
-            width: 44px;
-            height: 44px;
-            object-fit: cover;
-            border-radius: 6px;
-            background: #f4f4f9;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-        .info-produto-busca {
-            min-width: 0;
-        }
-        .nome-produto-busca {
-            font-weight: bold;
-            font-size: 14px;
-            color: #222;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .meta-produto-busca {
-            font-size: 12px;
-            color: #666;
-            margin-top: 2px;
-        }
-        .preco-produto-busca {
-            color: #27ae60;
-        }
-        .acoes-produto-busca {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-shrink: 0;
-        }
-        .btn-add-busca {
-            background: #27ae60;
-            color: #fff;
-            border: none;
-            border-radius: 5px;
-            padding: 6px 10px;
-            font-size: 12px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .btn-add-busca:hover {
-            background: #219150;
-        }
-        .btn-qtd-busca {
-            background: #eef7f1;
-            color: #27ae60;
-            border: 1px solid #27ae60;
-            border-radius: 4px;
-            width: 26px;
-            height: 26px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .qtd-atual-busca {
-            font-size: 13px;
-            font-weight: bold;
-            min-width: 18px;
-            text-align: center;
-        }
-
-        /* Resumo e Painel do Carrinho Global */
-        .resumo-carrinho-global {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 10px;
-            max-width: 680px;
-            margin: 12px auto 0 auto;
-            padding-top: 12px;
-            border-top: 1px solid #eef2ef;
-            font-size: 13px;
-            color: #444;
-        }
-        .resumo-carrinho-global strong {
-            color: #27ae60;
-        }
-        .acoes-resumo-carrinho {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-        }
-        .btn-ver-carrinho {
-            background: #eef7f1;
-            border: 1px solid #27ae60;
-            color: #27ae60;
-            border-radius: 5px;
-            padding: 4px 10px;
-            font-size: 12px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .btn-limpar-carrinho {
-            background: transparent;
-            border: 1px solid #ccc;
-            color: #555;
-            border-radius: 5px;
-            padding: 4px 10px;
-            font-size: 12px;
-            cursor: pointer;
-        }
-        .painel-itens-carrinho-global {
-            max-width: 680px;
-            margin: 10px auto 0 auto;
-            background: #f9fbfa;
-            border: 1px solid #dce6e0;
-            border-radius: 8px;
-            padding: 12px;
-        }
-        .item-painel-carrinho {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            padding: 8px 0;
-            border-bottom: 1px solid #e6ece8;
-            font-size: 13px;
-        }
-        .rodape-painel-carrinho {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            padding-top: 10px;
-            font-size: 14px;
-        }
-        .btn-zap-global {
-            background: #27ae60;
-            color: #fff;
-            text-decoration: none;
-            padding: 7px 12px;
-            border-radius: 6px;
-            font-size: 12px;
-            font-weight: bold;
-        }
-        
-        /* Cartões de Seção */
-        .card-secao { 
-            background: #fff; 
-            border-radius: 8px; 
-            padding: 25px; 
-            margin-bottom: 25px; 
-            box-shadow: 0 2px 6px rgba(0,0,0,0.06); 
-        }
-        .card-secao h2 { 
-            color: #27ae60; 
-            margin-top: 0; 
-            border-bottom: 2px solid #f0f0f0; 
-            padding-bottom: 10px; 
-            font-size: 20px; 
-        }
-        
-        /* Grade de Categorias */
-        .grid-categorias { 
-            display: grid; 
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); 
-            gap: 12px; 
-            margin-top: 20px; 
-        }
-        .btn-categoria { 
-            background: #ffffff; 
-            border: 1px solid #27ae60;
-            color: #27ae60; 
-            text-align: center; 
-            padding: 12px 15px; 
-            border-radius: 6px; 
-            text-decoration: none; 
-            font-weight: bold; 
-            transition: all 0.2s ease-in-out; 
-            display: flex; 
-            align-items: center; 
-            justify-content: center; 
-            min-height: 48px; 
-            font-size: 14px;
-        }
-        .btn-categoria:hover { 
-            background: #27ae60; 
-            color: #ffffff;
-            box-shadow: 0 2px 5px rgba(39, 174, 96, 0.3);
-        }
-
+        body { font-family: Arial, sans-serif; background-color: #f4f4f9; margin: 0; padding: 0; color: #333; display: flex; flex-direction: column; min-height: 100vh; }
+        header { background: #27ae60; color: white; text-align: center; padding: 30px 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        header h1 { margin: 0 0 8px 0; font-size: 28px; text-transform: uppercase; letter-spacing: 0.5px; }
+        header p { margin: 0; font-size: 16px; opacity: 0.95; font-weight: 500; }
+        .container { max-width: 1000px; margin: 20px auto; padding: 0 20px; flex: 1; width: 100%; }
+        .busca-global-secao { background: #fff; border-radius: 8px; padding: 18px 25px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+        .busca-global-container { position: relative; width: 100%; max-width: 680px; margin: 0 auto; }
+        .caixa-busca-global { display: flex; align-items: center; background: #f9fbfa; border: 2px solid #27ae60; border-radius: 28px; padding: 4px 12px; }
+        .caixa-busca-global:focus-within { background: #ffffff; box-shadow: 0 0 0 4px rgba(39, 174, 96, 0.16); }
+        .btn-lupa-global { display: inline-flex; align-items: center; justify-content: center; background: #27ae60; color: #ffffff; border: none; border-radius: 50%; width: 36px; height: 36px; cursor: pointer; flex-shrink: 0; }
+        .btn-lupa-global:hover { background: #219150; }
+        #inputBuscaGlobal { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-size: 15px; padding: 8px 12px; color: #222; }
+        .btn-limpar-global { background: transparent; border: none; color: #777; font-size: 16px; cursor: pointer; padding: 4px 8px; }
+        .resultados-busca-global { position: absolute; top: calc(100% + 8px); left: 0; right: 0; background: #fff; border: 1px solid #dce6e0; border-radius: 10px; box-shadow: 0 12px 28px rgba(0,0,0,0.14); max-height: 420px; overflow-y: auto; z-index: 999; }
+        .busca-vazia { padding: 16px; text-align: center; color: #666; font-size: 14px; }
+        .item-resultado-busca { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #f0f0f0; }
+        .item-resultado-busca:last-child { border-bottom: none; }
+        .link-produto-busca { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; flex: 1; min-width: 0; }
+        .link-produto-busca img, .sem-foto-busca { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; background: #f4f4f9; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .info-produto-busca { min-width: 0; }
+        .nome-produto-busca { font-weight: bold; font-size: 14px; color: #222; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .meta-produto-busca { font-size: 12px; color: #666; margin-top: 2px; }
+        .preco-produto-busca { color: #27ae60; }
+        .acoes-produto-busca { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .btn-add-busca { background: #27ae60; color: #fff; border: none; border-radius: 5px; padding: 6px 10px; font-size: 12px; font-weight: bold; cursor: pointer; }
+        .btn-qtd-busca { background: #eef7f1; color: #27ae60; border: 1px solid #27ae60; border-radius: 4px; width: 26px; height: 26px; font-weight: bold; cursor: pointer; }
+        .qtd-atual-busca { font-size: 13px; font-weight: bold; min-width: 18px; text-align: center; }
+        .resumo-carrinho-global { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; max-width: 680px; margin: 12px auto 0 auto; padding-top: 12px; border-top: 1px solid #eef2ef; font-size: 13px; color: #444; }
+        .resumo-carrinho-global strong { color: #27ae60; }
+        .acoes-resumo-carrinho { display: flex; gap: 8px; align-items: center; }
+        .btn-ver-carrinho { background: #eef7f1; border: 1px solid #27ae60; color: #27ae60; border-radius: 5px; padding: 4px 10px; font-size: 12px; font-weight: bold; cursor: pointer; }
+        .btn-limpar-carrinho { background: transparent; border: 1px solid #ccc; color: #555; border-radius: 5px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+        .painel-itens-carrinho-global { max-width: 680px; margin: 10px auto 0 auto; background: #f9fbfa; border: 1px solid #dce6e0; border-radius: 8px; padding: 12px; }
+        .item-painel-carrinho { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #e6ece8; font-size: 13px; }
+        .rodape-painel-carrinho { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 10px; font-size: 14px; }
+        .btn-zap-global { background: #27ae60; color: #fff; text-decoration: none; padding: 7px 12px; border-radius: 6px; font-size: 12px; font-weight: bold; }
+        .card-secao { background: #fff; border-radius: 8px; padding: 25px; margin-bottom: 25px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+        .card-secao h2 { color: #27ae60; margin-top: 0; border-bottom: 2px solid #f0f0f0; padding-bottom: 10px; font-size: 20px; }
+        .grid-categorias { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-top: 20px; }
+        .btn-categoria { background: #ffffff; border: 1px solid #27ae60; color: #27ae60; text-align: center; padding: 12px 15px; border-radius: 6px; text-decoration: none; font-weight: bold; transition: all 0.2s ease-in-out; display: flex; align-items: center; justify-content: center; min-height: 48px; font-size: 14px; }
+        .btn-categoria:hover { background: #27ae60; color: #ffffff; box-shadow: 0 2px 5px rgba(39, 174, 96, 0.3); }
         p, li { line-height: 1.6; font-size: 14px; color: #555; }
-
-        /* Rodapé com Políticas */
-        footer { 
-            background: #2c3e50; 
-            color: #ecf0f1; 
-            padding: 40px 20px 20px 20px; 
-            margin-top: auto; 
-        }
-        .footer-content { 
-            max-width: 1000px; 
-            margin: 0 auto; 
-            display: grid; 
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); 
-            gap: 30px; 
-            margin-bottom: 30px; 
-        }
-        .footer-section h3 { 
-            color: #27ae60; 
-            font-size: 16px; 
-            margin-top: 0; 
-            margin-bottom: 12px; 
-            border-bottom: 1px solid #455d7a; 
-            padding-bottom: 6px; 
-        }
-        .footer-section p, .footer-section li { 
-            color: #bdc3c7; 
-            font-size: 13px; 
-        }
-        .footer-section ul { 
-            padding-left: 18px; 
-            margin: 0; 
-        }
-        .footer-bottom { 
-            text-align: center; 
-            border-top: 1px solid #34495e; 
-            padding-top: 20px; 
-            color: #95a5a6; 
-            font-size: 12px; 
-        }
-
-        /* Otimização para Impressão Thermal/Bobina (80mm) */
-        @media print {
-            @page {
-                size: 80mm auto;
-                margin: 0;
-            }
-            body {
-                width: 78mm;
-                padding: 5mm;
-                background: #fff;
-                color: #000;
-                font-family: monospace;
-                font-size: 10pt;
-            }
-            header {
-                background: none;
-                color: #000;
-                padding: 0 0 10px 0;
-                border-bottom: 1px dashed #000;
-            }
-            header h1 { font-size: 14pt; }
-            header p { font-size: 9pt; }
-            footer, .busca-global-secao, .no-print { display: none; }
-            .card-secao {
-                box-shadow: none;
-                padding: 0;
-                margin: 10px 0;
-            }
-            .grid-categorias {
-                display: block;
-            }
-            .btn-categoria {
-                border: none;
-                text-align: left;
-                padding: 4px 0;
-                color: #000;
-                justify-content: flex-start;
-            }
-        }
+        footer { background: #2c3e50; color: #ecf0f1; padding: 40px 20px 20px 20px; margin-top: auto; }
+        .footer-content { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 30px; margin-bottom: 30px; }
+        .footer-section h3 { color: #27ae60; font-size: 16px; margin-top: 0; margin-bottom: 12px; border-bottom: 1px solid #455d7a; padding-bottom: 6px; }
+        .footer-section p, .footer-section li { color: #bdc3c7; font-size: 13px; }
+        .footer-section ul { padding-left: 18px; margin: 0; }
+        .footer-bottom { text-align: center; border-top: 1px solid #34495e; padding-top: 20px; color: #95a5a6; font-size: 12px; }
     </style>
 </head>
 <body>
-
     <header>
         <h1>Distribuidora Frazão</h1>
         <p>Seu Atacadista Delivery</p>
     </header>
-
     <div class="container">
-        <!-- Busca Geral por Lupa (Fora das Categorias) -->
         <section class="busca-global-secao" aria-label="Busca geral de produtos">
             <div class="busca-global-container">
                 <div class="caixa-busca-global">
                     <button type="button" id="btnLupaBusca" class="btn-lupa-global" aria-label="Buscar produto">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="11" cy="11" r="8"></circle>
-                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                        </svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                     </button>
-
-                    <input
-                        type="text"
-                        id="inputBuscaGlobal"
-                        placeholder="Buscar qualquer produto em todo o catálogo..."
-                        autocomplete="off"
-                    />
-
-                    <button type="button" id="btnLimparBusca" class="btn-limpar-global" title="Limpar busca" style="display: none;">
-                        ✕
-                    </button>
+                    <input type="text" id="inputBuscaGlobal" placeholder="Buscar qualquer produto em todo o catálogo..." autocomplete="off" />
+                    <button type="button" id="btnLimparBusca" class="btn-limpar-global" title="Limpar busca" style="display: none;">✕</button>
                 </div>
-
-                <div id="resultadosBuscaGlobal" class="resultados-busca-global" style="display: none;"></div>
+                <div id="resultadosBuscaGlobal"class="resultados-busca-global" style="display: none;"></div>
             </div>
-
             <div id="resumoCarrinhoGlobal" class="resumo-carrinho-global">
-                <span>
-                    Carrinho global: <strong id="qtdCarrinhoGlobal">0</strong> itens —
-                    Subtotal: <strong id="totalCarrinhoGlobal">R$ 0,00</strong>
-                </span>
+                <span>Carrinho global: <strong id="qtdCarrinhoGlobal">0</strong> itens — Subtotal: <strong id="totalCarrinhoGlobal">R$ 0,00</strong></span>
                 <div class="acoes-resumo-carrinho">
-                    <button type="button" id="btnVerItensCarrinhoGlobal" class="btn-ver-carrinho" style="display: none;">
-                        Ver itens / Cotar
-                    </button>
-                    <button type="button" id="btnLimparCarrinhoGlobal" class="btn-limpar-carrinho" style="display: none;">
-                        Limpar carrinho
-                    </button>
+                    <button type="button" id="btnVerItensCarrinhoGlobal" class="btn-ver-carrinho" style="display: none;">Ver itens / Cotar</button>
+                    <button type="button" id="btnLimparCarrinhoGlobal" class="btn-limpar-carrinho" style="display: none;">Limpar carrinho</button>
                 </div>
             </div>
-
             <div id="painelItensCarrinhoGlobal" class="painel-itens-carrinho-global" style="display: none;"></div>
         </section>
-
-        <!-- Navegação / Catálogo Geral em Ordem Alfabética -->
         <div class="card-secao">
             <h2>Catálogo de Produtos por Categoria</h2>
             <p>Selecione uma categoria para visualizar nossos produtos e realizar sua cotação direta:</p>
-            
             <div class="grid-categorias">
                 <a href="balas-e-pirulitos.html" class="btn-categoria">Balas e Pirulitos</a>
                 <a href="bebidas.html" class="btn-categoria">Bebidas</a>
@@ -499,8 +100,6 @@
             </div>
         </div>
     </div>
-
-    <!-- Rodapé com Políticas Revisadas e Atualizadas -->
     <footer>
         <div class="footer-content">
             <div class="footer-section">
@@ -511,12 +110,10 @@
                     <li>A confirmação do pedido e valores de frete/entrega será realizada diretamente via atendimento por WhatsApp.</li>
                 </ul>
             </div>
-
             <div class="footer-section">
                 <h3>Política de Privacidade</h3>
                 <p>Em conformidade com a LGPD, os dados informados para cotação ou entrega são utilizados estritamente para o processamento comercial, emissão de nota fiscal e logística dos pedidos, sendo mantidos em total sigilo sem compartilhamento com terceiros.</p>
             </div>
-
             <div class="footer-section">
                 <h3>Política de Troca e Devolução</h3>
                 <ul>
@@ -526,19 +123,262 @@
                 </ul>
             </div>
         </div>
-
-        <div class="footer-bottom">
-            &copy; 2026 Distribuidora Frazão - Seu Atacadista Delivery. Todos os direitos reservados.
-        </div>
+        <div class="footer-bottom">&copy; 2026 Distribuidora Frazão - Seu Atacadista Delivery. Todos os direitos reservados.</div>
     </footer>
-
     <script src="carrinho.js"></script>
     <script>
         let catalogoGlobal = [];
         let erroJSON = "";
-
         const MAPA_CATEGORIAS = {
             "bal": { nome: "Balas e Pirulitos", pagina: "balas-e-pirulitos.html" },
             "pir": { nome: "Balas e Pirulitos", pagina: "balas-e-pirulitos.html" },
             "beb": { nome: "Bebidas", pagina: "bebidas.html" },
-            "bis": { nome: "Biscoitos", pagina: "
+            "bis": { nome: "Biscoitos", pagina: "biscoitos.html" },
+            "des": { nome: "Descartáveis", pagina: "descartaveis.html" },
+            "doc": { nome: "Doces", pagina: "doces.html" },
+            "dro": { nome: "Drops e Chicletes", pagina: "drops-e-chicletes.html" },
+            "chi": { nome: "Drops e Chicletes", pagina: "drops-e-chicletes.html" },
+            "hig": { nome: "Higiene", pagina: "higiene.html" },
+            "lim": { nome: "Limpeza", pagina: "limpeza.html" },
+            "mer": { nome: "Mercearia", pagina: "mercearia.html" },
+            "pap": { nome: "Papelaria", pagina: "papelaria.html" }
+        };
+        const NOME_PARA_PAGINA = {
+            "balas e pirulitos": "balas-e-pirulitos.html",
+            "bebidas": "bebidas.html",
+            "biscoitos": "biscoitos.html",
+            "descartaveis": "descartaveis.html",
+            "doces": "doces.html",
+            "drops e chicletes": "drops-e-chicletes.html",
+            "higiene": "higiene.html",
+            "limpeza": "limpeza.html",
+            "mercearia": "mercearia.html",
+            "papelaria": "papelaria.html"
+        };
+        function esc(t) {
+            if (typeof escaparHTML === "function") return escaparHTML(t);
+            return String(t || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+        }
+        function normalizarTexto(t) {
+            return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        }
+        function obterPrefixoID(id) {
+            return String(id || "").split(/[_-]/)[0].toLowerCase();
+        }
+        function obterInfoCategoria(prod) {
+            const catBruta = prod && (prod.categoria || prod.secao || prod.grupo || prod._categoriaOrigem);
+            if (catBruta) {
+                const chave = normalizarTexto(String(catBruta).trim());
+                if (NOME_PARA_PAGINA[chave]) return { nome: String(catBruta).trim(), pagina: NOME_PARA_PAGINA[chave] };
+                if (MAPA_CATEGORIAS[chave]) return MAPA_CATEGORIAS[chave];
+            }
+            const idStr = String((prod && prod.id) || "");
+            const prefixo = obterPrefixoID(idStr);
+            if (MAPA_CATEGORIAS[prefixo]) return MAPA_CATEGORIAS[prefixo];
+            const idNorm = normalizarTexto(idStr);
+            for (const sigla of Object.keys(MAPA_CATEGORIAS)) {
+                if (idNorm.startsWith(sigla)) return MAPA_CATEGORIAS[sigla];
+            }
+            return { nome: "Catálogo", pagina: "index.html" };
+        }
+        function lerCarrinhoAtual() {
+            if (typeof carrinho !== "undefined" && carrinho && typeof carrinho === "object") return carrinho;
+            try { return JSON.parse(localStorage.getItem("carrinho_distribuidora")) || {}; } catch (_) { return {}; }
+        }
+        function alterarQtdSeguro(id, nome, preco, delta) {
+            if (typeof alterarQuantidade === "function") { alterarQuantidade(id, nome, preco, delta); return; }
+            const estado = lerCarrinhoAtual();
+            if (!estado[id]) { if (delta > 0) estado[id] = { nome, preco, quantidade: delta }; }
+            else { estado[id].quantidade += delta; if (estado[id].quantidade <= 0) delete estado[id]; }
+            localStorage.setItem("carrinho_distribuidora", JSON.stringify(estado));
+        }
+        function atualizarResumoCarrinhoGlobal() {
+            const elQtd = document.getElementById("qtdCarrinhoGlobal");
+            const elTotal = document.getElementById("totalCarrinhoGlobal");
+            const btnLimpar = document.getElementById("btnLimparCarrinhoGlobal");
+            const btnVerItens = document.getElementById("btnVerItensCarrinhoGlobal");
+            if (!elQtd || !elTotal) return;
+            const estado = lerCarrinhoAtual();
+            let totalItens = 0, valorTotal = 0;
+            Object.values(estado).forEach((item) => {
+                totalItens += Number(item.quantidade) || 0;
+                valorTotal += (Number(item.quantidade) || 0) * (Number(item.preco) || 0);
+            });
+            elQtd.textContent = String(totalItens);
+            elTotal.textContent = valorTotal.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+            if (btnLimpar) btnLimpar.style.display = totalItens > 0 ? "inline-block" : "none";
+            if (btnVerItens) btnVerItens.style.display = totalItens > 0 ? "inline-block" : "none";
+            const painelItens = document.getElementById("painelItensCarrinhoGlobal");
+            if (painelItens && painelItens.style.display === "block") renderizarPainelCarrinhoGlobal();
+        }
+        function renderizarPainelCarrinhoGlobal() {
+            const painel = document.getElementById("painelItensCarrinhoGlobal");
+            if (!painel) return;
+            const estado = lerCarrinhoAtual();
+            const ids = Object.keys(estado);
+            if (ids.length === 0) {
+                painel.innerHTML = '<p style="margin:0;color:#777;font-size:13px;">Seu carrinho está vazio.</p>';
+                return;
+            }
+            let html = "", total = 0, msg = "*NOVO PEDIDO*\n\n", idx = 1;
+            ids.forEach((id) => {
+                const item = estado[id];
+                const preco = Number(item.preco) || 0, qtd = Number(item.quantidade) || 0, subtotal = preco * qtd;
+                total += subtotal;
+                html += `<div class="item-painel-carrinho"><div><strong>${esc(item.nome)}</strong><br><small>${qtd}x ${preco.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} = <strong>${subtotal.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</strong></small></div><div class="acoes-produto-busca"><button type="button" class="btn-qtd-busca" data-cart-id="${esc(id)}" data-delta="-1">-</button><span class="qtd-atual-busca">${qtd}</span><button type="button" class="btn-qtd-busca" data-cart-id="${esc(id)}" data-delta="1">+</button></div></div>`;
+                msg += `${idx}. ${qtd}x ${item.nome} - R$ ${subtotal.toFixed(2).replace(".", ",")}\n`;
+                idx++;
+            });
+            const cli = (typeof cliente !== "undefined" && cliente) ? cliente : (JSON.parse(localStorage.getItem("cliente_distribuidora") || "{}"));
+            const fone = (typeof numeroWhatsApp !== "undefined") ? numeroWhatsApp : "5521968659086";
+            msg += `\n*Valor Total: R$ ${total.toFixed(2).replace(".", ",")}*\n\n*DADOS DO CLIENTE*\nNome: ${cli.nome || "(não informado)"}\nCPF/CNPJ: ${cli.documento || "(não informado)"}\nTelefone: ${cli.telefone || "(não informado)"}\nEndereço: ${cli.endereco || "(não informado)"}`;
+            html += `<div class="rodape-painel-carrinho"><span>Total: <strong>${total.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</strong></span><a href="https://wa.me/${fone}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener noreferrer" class="btn-zap-global">Cotar no WhatsApp</a></div>`;
+            painel.innerHTML = html;
+            painel.querySelectorAll("button[data-cart-id]").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const idProd = btn.getAttribute("data-cart-id");
+                    const delta = Number(btn.getAttribute("data-delta"));
+                    const atual = estado[idProd];
+                    if (!atual) return;
+                    alterarQtdSeguro(idProd, atual.nome, atual.preco, delta);
+                    atualizarResumoCarrinhoGlobal();
+                    const input = document.getElementById("inputBuscaGlobal");
+                    if (input && input.value.trim().length >= 1) renderizarResultadosBusca(input.value);
+                });
+            });
+        }
+        function normalizarListaProdutos(dados) {
+            if (Array.isArray(dados)) return dados;
+            if (dados && typeof dados === "object") {
+                if (Array.isArray(dados.produtos)) return dados.produtos;
+                const lista = [];
+                Object.entries(dados).forEach(([chaveCat, itens]) => {
+                    if (Array.isArray(itens)) itens.forEach((item) => lista.push({ ...item, _categoriaOrigem: chaveCat }));
+                });
+                return lista;
+            }
+            return [];
+        }
+        async function carregarCatalogoGlobal() {
+            if (catalogoGlobal.length > 0) return catalogoGlobal;
+            erroJSON = "";
+            try {
+                const resposta = await fetch("produtos.json");
+                if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+                catalogoGlobal = normalizarListaProdutos(await resposta.json());
+            } catch (erro) {
+                console.error("Falha na busca global:", erro);
+                erroJSON = "Não foi possível carregar produtos.json.";
+            }
+            return catalogoGlobal;
+        }
+        async function renderizarResultadosBusca(termoDigitado) {
+            const boxResultados = document.getElementById("resultadosBuscaGlobal");
+            if (!boxResultados) return;
+            const termo = normalizarTexto(termoDigitado.trim());
+            boxResultados.innerHTML = "";
+            if (termo.length < 1) { boxResultados.style.display = "none"; return; }
+            if (catalogoGlobal.length === 0) await carregarCatalogoGlobal();
+            if (erroJSON) {
+                boxResultados.innerHTML = `<div class="busca-vazia">${esc(erroJSON)}</div>`;
+                boxResultados.style.display = "block";
+                return;
+            }
+            const encontrados = catalogoGlobal
+                .map((prod) => {
+                    const infoCat = obterInfoCategoria(prod);
+                    const nomeNorm = normalizarTexto(prod.nome);
+                    const idNorm = normalizarTexto(prod.id);
+                    const catNorm = normalizarTexto(infoCat.nome);
+                    let peso = 99;
+                    if (nomeNorm.startsWith(termo)) peso = 1;
+                    else if (nomeNorm.includes(" " + termo) || nomeNorm.includes(termo)) peso = 2;
+                    else if (catNorm.startsWith(termo) || catNorm.includes(termo)) peso = 3;
+                    else if (idNorm.includes(termo)) peso = 4;
+                    return { prod, infoCat, peso };
+                })
+                .filter((item) => item.peso < 99)
+                .sort((a, b) => a.peso - b.peso || String(a.prod.nome || "").localeCompare(String(b.prod.nome || ""), "pt-BR"))
+                .map((item) => item.prod);
+            if (encontrados.length === 0) {
+                boxResultados.innerHTML = `<div class="busca-vazia">Nenhum produto encontrado para "${esc(termoDigitado)}".</div>`;
+                boxResultados.style.display = "block";
+                return;
+            }
+            const estadoCarrinho = lerCarrinhoAtual();
+            encontrados.slice(0, 40).forEach((prod) => {
+                const precoNum = Number(prod.preco) || 0;
+                const precoFmt = precoNum.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+                const infoCat = obterInfoCategoria(prod);
+                const qtdNoCarrinho = estadoCarrinho[prod.id] ? Number(estadoCarrinho[prod.id].quantidade) || 0 : 0;
+                const itemDiv = document.createElement("div");
+                itemDiv.className = "item-resultado-busca";
+                const imgHTML = prod.imagem && prod.imagem.trim() !== "" ? `<img src="${esc(prod.imagem)}" alt="${esc(prod.nome)}">` : `<div class="sem-foto-busca">📦</div>`;
+                itemDiv.innerHTML = `<a href="${esc(infoCat.pagina)}#${esc(prod.id)}" class="link-produto-busca">${imgHTML}<div class="info-produto-busca"><div class="nome-produto-busca">${esc(prod.nome)}</div><div class="meta-produto-busca"><span>${esc(infoCat.nome)}</span> • <strong class="preco-produto-busca">${precoFmt}</strong></div></div></a><div class="acoes-produto-busca">${qtdNoCarrinho > 0 ? `<button type="button" class="btn-qtd-busca" data-delta="-1">-</button><span class="qtd-atual-busca">${qtdNoCarrinho}</span><button type="button" class="btn-qtd-busca" data-delta="1">+</button>` : `<button type="button" class="btn-add-busca" data-delta="1">+ Adicionar</button>`}</div>`;
+                itemDiv.querySelectorAll("button[data-delta]").forEach((btn) => {
+                    btn.addEventListener("click", (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        alterarQtdSeguro(prod.id, prod.nome, precoNum, Number(btn.getAttribute("data-delta")));
+                        atualizarResumoCarrinhoGlobal();
+                        const input = document.getElementById("inputBuscaGlobal");
+                        if (input) renderizarResultadosBusca(input.value);
+                    });
+                });
+                boxResultados.appendChild(itemDiv);
+            });
+            boxResultados.style.display = "block";
+        }document.addEventListener("DOMContentLoaded", async () => {
+            atualizarResumoCarrinhoGlobal();
+            await carregarCatalogoGlobal();
+            const inputBusca = document.getElementById("inputBuscaGlobal");
+            const btnLupaBusca = document.getElementById("btnLupaBusca");
+            const btnLimparBusca = document.getElementById("btnLimparBusca");
+            const boxResultados = document.getElementById("resultadosBuscaGlobal");
+            const btnLimparCarrinho = document.getElementById("btnLimparCarrinhoGlobal");
+            const btnVerItens = document.getElementById("btnVerItensCarrinhoGlobal");
+            const painelItens = document.getElementById("painelItensCarrinhoGlobal");
+            if (btnLimparCarrinho) {
+                btnLimparCarrinho.addEventListener("click", () => {
+                    if (typeof limparCarrinho === "function") limparCarrinho();
+                    else localStorage.removeItem("carrinho_distribuidora");
+                    atualizarResumoCarrinhoGlobal();
+                    if (inputBusca && inputBusca.value.trim().length >= 1) renderizarResultadosBusca(inputBusca.value);
+                });
+            }
+            if (btnVerItens && painelItens) {
+                btnVerItens.addEventListener("click", () => {
+                    const aberto = painelItens.style.display === "block";
+                    painelItens.style.display = aberto ? "none" : "block";
+                    if (!aberto) renderizarPainelCarrinhoGlobal();
+                });
+            }
+            if (!inputBusca || !boxResultados) return;
+            if (btnLupaBusca) {
+                btnLupaBusca.addEventListener("click", () => {
+                    inputBusca.focus();
+                    if (inputBusca.value.trim().length >= 1) renderizarResultadosBusca(inputBusca.value);
+                });
+            }
+            inputBusca.addEventListener("input", function () {
+                if (btnLimparBusca) btnLimparBusca.style.display = this.value.length > 0 ? "inline-block" : "none";
+                renderizarResultadosBusca(this.value);
+            });
+            inputBusca.addEventListener("focus", function () {
+                if (this.value.trim().length >= 1) renderizarResultadosBusca(this.value);
+            });
+            if (btnLimparBusca) {
+                btnLimparBusca.addEventListener("click", () => {
+                    inputBusca.value = "";
+                    btnLimparBusca.style.display = "none";
+                    boxResultados.style.display = "none";
+                    inputBusca.focus();
+                });
+            }
+            document.addEventListener("click", (e) => {
+                if (!e.target.closest(".busca-global-container")) boxResultados.style.display = "none";
+            });
+        });
+    </script>
+</body>
+</html>

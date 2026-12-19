@@ -34,13 +34,20 @@
         .btn-limpar:hover { background: #c0392b; }
 
         .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 20px; }
-        .card { background: #fff; border-radius: 8px; padding: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); display: flex; flex-direction: column; justify-content: space-between; }
+        .card { background: #fff; border-radius: 8px; padding: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); display: flex; flex-direction: column; justify-content: space-between; position: relative; }
         .card img { width: 100%; height: 140px; object-fit: contain; border-radius: 4px; background: #fff; margin-bottom: 10px; }
         .card h3 { font-size: 15px; margin: 0 0 8px 0; color: #444; }
         .card p { font-size: 16px; font-weight: bold; color: #27ae60; margin: 0 0 12px 0; }
 
+        /* Produto indisponível */
+        .card.indisponivel { opacity: 0.72; background: #fafafa; }
+        .card.indisponivel img { filter: grayscale(100%); }
+        .card.indisponivel p { color: #888; }
+        .badge-indisponivel { position: absolute; top: 10px; right: 10px; background: #e74c3c; color: #fff; font-size: 11px; font-weight: bold; padding: 4px 8px; border-radius: 4px; }
+
         .btn-add { background: #3498db; color: white; border: none; padding: 8px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; transition: background 0.2s; }
         .btn-add:hover { background: #2980b9; }
+        .btn-add:disabled { background: #95a5a6; cursor: not-allowed; }
 
         .card-controles { display: flex; align-items: center; justify-content: space-between; background: #f8f9fa; border: 1px solid #ddd; border-radius: 5px; padding: 4px; }
         .card-controles button { background: #3498db; color: white; border: none; padding: 6px 12px; cursor: pointer; border-radius: 4px; font-weight: bold; font-size: 14px; }
@@ -91,7 +98,7 @@
                 <div id="carrinho-total" class="carrinho-total" style="display: none;">
                     Total: R$ 0,00
                 </div>
-                <button class="btn-limpar" onclick="limparCarrinho()" id="btn-limpar-carrinho" style="display: none;">Esvaziar Carrinho</button>
+                <button type="button" class="btn-limpar" onclick="limparCarrinho()" id="btn-limpar-carrinho" style="display: none;">Esvaziar Carrinho</button>
             </div>
         </div>
     </div>
@@ -99,7 +106,7 @@
     <!-- Barra Fixa para WhatsApp -->
     <div class="whatsapp-bar">
         <span>Total: <span id="footer-total">R$ 0,00</span></span>
-        <a id="btn-cotar" href="#" target="_blank">Enviar Cotação WhatsApp</a>
+        <a id="btn-cotar" href="#" target="_blank" rel="noopener noreferrer">Enviar Cotação WhatsApp</a>
     </div>
 
     <script>
@@ -108,67 +115,65 @@
         const numeroWhatsApp = "5521968659086";
 
         const produtos = [
-            { id: "hig_001", nome: "Absorvente intimus gel c/06", preco: 25.10, imagem: "https://americanas.vtexassets.com/arquivos/ids/464275-540-auto/24311913_1_xlarge.webp?v=638750826142470000&quality=9" },
-            { id: "hig_002", nome: "Acetona bruna c/12", preco: 31.20, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSLYur9twcWZQS4sym_U6WSTTO1PR6fExwrg286TUcZmw&s=10" },
-            { id: "hig_003", nome: "Acetona farmax c/12", preco: 39.90, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRsCkLKR7YMW6Mbg2nFLjnoTiYYXp0RnoPX6Vv-t-0UIQ&s=10" },
-            { id: "hig_004", nome: "Água oxigenada 30vol c/12", preco: 24.40, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQg4EawfoOChdEoh89piYvUO0PhHhbeUGvfTZCfs_blrw&s=10" },
-            { id: "hig_005", nome: "Água oxigenada márcia 40vol c/12", preco: 24.40, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKSLvoLeINHeDHIgoZLHynyCbxX92bcE7ZxieqIVQNJQ&s=10" },
-            { id: "hig_006", nome: "Água oxigenada Radar 40vol c/12", preco: 23.08, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0EtozD2dlJa2Cu4dN9gvzjSZaiWhkwMa5EbOZelL1yQ&s=10" },
-            { id: "hig_007", nome: "Algodão apolo c/10", preco: 19.20, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTjbmwGLWUoRKFXfmv0o5TdDVFh5-HBmf58LbjgDX1XwQ&s=10" },
-            { id: "hig_008", nome: "Algodão nathy c/10", preco: 18.20, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTmIX6qvC9FUkpKvoN4hzfU6pMarPdnRtWorClRafrZew&s=10" },
-            { id: "hig_009", nome: "Amonia radar c/12", preco: 23.50, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTnG3_qeiUQ4w36FZEzZoJt7Zpla36Aia2wNEHkTonK5g&s" },
-            { id: "hig_010", nome: "Ap. prestobarba c/24 GT 2 c/26", preco: 72.65, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRa8WIwbf-me5xcnF68Te8ErESKJ2Ir3Pq6BZ4cSFSzmg&s=10" },
-            { id: "hig_011", nome: "Ap. Prestobarba c/24", preco: 65.00, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQhiCeNZB0oO_yE5yvl9BwFzjW4OVpw0bENlvuhSgHbxg&s=10" },
-            { id: "hig_012", nome: "Ap. Prestobarba feminino c/24", preco: 65.00, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT6LOalUnPiUXeKZynS1dWeXQyfMrbXuuR3GWRuk_lVgA&s=10" },
-            { id: "hig_013", nome: "Ap. probak c/28", preco: 47.50, imagem: "https://palhocadistribuidora.com.br/fotos/12/1088-1.jpg" },
-            { id: "hig_014", nome: "Chupeta silicone c/10", preco: 18.50, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTvt8dO0TuZSAB4XTZZxTuBR2mxqQZwpu23YM3LxkJXiQ&s=10" },
-            { id: "hig_015", nome: "Condicionador Monange c/03", preco: 30.59, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Ff8f757f7-1fae-49bd-a8a1-7a25c6cd043d.jpg?alt=media" },
-            { id: "hig_016", nome: "Cortador de unha pequeno c/12", preco: 23.20, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Fa8c02909-a4ba-4bf5-b14d-519492ac42f0.jpg?alt=media" },
-            { id: "hig_017", nome: "Cortador de unha grande c/12", preco: 33.95, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F68d7706f-4215-4114-9c27-6531301e2062.jpg?alt=media" },
-            { id: "hig_018", nome: "Cotonetes nathy c/12", preco: 21.50, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQvobryYxk7Pwkvi7vj7fWHiP15LbQO8-lZA5prc77TPQ&s=10" },
-            { id: "hig_019", nome: "Creme dental oral b 70g c/12", preco: 34.30, imagem: "https://www.drogariaminasbrasil.com.br/media/webp/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/image/536104905/creme-dental-oral-b-anti-caries-70g_jpg.webp" },
-            { id: "hig_020", nome: "Curativo Band aid c/40", preco: 13.30, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLeh9VU-LQpVFz8GoUlLCs4D1kdlUz2FgaVNchPC5f_w&s=10" },
-            { id: "hig_021", nome: "Descolorante marcia c/06", preco: 24.30, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSI_HB4nUqac1WSzyS7lNiFTE9fVbvdFKOaWvHzjR1ZVA&s=10" },
-            { id: "hig_022", nome: "Desodorante leite de rosas 60ml c/06", preco: 15.99, imagem: "https://gruposoares.vtexassets.com/arquivos/ids/167978-800-auto?v=637905062176800000&width=800&height=auto&aspect=true" },
-            { id: "hig_023", nome: "Escova de dente condor média c/12", preco: 31.15, imagem: "https://t41847.vtexassets.com/arquivos/ids/10709395/EscovaDentalMdiaCondorPlus.jpg?v=638689422318970000" },
-            { id: "hig_024", nome: "Escova de dente condor macia c/12", preco: 31.15, imagem: "https://americanas.vtexassets.com/arquivos/ids/546566-540-auto/3579100907_1_xlarge.webp?v=638750836801770000&quality=9" },
-            { id: "hig_025", nome: "Escova de dente condor dura c/12", preco: 31.15, imagem: "https://http2.mlstatic.com/D_NQ_NP_2X_984122-MLB115711399305_082026-F-escova-dental-condor.webp" },
-            { id: "hig_026", nome: "Escova pata-pata c/24", preco: 12.60, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTW0Q_ceD-hQJUSeTR3XTrvPXfSQd4arU7Yh0PcOV2yjA&s" },
-            { id: "hig_027", nome: "Espelho Lands nº 14 c/06", preco: 31.50, imagem: "https://images.tcdn.com.br/img/img_prod/1222376/espelho_com_moldura_de_plastico_laranja_14_landhs_323_1_fd9db2fa65330453bf7d11884e91a079.jpg"},
-            { id: "hig_028", nome: "Gel branco Bellus c/06", preco: 30.50, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKktm1vQOwogmdOugfQLb2_ChnJJ6VWLbrT8sPYhP1Hg&s=10"},
-            { id: "hig_029", nome: "Grampo p/ cabelo nº 5 c/05", preco: 30.90, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F247048bd-875d-4187-91b0-4dd4e2dc5ea9.jpg?alt=media"},
-            { id: "hig_030", nome: "Lâmina lamix platinum prof. c/50", preco: 37.15, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSzYXTCdeuNBADJj63x3fIaokhVPXv-CImJFMJqHVWs2w&s=10" },
-            { id: "hig_031", nome: "Lâmina Lamix pro c/50", preco: 29.00, imagem: "https://http2.mlstatic.com/D_NQ_NP_2X_950795-MLB117099041823_092026-F-lamina-de-barbear-lamix-new-platinum-pro--com-50-laminas.webp" },
-            { id: "hig_032", nome: "Lâmina lord branca c/50", preco: 19.90, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTEEOElkzaxD5a_Aoa0Ndm2ztEvNfOFywtJzU9l9bxAcg&s=10" },
-            { id: "hig_033", nome: "Lâmina lord azul c/50", preco: 19.90, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTE9tOyfDhJWQaiSOsjMh28f6LS_DELCVB-Fq8a3-djpg&s=10" },
-            { id: "hig_034", nome: "Lâmina super maxi c/50", preco: 19.90, imagem: "https://reidacutelaria.vtexassets.com/arquivos/ids/175076/950250.jpg?v=637510778884300000" },
-            { id: "hig_035", nome: "Lâmina wilkinson c/60", preco: 27.00, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTvQpW7rn1IKUgdgrnHuEFo3uFJfV2B4pLlplcEs2FrTw&s=10" },
-            { id: "hig_036", nome: "Lixa de unha Bella c/100", preco: 14.90, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7O0xXcZZMthsflfRunB4UjBHUe-1M_Xdg04mdPFA3Fg&s" },
-            { id: "hig_037", nome: "Papel higiênico belisoft gold c/16", preco: 49.90, imagem: "https://cdn.awsli.com.br/2500x2500/1795/1795392/produto/342485434/349b5bf809ce6c88df16ebd8868a04aa-co5069k4gf.jpg" },
-            { id: "hig_038", nome: "Papel higiênico silver c/16", preco: 47.20, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRczZjl7VKQIhmMR7sP2iQa47nmCuZ6jmfdEAuLSzWP_A&s=10" },
-            { id: "hig_039", nome: "Pente carioca c/12", preco: 10.50, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSMb97r8dSGnlc3k_yB5FzvskYcahn5xvJxQwHnOx-HKg&s" },
-            { id: "hig_040", nome: "Pente cp luxo c/12", preco: 8.95, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTptIuubvJoWViXEBbmvtEauf-Vcsvfc-dmrHK5_E2BKQ&s=10" },
-            { id: "hig_041", nome: "Pinça merheje c/12", preco: 19.90, imagem: "https://http2.mlstatic.com/D_NQ_NP_2X_823029-MLB82702580490_032025-F-pinca-depilatoria-merheje-descartavel-cartela-c-12-unidades.webp" },
-            { id: "hig_042", nome: "Pinça cruz de ouro c/12", preco: 10.40, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTC8P28WZFloIUlWUF2ertbWtLsWVkmybVUxXVBrfoFxQ&s=10" },
-            { id: "hig_043", nome: "Rala calo plastico c/12", preco: 26.65, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Fd25f4c93-e630-461a-8426-677e0d946e4b.jpg?alt=media" },
-            { id: "hig_044", nome: "Sabonete Johnson Erva-Doce c/12", preco: 28.50, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSw0Ef2SvncixFNgdgdoqdwC__KrBS-NDHLJIeCeNiwtzQ4lWG9-CaEbQ1i&s=10" },
-            { id: "hig_045", nome: "Sabonete Johnson Lavanda c/12", preco: 28.50, imagem: "https://www.drogaraia.com.br/_next/image?url=https%3A%2F%2Fproduct-data.raiadrogasil.io%2Fimages%2F5389201.webp&w=828&q=75"},
-            { id: "hig_046", nome: "Sabonete Johnson Renovadora Roma c/12", preco: 28.50, imagem: "https://epocacosmeticos.vteximg.com.br/arquivos/ids/4056333-450-450/17942792501678.jpg?v=639299348126830000"},
-            { id: "hig_047", nome: "Sabonete Johnson Repadora Amendoas c/12", preco: 28.50, imagem: "https://carrefourbrfood.vtexassets.com/arquivos/ids/214817426-848-848/5584078_1.jpg?v=639148980243700000"},
-            { id: "hig_048", nome: "Sabonete Johnson Rosas e Sandalo c/12", preco: 28.50, imagem: "https://images.tcdn.com.br/img/img_prod/1383207/sabonete_johnson_s_daily_care_rosas_e_sandalo_barra_1_unidade_com_80g_20867_1_6249c5c61219759484f3d18ab0854dbb.jpg"},
-            { id: "hig_049", nome: "Sabonete Francis erva doce c/12", preco: 31.50, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS-xsKD1OCWUO0vRbAYJUV9GVKZXpIHa5_XJtpjNZ_ngw&s=10" },
-            { id: "hig_050", nome: "Sabonete Francis Jamim c/12", preco: 31.50, imagem: "https://m.media-amazon.com/images/I/51IvC4JZPTL._AC_SY300_SX300_QL70_ML2_.jpg" },
-            { id: "hig_051", nome: "Sabonete Francis Brasilidades Lima doce c/12", preco: 31.50, imagem: "https://paguemenos.vtexassets.com/arquivos/ids/977472-800-auto?v=638736649627130000&width=800&height=auto&aspect=true"},
-            { id: "hig_052", nome: "Sabonete Francis Brasilidades Agua de coco c/12", preco: 31.50, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQq8o2Yq8nr01hn09QxUtMxUOqssbuDMXugYj6dAs8GyA&s"},
-            { id: "hig_053", nome: "Sabonete Francis Brasilidades Capim Limão c/12", preco: 31.50, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTltlLXKx7JC9I5EuirzxFShwZBG8uzc6KIOUcwShE3zg&s=10"},
-            { id: "hig_054", nome: "Sabonete Francis Brasilidades Manga c/12", preco: 31.50, imagem: "https://francis.com.br/cdn/shop/files/Francis-Sabonete-em-Barra-Brasilidades-Manga-Rosa-80g-Teste.png?v=1762883605"},
-            { id: "hig_055", nome: "Sabonete Francis Brasilidades Amora c/12", preco: 31.50, imagem: "https://paguemenos.vtexassets.com/arquivos/ids/977303-800-auto?v=638735801773800000&width=800&height=auto&aspect=true"},
-            { id: "hig_056", nome: "Sabonete Fancis brasilidades Acerola c/12", preco: 31.50, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTB7jDecPvFcusVWvE3JWjBKbUeDBLBzkoVqLCg_EluGw&s=10"},
-            { id: "hig_057", nome: "Sabonete Lux Bouque de Jasmim c/12", preco: 32.90, imagem: "https://www.drogariaminasbrasil.com.br/media/webp/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/image/64181bb70/sabonete-lux-botanicals-buque-de-jasmim-85g_jpg.webp"},
-            { id: "hig_058", nome: "Shampoo Monange Restaura c/03", preco: 24.30, imagem: "https://drogaleste.vtexassets.com/arquivos/ids/294307-800-800?v=639104632627930000&width=800&height=800&aspect=true"},
-            { id: "hig_059", nome: "Tintura Márcia 1.0 c/06", preco: 35.75, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQP80uAsl6LFJi_K8-Y5cfIoHKreo70C-VrgvT9CvvI7g&s"}
-            
-           
+            { id: "hig_001", nome: "Absorvente intimus gel c/06", preco: 25.10, status: "disponivel", imagem: "https://americanas.vtexassets.com/arquivos/ids/464275-540-auto/24311913_1_xlarge.webp?v=638750826142470000&quality=9" },
+            { id: "hig_002", nome: "Acetona bruna c/12", preco: 31.20, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSLYur9twcWZQS4sym_U6WSTTO1PR6fExwrg286TUcZmw&s=10" },
+            { id: "hig_003", nome: "Acetona farmax c/12", preco: 39.90, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRsCkLKR7YMW6Mbg2nFLjnoTiYYXp0RnoPX6Vv-t-0UIQ&s=10" },
+            { id: "hig_004", nome: "Água oxigenada 30vol c/12", preco: 24.40, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQg4EawfoOChdEoh89piYvUO0PhHhbeUGvfTZCfs_blrw&s=10" },
+            { id: "hig_005", nome: "Água oxigenada márcia 40vol c/12", preco: 24.40, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKSLvoLeINHeDHIgoZLHynyCbxX92bcE7ZxieqIVQNJQ&s=10" },
+            { id: "hig_006", nome: "Água oxigenada Radar 40vol c/12", preco: 23.08, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0EtozD2dlJa2Cu4dN9gvzjSZaiWhkwMa5EbOZelL1yQ&s=10" },
+            { id: "hig_007", nome: "Algodão apolo c/10", preco: 19.20, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTjbmwGLWUoRKFXfmv0o5TdDVFh5-HBmf58LbjgDX1XwQ&s=10" },
+            { id: "hig_008", nome: "Algodão nathy c/10", preco: 18.20, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTmIX6qvC9FUkpKvoN4hzfU6pMarPdnRtWorClRafrZew&s=10" },
+            { id: "hig_009", nome: "Amonia radar c/12", preco: 23.50, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTnG3_qeiUQ4w36FZEzZoJt7Zpla36Aia2wNEHkTonK5g&s" },
+            { id: "hig_010", nome: "Ap. prestobarba c/24 GT 2 c/26", preco: 72.65, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRa8WIwbf-me5xcnF68Te8ErESKJ2Ir3Pq6BZ4cSFSzmg&s=10" },
+            { id: "hig_011", nome: "Ap. Prestobarba c/24", preco: 65.00, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQhiCeNZB0oO_yE5yvl9BwFzjW4OVpw0bENlvuhSgHbxg&s=10" },
+            { id: "hig_012", nome: "Ap. Prestobarba feminino c/24", preco: 65.00, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT6LOalUnPiUXeKZynS1dWeXQyfMrbXuuR3GWRuk_lVgA&s=10" },
+            { id: "hig_013", nome: "Ap. probak c/28", preco: 47.50, status: "disponivel", imagem: "https://palhocadistribuidora.com.br/fotos/12/1088-1.jpg" },
+            { id: "hig_014", nome: "Chupeta silicone c/10", preco: 18.50, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTvt8dO0TuZSAB4XTZZxTuBR2mxqQZwpu23YM3LxkJXiQ&s=10" },
+            { id: "hig_015", nome: "Condicionador Monange c/03", preco: 30.59, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Ff8f757f7-1fae-49bd-a8a1-7a25c6cd043d.jpg?alt=media" },
+            { id: "hig_016", nome: "Cortador de unha pequeno c/12", preco: 23.20, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Fa8c02909-a4ba-4bf5-b14d-519492ac42f0.jpg?alt=media" },
+            { id: "hig_017", nome: "Cortador de unha grande c/12", preco: 33.95, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F68d7706f-4215-4114-9c27-6531301e2062.jpg?alt=media" },
+            { id: "hig_018", nome: "Cotonetes nathy c/12", preco: 21.50, status: "indisponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQvobryYxk7Pwkvi7vj7fWHiP15LbQO8-lZA5prc77TPQ&s=10" },
+            { id: "hig_019", nome: "Creme dental oral b 70g c/12", preco: 34.30, status: "disponivel", imagem: "https://www.drogariaminasbrasil.com.br/media/webp/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/image/536104905/creme-dental-oral-b-anti-caries-70g_jpg.webp" },
+            { id: "hig_020", nome: "Curativo Band aid c/40", preco: 13.30, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLeh9VU-LQpVFz8GoUlLCs4D1kdlUz2FgaVNchPC5f_w&s=10" },
+            { id: "hig_021", nome: "Descolorante marcia c/06", preco: 24.30, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSI_HB4nUqac1WSzyS7lNiFTE9fVbvdFKOaWvHzjR1ZVA&s=10" },
+            { id: "hig_022", nome: "Desodorante leite de rosas 60ml c/06", preco: 15.99, status: "disponivel", imagem: "https://gruposoares.vtexassets.com/arquivos/ids/167978-800-auto?v=637905062176800000&width=800&height=auto&aspect=true" },
+            { id: "hig_023", nome: "Escova de dente condor média c/12", preco: 31.15, status: "disponivel", imagem: "https://t41847.vtexassets.com/arquivos/ids/10709395/EscovaDentalMdiaCondorPlus.jpg?v=638689422318970000" },
+            { id: "hig_024", nome: "Escova de dente condor macia c/12", preco: 31.15, status: "disponivel", imagem: "https://americanas.vtexassets.com/arquivos/ids/546566-540-auto/3579100907_1_xlarge.webp?v=638750836801770000&quality=9" },
+            { id: "hig_025", nome: "Escova de dente condor dura c/12", preco: 31.15, status: "disponivel", imagem: "https://http2.mlstatic.com/D_NQ_NP_2X_984122-MLB115711399305_082026-F-escova-dental-condor.webp" },
+            { id: "hig_026", nome: "Escova pata-pata c/24", preco: 12.60, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTW0Q_ceD-hQJUSeTR3XTrvPXfSQd4arU7Yh0PcOV2yjA&s" },
+            { id: "hig_027", nome: "Espelho Lands nº 14 c/06", preco: 31.50, status: "disponivel", imagem: "https://images.tcdn.com.br/img/img_prod/1222376/espelho_com_moldura_de_plastico_laranja_14_landhs_323_1_fd9db2fa65330453bf7d11884e91a079.jpg" },
+            { id: "hig_028", nome: "Gel branco Bellus c/06", preco: 30.50, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKktm1vQOwogmdOugfQLb2_ChnJJ6VWLbrT8sPYhP1Hg&s=10" },
+            { id: "hig_029", nome: "Grampo p/ cabelo nº 5 c/05", preco: 30.90, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F247048bd-875d-4187-91b0-4dd4e2dc5ea9.jpg?alt=media" },
+            { id: "hig_030", nome: "Lâmina lamix platinum prof. c/50", preco: 37.15, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSzYXTCdeuNBADJj63x3fIaokhVPXv-CImJFMJqHVWs2w&s=10" },
+            { id: "hig_031", nome: "Lâmina Lamix pro c/50", preco: 29.00, status: "disponivel", imagem: "https://http2.mlstatic.com/D_NQ_NP_2X_950795-MLB117099041823_092026-F-lamina-de-barbear-lamix-new-platinum-pro--com-50-laminas.webp" },
+            { id: "hig_032", nome: "Lâmina lord branca c/50", preco: 19.90, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTEEOElkzaxD5a_Aoa0Ndm2ztEvNfOFywtJzU9l9bxAcg&s=10" },
+            { id: "hig_033", nome: "Lâmina lord azul c/50", preco: 19.90, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTE9tOyfDhJWQaiSOsjMh28f6LS_DELCVB-Fq8a3-djpg&s=10" },
+            { id: "hig_034", nome: "Lâmina super maxi c/50", preco: 19.90, status: "disponivel", imagem: "https://reidacutelaria.vtexassets.com/arquivos/ids/175076/950250.jpg?v=637510778884300000" },
+            { id: "hig_035", nome: "Lâmina wilkinson c/60", preco: 27.00, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTvQpW7rn1IKUgdgrnHuEFo3uFJfV2B4pLlplcEs2FrTw&s=10" },
+            { id: "hig_036", nome: "Lixa de unha Bella c/100", preco: 14.90, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7O0xXcZZMthsflfRunB4UjBHUe-1M_Xdg04mdPFA3Fg&s" },
+            { id: "hig_037", nome: "Papel higiênico belisoft gold c/16", preco: 49.90, status: "disponivel", imagem: "https://cdn.awsli.com.br/2500x2500/1795/1795392/produto/342485434/349b5bf809ce6c88df16ebd8868a04aa-co5069k4gf.jpg" },
+            { id: "hig_038", nome: "Papel higiênico silver c/16", preco: 47.20, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRczZjl7VKQIhmMR7sP2iQa47nmCuZ6jmfdEAuLSzWP_A&s=10" },
+            { id: "hig_039", nome: "Pente carioca c/12", preco: 10.50, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSMb97r8dSGnlc3k_yB5FzvskYcahn5xvJxQwHnOx-HKg&s" },
+            { id: "hig_040", nome: "Pente cp luxo c/12", preco: 8.95, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTptIuubvJoWViXEBbmvtEauf-Vcsvfc-dmrHK5_E2BKQ&s=10" },
+            { id: "hig_041", nome: "Pinça merheje c/12", preco: 19.90, status: "disponivel", imagem: "https://http2.mlstatic.com/D_NQ_NP_2X_823029-MLB82702580490_032025-F-pinca-depilatoria-merheje-descartavel-cartela-c-12-unidades.webp" },
+            { id: "hig_042", nome: "Pinça cruz de ouro c/12", preco: 10.40, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTC8P28WZFloIUlWUF2ertbWtLsWVkmybVUxXVBrfoFxQ&s=10" },
+            { id: "hig_043", nome: "Rala calo plastico c/12", preco: 26.65, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Fd25f4c93-e630-461a-8426-677e0d946e4b.jpg?alt=media" },
+            { id: "hig_044", nome: "Sabonete Johnson Erva-Doce c/12", preco: 28.50, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSw0Ef2SvncixFNgdgdoqdwC__KrBS-NDHLJIeCeNiwtzQ4lWG9-CaEbQ1i&s=10" },
+            { id: "hig_045", nome: "Sabonete Johnson Lavanda c/12", preco: 28.50, status: "disponivel", imagem: "https://www.drogaraia.com.br/_next/image?url=https%3A%2F%2Fproduct-data.raiadrogasil.io%2Fimages%2F5389201.webp&w=828&q=75" },
+            { id: "hig_046", nome: "Sabonete Johnson Renovadora Roma c/12", preco: 28.50, status: "disponivel", imagem: "https://epocacosmeticos.vteximg.com.br/arquivos/ids/4056333-450-450/17942792501678.jpg?v=639299348126830000" },
+            { id: "hig_047", nome: "Sabonete Johnson Repadora Amendoas c/12", preco: 28.50, status: "disponivel", imagem: "https://carrefourbrfood.vtexassets.com/arquivos/ids/214817426-848-848/5584078_1.jpg?v=639148980243700000" },
+            { id: "hig_048", nome: "Sabonete Johnson Rosas e Sandalo c/12", preco: 28.50, status: "disponivel", imagem: "https://images.tcdn.com.br/img/img_prod/1383207/sabonete_johnson_s_daily_care_rosas_e_sandalo_barra_1_unidade_com_80g_20867_1_6249c5c61219759484f3d18ab0854dbb.jpg" },
+            { id: "hig_049", nome: "Sabonete Francis erva doce c/12", preco: 31.50, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS-xsKD1OCWUO0vRbAYJUV9GVKZXpIHa5_XJtpjNZ_ngw&s=10" },
+            { id: "hig_050", nome: "Sabonete Francis Jamim c/12", preco: 31.50, status: "disponivel", imagem: "https://m.media-amazon.com/images/I/51IvC4JZPTL._AC_SY300_SX300_QL70_ML2_.jpg" },
+            { id: "hig_051", nome: "Sabonete Francis Brasilidades Lima doce c/12", preco: 31.50, status: "disponivel", imagem: "https://paguemenos.vtexassets.com/arquivos/ids/977472-800-auto?v=638736649627130000&width=800&height=auto&aspect=true" },
+            { id: "hig_052", nome: "Sabonete Francis Brasilidades Agua de coco c/12", preco: 31.50, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQq8o2Yq8nr01hn09QxUtMxUOqssbuDMXugYj6dAs8GyA&s" },
+            { id: "hig_053", nome: "Sabonete Francis Brasilidades Capim Limão c/12", preco: 31.50, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTltlLXKx7JC9I5EuirzxFShwZBG8uzc6KIOUcwShE3zg&s=10" },
+            { id: "hig_054", nome: "Sabonete Francis Brasilidades Manga c/12", preco: 31.50, imagem: "https://francis.com.br/cdn/shop/files/Francis-Sabonete-em-Barra-Brasilidades-Manga-Rosa-80g-Teste.png?v=1762883605", status: "disponivel" },
+            { id: "hig_055", nome: "Sabonete Francis Brasilidades Amora c/12", preco: 31.50, status: "disponivel", imagem: "https://paguemenos.vtexassets.com/arquivos/ids/977303-800-auto?v=638735801773800000&width=800&height=auto&aspect=true" },
+            { id: "hig_056", nome: "Sabonete Fancis brasilidades Acerola c/12", preco: 31.50, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTB7jDecPvFcusVWvE3JWjBKbUeDBLBzkoVqLCg_EluGw&s=10" },
+            { id: "hig_057", nome: "Sabonete Lux Bouque de Jasmim c/12", preco: 32.90, status: "disponivel", imagem: "https://www.drogariaminasbrasil.com.br/media/webp/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/image/64181bb70/sabonete-lux-botanicals-buque-de-jasmim-85g_jpg.webp" },
+            { id: "hig_058", nome: "Shampoo Monange Restaura c/03", preco: 24.30, status: "disponivel", imagem: "https://drogaleste.vtexassets.com/arquivos/ids/294307-800-800?v=639104632627930000&width=800&height=800&aspect=true" },
+            { id: "hig_059", nome: "Tintura Márcia 1.0 c/06", preco: 35.75, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQP80uAsl6LFJi_K8-Y5cfIoHKreo70C-VrgvT9CvvI7g&s" }
         ];
 
         let paginaAtual = 1;
@@ -176,6 +181,20 @@
 
         // Carrega o carrinho salvo no navegador (funciona entre diferentes páginas do site)
         let carrinho = JSON.parse(localStorage.getItem('carrinho_distribuidora')) || {};
+
+        function estaDisponivel(prod) {
+            return (prod.status || "disponivel").toLowerCase() !== "indisponivel";
+        }
+
+        function escaparHTML(texto) {
+            return String(texto).replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag] || tag));
+        }
 
         function escaparJS(texto) {
             return String(texto).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
@@ -230,28 +249,36 @@
             const itensPagina = produtos.slice(inicio, fim);
 
             itensPagina.forEach(prod => {
+                const emEstoque = estaDisponivel(prod);
                 const card = document.createElement("div");
-                card.className = "card";
-                const imgTag = prod.imagem ? `<img src="${prod.imagem}" alt="${prod.nome}">` : '';
+                card.className = emEstoque ? "card" : "card indisponivel";
+
+                const badgeHTML = emEstoque ? "" : `<span class="badge-indisponivel">Indisponível</span>`;
+                const imgTag = prod.imagem
+                    ? `<img src="${prod.imagem}" alt="${escaparHTML(prod.nome)}" loading="lazy" onerror="this.style.display='none'">`
+                    : '';
                 const qtdNoCarrinho = carrinho[prod.id] ? carrinho[prod.id].quantidade : 0;
                 const nomeJS = escaparJS(prod.nome);
 
                 let acaoHTML = "";
-                if (qtdNoCarrinho === 0) {
-                    acaoHTML = `<button class="btn-add" onclick="alterarQuantidade('${prod.id}', '${nomeJS}', ${prod.preco}, 1)">Adicionar</button>`;
+                if (!emEstoque) {
+                    acaoHTML = `<button type="button" class="btn-add" disabled>Indisponível</button>`;
+                } else if (qtdNoCarrinho === 0) {
+                    acaoHTML = `<button type="button" class="btn-add" onclick="alterarQuantidade('${prod.id}', '${nomeJS}', ${prod.preco}, 1)">Adicionar</button>`;
                 } else {
                     acaoHTML = `
                         <div class="card-controles">
-                            <button onclick="alterarQuantidade('${prod.id}', '${nomeJS}', ${prod.preco}, -1)">-</button>
+                            <button type="button" onclick="alterarQuantidade('${prod.id}', '${nomeJS}', ${prod.preco}, -1)">-</button>
                             <span>${qtdNoCarrinho}</span>
-                            <button onclick="alterarQuantidade('${prod.id}', '${nomeJS}', ${prod.preco}, 1)">+</button>
+                            <button type="button" onclick="alterarQuantidade('${prod.id}', '${nomeJS}', ${prod.preco}, 1)">+</button>
                         </div>
                     `;
                 }
 
                 card.innerHTML = `
+                    ${badgeHTML}
                     ${imgTag}
-                    <h3>${prod.nome}</h3>
+                    <h3>${escaparHTML(prod.nome)}</h3>
                     <p>R$ ${prod.preco.toFixed(2).replace('.', ',')}</p>
                     ${acaoHTML}
                 `;
@@ -269,6 +296,7 @@
 
             for (let i = 1; i <= totalPaginas; i++) {
                 const btn = document.createElement("button");
+                btn.type = "button";
                 btn.innerText = i;
                 if (i === paginaAtual) btn.className = "active";
                 btn.onclick = () => {
@@ -281,6 +309,9 @@
         }
 
         function alterarQuantidade(id, nome, preco, delta) {
+            const prod = produtos.find(p => p.id === id);
+            if (prod && !estaDisponivel(prod) && delta > 0) return;
+
             if (!carrinho[id]) {
                 if (delta > 0) {
                     carrinho[id] = { nome, preco, quantidade: delta };
@@ -335,13 +366,13 @@
                 itemDiv.className = "item-carrinho";
                 itemDiv.innerHTML = `
                     <div class="detalhes">
-                        <strong>${item.nome}</strong><br>
+                        <strong>${escaparHTML(item.nome)}</strong><br>
                         <small>R$ ${item.preco.toFixed(2).replace('.', ',')} x ${item.quantidade}</small>
                     </div>
                     <div class="controles">
-                        <button onclick="alterarQuantidade('${id}', '${nomeJS}', ${item.preco}, -1)">-</button>
+                        <button type="button" onclick="alterarQuantidade('${id}', '${nomeJS}', ${item.preco}, -1)">-</button>
                         <span>${item.quantidade}</span>
-                        <button onclick="alterarQuantidade('${id}', '${nomeJS}', ${item.preco}, 1)">+</button>
+                        <button type="button" onclick="alterarQuantidade('${id}', '${nomeJS}', ${item.preco}, 1)">+</button>
                     </div>
                 `;
                 listaDiv.appendChild(itemDiv);
@@ -363,7 +394,7 @@
             footerTotal.innerText = `R$ ${valorTotal.toFixed(2).replace('.', ',')}`;
             mensagem += `\n*Valor Total: R$ ${valorTotal.toFixed(2).replace('.', ',')}*`;
 
-            const linkEncoded = encodeURI(mensagem);
+            const linkEncoded = encodeURIComponent(mensagem);
 
             if (!clienteNome) {
                 btnCotar.href = urlCadastro;

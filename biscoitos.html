@@ -26,13 +26,20 @@
         .btn-limpar:hover { background: #c0392b; }
 
         .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 15px; margin-bottom: 20px; }
-        .card { background: #fff; border-radius: 8px; padding: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); display: flex; flex-direction: column; justify-content: space-between; }
+        .card { background: #fff; border-radius: 8px; padding: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); display: flex; flex-direction: column; justify-content: space-between; position: relative; }
         .card img { width: 100%; height: 140px; object-fit: contain; border-radius: 4px; background: #fff; margin-bottom: 10px; }
         .card h3 { font-size: 15px; margin: 0 0 8px 0; color: #444; }
         .card p { font-size: 16px; font-weight: bold; color: #27ae60; margin: 0 0 12px 0; }
 
+        /* Produto indisponível */
+        .card.indisponivel { opacity: 0.72; background: #fafafa; }
+        .card.indisponivel img { filter: grayscale(100%); }
+        .card.indisponivel p { color: #888; }
+        .badge-indisponivel { position: absolute; top: 10px; right: 10px; background: #e74c3c; color: #fff; font-size: 11px; font-weight: bold; padding: 4px 8px; border-radius: 4px; }
+
         .btn-add { background: #3498db; color: white; border: none; padding: 8px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; transition: background 0.2s; }
         .btn-add:hover { background: #2980b9; }
+        .btn-add:disabled { background: #95a5a6; cursor: not-allowed; }
 
         .card-controles { display: flex; align-items: center; justify-content: space-between; background: #f8f9fa; border: 1px solid #ddd; border-radius: 5px; padding: 4px; }
         .card-controles button { background: #3498db; color: white; border: none; padding: 6px 12px; cursor: pointer; border-radius: 4px; font-weight: bold; font-size: 14px; }
@@ -71,99 +78,121 @@
                     <p style="color: #888; font-size: 14px;">Nenhum produto adicionado.</p>
                 </div>
                 <div id="carrinho-total" class="carrinho-total" style="display: none;">Total: R$ 0,00</div>
-                <button class="btn-limpar" onclick="limparCarrinho()" id="btn-limpar-carrinho" style="display: none;">Esvaziar Carrinho</button>
+                <button type="button" class="btn-limpar" onclick="limparCarrinho()" id="btn-limpar-carrinho" style="display: none;">Esvaziar Carrinho</button>
             </div>
         </div>
     </div>
 
     <div class="whatsapp-bar">
         <span>Total: <span id="footer-total">R$ 0,00</span></span>
-        <a id="btn-cotar" href="#" target="_blank">Enviar Cotação WhatsApp</a>
+        <a id="btn-cotar" href="#" target="_blank" rel="noopener noreferrer">Enviar Cotação WhatsApp</a>
     </div>
 
     <!-- 1º: lógica do carrinho (compartilhada por todas as categorias) -->
     <script src="carrinho.js"></script>
 
-    <!-- 2º: apenas os produtos desta página -->
+    <!-- 2º: produtos desta página (status: "disponivel" ou "indisponivel") -->
     <script>
         const produtos = [
-            { id: "bis_001", nome: "Batata Deora 30g c/20", preco: 47.60, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRRFtuvQM7okOX2TfiNtk_fLsHk7jDtmjXAwakDIblfGg&s" },
-            { id: "bis_040", nome: "Bisc. Amant. Beijo de freira", preco: 8.00, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F368335dd-27e1-40d5-8592-08655231133b.jpg?alt=media"},
-            { id: "bis_041", nome: "Bisc. Amant. coco c/ goiabada", preco: 8.00, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Faca0f1aa-e16b-49f6-bd78-c19abdce558a.jpg?alt=media"},
-            { id: "bis_042", nome: "Bisc. Amant. Leite cond. c/ goiabada", preco: 8.00, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F7c2e5000-8573-400d-8951-ae075caa1ec4.jpg?alt=media"},
-            { id: "bis_043", nome: "Bisc. Amant. Milho c/ goiabada", preco: 8.00, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Fcfab5d7b-8c70-43cc-8691-266dad68f8d5.jpg?alt=media"},
-            { id: "bis_044", nome: "Bisc. Amant. Nata c/ goiabada", preco: 8.00, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F93e5d7cb-12a3-4a9b-8f21-9273e43b5c4f.jpg?alt=media"},
-            { id: "bis_045", nome: "Bisc. Sonho de Amendoim c/ 12", preco: 24.00, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Fa7c7646e-68ec-418d-81c3-37687a6d5b94.jpg?alt=media"},
-            { id: "bis_002", nome: "Bisc. Leite Maltado c/05", preco: 19.95, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSB1MxY6EAqjMxnwX7I4jmxftVhARUyjlBOq7w54L0-qw&s=10" },
-            { id: "bis_003", nome: "Bisc. Look Atrevidos c/05", preco: 15.60, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSh61sEoj5thUilllxkeIMZfttLrb1McXaveJuQFbrBSw&s" },
-            { id: "bis_004", nome: "Bisc. Look Choc. c/05", preco: 15.60, imagem: "https://cdn.dooca.store/259/products/biscoito-wafer-look-chocolate-55g-itamaraty_500x500+fill_ffffff.jpg?v=1610999209&webp=0" },
-            { id: "bis_005", nome: "Bisc. Look Cookie c/05", preco: 15.60, imagem: "https://prezunic.vtexassets.com/arquivos/ids/188053-800-auto?v=638368829318270000&width=800&height=auto&aspect=true" },
-            { id: "bis_006", nome: "Bisc. Look Floresta Negra c/05", preco: 15.60, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTIxPl6v5hz6INBMulfihC_gK4MyVPCdPZ6NRKQV-jsdA&s" },
-            { id: "bis_007", nome: "Bisc. Look Morango c/05", preco: 15.60, imagem: "https://lojasantoantonio.vtexassets.com/arquivos/ids/192912-412-auto/526_Look-Morango-55G-ITAMARATY.webp?v=637740680110270000&quality=8" },
-            { id: "bis_008", nome: "Bisc. Cream Cracker c/05", preco: 23.95, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSURYQLU0FPKl6_u3v1MUPESF4i8ac1xGMq75tndIEHUw&s" },
-            { id: "bis_009", nome: "Bisc. Maizena c/05", preco: 19.00, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQT1kG66BOotkItGpLyx25Y8Hx5pj-lhrY9-VN-Oh8znA&s" },
-            { id: "bis_010", nome: "Bisc. Presuntinho c/05", preco: 19.50, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQx_Bd0_8cYsOhgj108VgeYpC-uko7wLKS-aH-rFuNQ2A&s" },
-            { id: "bis_011", nome: "Bisc. Queijinho c/05", preco: 19.50, imagem: "https://mercantilnovaera.vtexassets.com/arquivos/ids/222690-800-450?v=638859852105600000&width=800&height=450&aspect=true" },
-            { id: "bis_012", nome: "Bisc. Salgadinho c/05", preco: 19.50, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR42YF8v-UPBZvwP3qg0VodvOeYt0WAbK7BFG4eApJ1SA&s" },
-            { id: "bis_013", nome: "Bisc. Trakinas Choc. c/09", preco: 24.45, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRHG4-Cs8PKRY3pZWECiMB-9DS1xTVydeec0b1wsD_QCQ&s" },
-            { id: "bis_014", nome: "Bisc. Trakinas Mor. c/09", preco: 24.45, imagem: "https://zaffari.vtexassets.com/arquivos/ids/321674/1070033-00.jpg.jpg?v=639219846847500000" },
-            { id: "bis_015", nome: "Bisc. Rech. Baunilha c/05", preco: 17.90, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQpAbKvTw18jfzooG2okCRxi2bPBNuNay6JNM63wVBzfw&s" },
-            { id: "bis_016", nome: "Bisc. Rech. Chocolate c/05", preco: 17.90, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQLUG0q5F7oaJVeDu3HwmEEjW1rogiLm2--7JsfSpJ5Xg&s" },
-            { id: "bis_017", nome: "Bisc. Rech. Limão c/05", preco: 17.90, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRGJ1DCklLyK5pdu27ZLi9GTkY7f77lo06DDtYnlVteUg&s" },
-            { id: "bis_018", nome: "Bisc. Rech. Morango c/05", preco: 17.90, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRSgh30GgrUm_K-56hdIMJpqm8iHteg6ihJqVEW-zrFCQ&s" },
-            { id: "bis_019", nome: "Crock Barbecue c/10", preco: 23.10, imagem: "" },
-            { id: "bis_020", nome: "Fofurão Lucky Cebola 60g c/10", preco: 20.90, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDHzciKWI-RC19jzK5QTb-u5WmFJe-7XhR0M97hyHavA&s=10" },
-            { id: "bis_021", nome: "Fofurão Lucky Presunto 60g c/10", preco: 20.90, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQZJ6SeTKN7XIOln92UyaDik-Sa6Z03PzM4Ay4ryCyq_w&s=10" },
-            { id: "bis_022", nome: "Fofurão Lucky Queijo 60g c/10", preco: 20.90, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSUbEpKFGwB1y_UUUJIFJz1-0_Qu8F5N3Q0sOXTaNgFqg&s=10" },
-            { id: "bis_023", nome: "Fofurão Lucky Requeijão 60g c/10", preco: 20.90, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQv0hLhFeTfUaT0ZsDH-nxqOLLAI_yAq_gF_pe3oW8eqA&s=10" },
-            { id: "bis_024", nome: "Fofurão Lucky Churrasco 60g c/10", preco: 20.90, imagem: "https://pipocao.agilecdn.com.br/15602.jpg" },
-            { id: "bis_025", nome: "Kerus Cebola 43g c/10", preco: 14.78, imagem: "https://pipocao.agilecdn.com.br/7875.jpg" },
-            { id: "bis_026", nome: "Kerus Cheddar 43g c/10", preco: 14.78, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrTdkekINa1zXZ1By7MGIuav-2mH6QmNSU4vWldsTr5g&s=10" },
-            { id: "bis_027", nome: "Kerus Churrasco 43g c/10", preco: 14.78, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR9-5zIQYiPBSQ9wtrur5oVGX-w8ubO_gfa-__BPc4fuA&s=10" },
-            { id: "bis_028", nome: "Kerus Pizza 43g c/10", preco: 14.78, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQh1wGnHOkcW7b28KW5AdE0gnIFc4VAT7Vbe1I1Rqo_Ww&s=10" },
-            { id: "bis_029", nome: "Kerus Presunto 43g c/10", preco: 14.78, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTjwpLvcOorPxZQih79_3PtFLyqxmK6h4D_FGk_QszgQ&s=10" },
-            { id: "bis_030", nome: "Kerus Queijo 43g c/10", preco: 14.78, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQW76EeMzMXWSmM4yrLG6EmAVdMooVqzeBFUygqPfuwog&s=10" },
-            { id: "bis_031", nome: "Kerus Requeijão 43g c/10", preco: 14.78, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTh0RAVoCqIR-mWj76RyOdF3ald6dd4-Zsj_lzRS9Q4kg&s=10" },
-            { id: "bis_032", nome: "Bisc. Polvilho c/25", preco: 35.10, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRMiJx9KLo8z8oGRq8M8cqc447w_yiLaY4z2U6zt-R_jA&s=10" },
-            { id: "bis_033", nome: "Pipoca Frank 60g c/13", preco: 20.50, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkWLSa-4ek5dHhRqHxkbi6uaBVi4pRx09N7p0M_chTJw&s=10" },
-            { id: "bis_034", nome: "Torcida 60g Bacon c/06", preco: 12.70, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRQnysdDuQkNMon-CYhDrfSIVJebXwKFIZZBU329BU4Bw&s=10" },
-            { id: "bis_035", nome: "Torcida 60g Cebola c/06", preco: 12.70, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRiHHfYAMQHHS30T3ok3Y_Neg0cQjtbaeHQFDGa0FWG1Q&s=10" },
-            { id: "bis_036", nome: "Torcida 60g Churrasco c/06", preco: 12.70, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzs-cq4Rn2QQUs9PuJqohMFV3uUJgGFVQV_Ers_MtIcA&s=10" },
-            { id: "bis_037", nome: "Torcida 60g Pimenta Mex. c/06", preco: 12.70, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS8pvMrIjzBjVVFhU0c6FQyHh2iTP9LLQgVoN4t_ICA6VyzNQ265gTpti-r&s=10" },
-            { id: "bis_038", nome: "Torcida 60g Queijo c/06", preco: 12.70, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRlk0hrit3B4bHUDyX0Sw_WLD2uK1oe1f_WlSNpK37jsA&s=10" },
-            { id: "bis_039", nome: "Torcida 60g Pão de Alho c/06", preco: 12.70, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQsTRFYgwafngwpxTAHZlK02g63kGd5IkyeS9i46Ko5mw&s" }
+            { id: "bis_001", nome: "Batata Deora 30g c/20", preco: 47.60, status: "indisponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRRFtuvQM7okOX2TfiNtk_fLsHk7jDtmjXAwakDIblfGg&s" },
+            { id: "bis_040", nome: "Bisc. Amant. Beijo de freira", preco: 8.00, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F368335dd-27e1-40d5-8592-08655231133b.jpg?alt=media" },
+            { id: "bis_041", nome: "Bisc. Amant. coco c/ goiabada", preco: 8.00, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Faca0f1aa-e16b-49f6-bd78-c19abdce558a.jpg?alt=media" },
+            { id: "bis_042", nome: "Bisc. Amant. Leite cond. c/ goiabada", preco: 8.00, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F7c2e5000-8573-400d-8951-ae075caa1ec4.jpg?alt=media" },
+            { id: "bis_043", nome: "Bisc. Amant. Milho c/ goiabada", preco: 8.00, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Fcfab5d7b-8c70-43cc-8691-266dad68f8d5.jpg?alt=media" },
+            { id: "bis_044", nome: "Bisc. Amant. Nata c/ goiabada", preco: 8.00, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F93e5d7cb-12a3-4a9b-8f21-9273e43b5c4f.jpg?alt=media" },
+            { id: "bis_045", nome: "Bisc. Sonho de Amendoim c/ 12", preco: 24.00, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Fa7c7646e-68ec-418d-81c3-37687a6d5b94.jpg?alt=media" },
+            { id: "bis_002", nome: "Bisc. Leite Maltado c/05", preco: 19.95, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSB1MxY6EAqjMxnwX7I4jmxftVhARUyjlBOq7w54L0-qw&s=10" },
+            { id: "bis_003", nome: "Bisc. Look Atrevidos c/05", preco: 15.60, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSh61sEoj5thUilllxkeIMZfttLrb1McXaveJuQFbrBSw&s" },
+            { id: "bis_004", nome: "Bisc. Look Choc. c/05", preco: 15.60, status: "disponivel", imagem: "https://cdn.dooca.store/259/products/biscoito-wafer-look-chocolate-55g-itamaraty_500x500+fill_ffffff.jpg?v=1610999209&webp=0" },
+            { id: "bis_005", nome: "Bisc. Look Cookie c/05", preco: 15.60, status: "disponivel", imagem: "https://prezunic.vtexassets.com/arquivos/ids/188053-800-auto?v=638368829318270000&width=800&height=auto&aspect=true" },
+            { id: "bis_006", nome: "Bisc. Look Floresta Negra c/05", preco: 15.60, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTIxPl6v5hz6INBMulfihC_gK4MyVPCdPZ6NRKQV-jsdA&s" },
+            { id: "bis_007", nome: "Bisc. Look Morango c/05", preco: 15.60, status: "disponivel", imagem: "https://lojasantoantonio.vtexassets.com/arquivos/ids/192912-412-auto/526_Look-Morango-55G-ITAMARATY.webp?v=637740680110270000&quality=8" },
+            { id: "bis_008", nome: "Bisc. Cream Cracker c/05", preco: 23.95, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSURYQLU0FPKl6_u3v1MUPESF4i8ac1xGMq75tndIEHUw&s" },
+            { id: "bis_009", nome: "Bisc. Maizena c/05", preco: 19.00, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQT1kG66BOotkItGpLyx25Y8Hx5pj-lhrY9-VN-Oh8znA&s" },
+            { id: "bis_010", nome: "Bisc. Presuntinho c/05", preco: 19.50, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQx_Bd0_8cYsOhgj108VgeYpC-uko7wLKS-aH-rFuNQ2A&s" },
+            { id: "bis_011", nome: "Bisc. Queijinho c/05", preco: 19.50, status: "disponivel", imagem: "https://mercantilnovaera.vtexassets.com/arquivos/ids/222690-800-450?v=638859852105600000&width=800&height=450&aspect=true" },
+            { id: "bis_012", nome: "Bisc. Salgadinho c/05", preco: 19.50, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR42YF8v-UPBZvwP3qg0VodvOeYt0WAbK7BFG4eApJ1SA&s" },
+            { id: "bis_013", nome: "Bisc. Trakinas Choc. c/09", preco: 24.45, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRHG4-Cs8PKRY3pZWECiMB-9DS1xTVydeec0b1wsD_QCQ&s" },
+            { id: "bis_014", nome: "Bisc. Trakinas Mor. c/09", preco: 24.45, status: "disponivel", imagem: "https://zaffari.vtexassets.com/arquivos/ids/321674/1070033-00.jpg.jpg?v=639219846847500000" },
+            { id: "bis_015", nome: "Bisc. Rech. Baunilha c/05", preco: 17.90, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQpAbKvTw18jfzooG2okCRxi2bPBNuNay6JNM63wVBzfw&s" },
+            { id: "bis_016", nome: "Bisc. Rech. Chocolate c/05", preco: 17.90, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQLUG0q5F7oaJVeDu3HwmEEjW1rogiLm2--7JsfSpJ5Xg&s" },
+            { id: "bis_017", nome: "Bisc. Rech. Limão c/05", preco: 17.90, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRGJ1DCklLyK5pdu27ZLi9GTkY7f77lo06DDtYnlVteUg&s" },
+            { id: "bis_018", nome: "Bisc. Rech. Morango c/05", preco: 17.90, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRSgh30GgrUm_K-56hdIMJpqm8iHteg6ihJqVEW-zrFCQ&s" },
+            { id: "bis_019", nome: "Crock Barbecue c/10", preco: 23.10, status: "indisponivel", imagem: "" },
+            { id: "bis_020", nome: "Fofurão Lucky Cebola 60g c/10", preco: 20.90, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDHzciKWI-RC19jzK5QTb-u5WmFJe-7XhR0M97hyHavA&s=10" },
+            { id: "bis_021", nome: "Fofurão Lucky Presunto 60g c/10", preco: 20.90, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQZJ6SeTKN7XIOln92UyaDik-Sa6Z03PzM4Ay4ryCyq_w&s=10" },
+            { id: "bis_022", nome: "Fofurão Lucky Queijo 60g c/10", preco: 20.90, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSUbEpKFGwB1y_UUUJIFJz1-0_Qu8F5N3Q0sOXTaNgFqg&s=10" },
+            { id: "bis_023", nome: "Fofurão Lucky Requeijão 60g c/10", preco: 20.90, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQv0hLhFeTfUaT0ZsDH-nxqOLLAI_yAq_gF_pe3oW8eqA&s=10" },
+            { id: "bis_024", nome: "Fofurão Lucky Churrasco 60g c/10", preco: 20.90, status: "disponivel", imagem: "https://pipocao.agilecdn.com.br/15602.jpg" },
+            { id: "bis_025", nome: "Kerus Cebola 43g c/10", preco: 14.78, status: "disponivel", imagem: "https://pipocao.agilecdn.com.br/7875.jpg" },
+            { id: "bis_026", nome: "Kerus Cheddar 43g c/10", preco: 14.78, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrTdkekINa1zXZ1By7MGIuav-2mH6QmNSU4vWldsTr5g&s=10" },
+            { id: "bis_027", nome: "Kerus Churrasco 43g c/10", preco: 14.78, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR9-5zIQYiPBSQ9wtrur5oVGX-w8ubO_gfa-__BPc4fuA&s=10" },
+            { id: "bis_028", nome: "Kerus Pizza 43g c/10", preco: 14.78, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQh1wGnHOkcW7b28KW5AdE0gnIFc4VAT7Vbe1I1Rqo_Ww&s=10" },
+            { id: "bis_029", nome: "Kerus Presunto 43g c/10", preco: 14.78, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTjwpLvcOorPxZQih79_3PtFLyqxmK6h4D_FGk_QszgQ&s=10" },
+            { id: "bis_030", nome: "Kerus Queijo 43g c/10", preco: 14.78, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQW76EeMzMXWSmM4yrLG6EmAVdMooVqzeBFUygqPfuwog&s=10" },
+            { id: "bis_031", nome: "Kerus Requeijão 43g c/10", preco: 14.78, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTh0RAVoCqIR-mWj76RyOdF3ald6dd4-Zsj_lzRS9Q4kg&s=10" },
+            { id: "bis_032", nome: "Bisc. Polvilho c/25", preco: 35.10, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRMiJx9KLo8z8oGRq8M8cqc447w_yiLaY4z2U6zt-R_jA&s=10" },
+            { id: "bis_033", nome: "Pipoca Frank 60g c/13", preco: 20.50, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkWLSa-4ek5dHhRqHxkbi6uaBVi4pRx09N7p0M_chTJw&s=10" },
+            { id: "bis_034", nome: "Torcida 60g Bacon c/06", preco: 12.70, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRQnysdDuQkNMon-CYhDrfSIVJebXwKFIZZBU329BU4Bw&s=10" },
+            { id: "bis_035", nome: "Torcida 60g Cebola c/06", preco: 12.70, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRiHHfYAMQHHS30T3ok3Y_Neg0cQjtbaeHQFDGa0FWG1Q&s=10" },
+            { id: "bis_036", nome: "Torcida 60g Churrasco c/06", preco: 12.70, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzs-cq4Rn2QQUs9PuJqohMFV3uUJgGFVQV_Ers_MtIcA&s=10" },
+            { id: "bis_037", nome: "Torcida 60g Pimenta Mex. c/06", preco: 12.70, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS8pvMrIjzBjVVFhU0c6FQyHh2iTP9LLQgVoN4t_ICA6VyzNQ265gTpti-r&s=10" },
+            { id: "bis_038", nome: "Torcida 60g Queijo c/06", preco: 12.70, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRlk0hrit3B4bHUDyX0Sw_WLD2uK1oe1f_WlSNpK37jsA&s=10" },
+            { id: "bis_039", nome: "Torcida 60g Pão de Alho c/06", preco: 12.70, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQsTRFYgwafngwpxTAHZlK02g63kGd5IkyeS9i46Ko5mw&s" }
         ];
 
         let paginaAtual = 1;
         const itensPorPagina = 12;
+
+        function estaDisponivel(prod) {
+            return (prod.status || "disponivel").toLowerCase() !== "indisponivel";
+        }
+
+        const alterarQuantidadeOriginal = window.alterarQuantidade;
+        window.alterarQuantidade = function(id, nome, preco, delta) {
+            const prod = produtos.find(p => p.id === id);
+            if (prod && !estaDisponivel(prod) && delta > 0) return;
+            if (typeof alterarQuantidadeOriginal === "function") {
+                alterarQuantidadeOriginal(id, nome, preco, delta);
+            }
+        };
 
         function renderizarProdutos() {
             const grid = document.getElementById("product-grid");
             grid.innerHTML = "";
 
             const inicio = (paginaAtual - 1) * itensPorPagina;
+            const fim = inicio + itensPorPagina;
             const itensPagina = produtos.slice(inicio, inicio + itensPorPagina);
 
             itensPagina.forEach(prod => {
+                const emEstoque = estaDisponivel(prod);
                 const card = document.createElement("div");
-                card.className = "card";
-                const imgTag = prod.imagem ? `<img src="${prod.imagem}" alt="${escaparHTML(prod.nome)}">` : '';
-                const qtd = carrinho[prod.id] ? carrinho[prod.id].quantidade : 0;
+                card.className = emEstoque ? "card" : "card indisponivel";
+
+                const badgeHTML = emEstoque ? "" : `<span class="badge-indisponivel">Indisponível</span>`;
+                const imgTag = prod.imagem
+                    ? `<img src="${prod.imagem}" alt="${escaparHTML(prod.nome)}" loading="lazy" onerror="this.style.display='none'">`
+                    : "";
+                const qtd = (typeof carrinho !== "undefined" && carrinho[prod.id]) ? carrinho[prod.id].quantidade : 0;
                 const nomeJS = prod.nome.replace(/'/g, "\\'");
 
                 let acaoHTML;
-                if (qtd === 0) {
-                    acaoHTML = `<button class="btn-add" onclick="alterarQuantidade('${prod.id}', '${nomeJS}', ${prod.preco}, 1)">Adicionar</button>`;
+                if (!emEstoque) {
+                    acaoHTML = `<button type="button" class="btn-add" disabled>Indisponível</button>`;
+                } else if (qtd === 0) {
+                    acaoHTML = `<button type="button" class="btn-add" onclick="alterarQuantidade('${prod.id}', '${nomeJS}', ${prod.preco}, 1)">Adicionar</button>`;
                 } else {
                     acaoHTML = `
                         <div class="card-controles">
-                            <button onclick="alterarQuantidade('${prod.id}', '${nomeJS}', ${prod.preco}, -1)">-</button>
+                            <button type="button" onclick="alterarQuantidade('${prod.id}', '${nomeJS}', ${prod.preco}, -1)">-</button>
                             <span>${qtd}</span>
-                            <button onclick="alterarQuantidade('${prod.id}', '${nomeJS}', ${prod.preco}, 1)">+</button>
+                            <button type="button" onclick="alterarQuantidade('${prod.id}', '${nomeJS}', ${prod.preco}, 1)">+</button>
                         </div>`;
                 }
 
                 card.innerHTML = `
+                    ${badgeHTML}
                     ${imgTag}
                     <h3>${escaparHTML(prod.nome)}</h3>
                     <p>R$ ${prod.preco.toFixed(2).replace('.', ',')}</p>
@@ -181,6 +210,7 @@
 
             for (let i = 1; i <= totalPaginas; i++) {
                 const btn = document.createElement("button");
+                btn.type = "button";
                 btn.innerText = i;
                 if (i === paginaAtual) btn.className = "active";
                 btn.onclick = () => {

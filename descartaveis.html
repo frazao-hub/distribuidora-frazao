@@ -26,13 +26,20 @@
         .btn-limpar:hover { background: #c0392b; }
 
         .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 15px; margin-bottom: 20px; }
-        .card { background: #fff; border-radius: 8px; padding: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); display: flex; flex-direction: column; justify-content: space-between; }
+        .card { background: #fff; border-radius: 8px; padding: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); display: flex; flex-direction: column; justify-content: space-between; position: relative; }
         .card img { width: 100%; height: 140px; object-fit: contain; border-radius: 4px; background: #fff; margin-bottom: 10px; }
         .card h3 { font-size: 15px; margin: 0 0 8px 0; color: #444; }
         .card p { font-size: 16px; font-weight: bold; color: #27ae60; margin: 0 0 12px 0; }
 
+        /* Produto indisponível */
+        .card.indisponivel { opacity: 0.72; background: #fafafa; }
+        .card.indisponivel img { filter: grayscale(100%); }
+        .card.indisponivel p { color: #888; }
+        .badge-indisponivel { position: absolute; top: 10px; right: 10px; background: #e74c3c; color: #fff; font-size: 11px; font-weight: bold; padding: 4px 8px; border-radius: 4px; }
+
         .btn-add { background: #3498db; color: white; border: none; padding: 8px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; transition: background 0.2s; }
         .btn-add:hover { background: #2980b9; }
+        .btn-add:disabled { background: #95a5a6; cursor: not-allowed; }
 
         .card-controles { display: flex; align-items: center; justify-content: space-between; background: #f8f9fa; border: 1px solid #ddd; border-radius: 5px; padding: 4px; }
         .card-controles button { background: #3498db; color: white; border: none; padding: 6px 12px; cursor: pointer; border-radius: 4px; font-weight: bold; font-size: 14px; }
@@ -71,67 +78,80 @@
                     <p style="color: #888; font-size: 14px;">Nenhum produto adicionado.</p>
                 </div>
                 <div id="carrinho-total" class="carrinho-total" style="display: none;">Total: R$ 0,00</div>
-                <button class="btn-limpar" onclick="limparCarrinho()" id="btn-limpar-carrinho" style="display: none;">Esvaziar Carrinho</button>
+                <button type="button" class="btn-limpar" onclick="limparCarrinho()" id="btn-limpar-carrinho" style="display: none;">Esvaziar Carrinho</button>
             </div>
         </div>
     </div>
 
     <div class="whatsapp-bar">
         <span>Total: <span id="footer-total">R$ 0,00</span></span>
-        <a id="btn-cotar" href="#" target="_blank">Enviar Cotação WhatsApp</a>
+        <a id="btn-cotar" href="#" target="_blank" rel="noopener noreferrer">Enviar Cotação WhatsApp</a>
     </div>
 
     <!-- 1º: lógica do carrinho (compartilhada por todas as categorias) -->
     <script src="carrinho.js"></script>
 
-    <!-- 2º: apenas os produtos desta página -->
+    <!-- 2º: produtos desta página com status -->
     <script>
         const produtos = [
-            { id: "des_001", nome: "Canudo curto c/500", preco: 16.90, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQGKVOWHhcSPRg2Q0COM5Y2NLWPF_db_2vwjAxWeuQGLQ&s=10" },
-            { id: "des_002", nome: "Canudo longo c/500", preco: 19.90, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F25b4556b-d44e-4c93-9a40-808a2467fbad.jpg?alt=media" },
-            { id: "des_003", nome: "Colher plástico master c/50", preco: 7.50, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F167ef018-7cd2-44aa-8538-31a6b51fc068.jpg?alt=media" },
-            { id: "des_004", nome: "Colher refeição 5x50", preco: 24.30, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F18a2264e-00eb-44b9-a9e4-e6614c572b78.jpg?alt=media" },
-            { id: "des_005", nome: "Colher sobremesa 5x50", preco: 18.25, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F17081475-be7b-4c27-90d3-f26c86bce653.jpg?alt=media" },
-            { id: "des_006", nome: "Copo desc. 300ml c/100", preco: 9.70, imagem: "" },
-            { id: "des_007", nome: "Copo desc. 200ml c/100", preco: 5.90, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Fa4cadec5-dd62-4e2d-9ee5-be48f3583aa6.jpg?alt=media" },
-            { id: "des_008", nome: "Copo desc. 50ml c/100", preco: 4.99, imagem: "" },
-            { id: "des_009", nome: "Cumbuca de isopor 15cm c/100", preco: 17.90, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTasJnJyNAiXqCLa64oUXWUNL9SfUC0ahKL06FpiOA_eA&s=10"},
-            { id: "des_010", nome: "Filme PVC 15m c/05", preco: 23.20, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F9d9554f9-afb5-4118-94b0-a9a144c7a5b6.jpg?alt=media" },
-            { id: "des_011", nome: "Funil c/12", preco: 17.40, imagem: ""},
-            { id: "des_012", nome: "Garfo plástico master c/50", preco: 7.50, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F38194656-cc09-44f4-b360-0b22467b99e1.jpg?alt=media" },
-            { id: "des_013", nome: "Garfo refeição 5x50", preco: 24.30, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Ff580fa3f-8a27-4a48-9028-768c7a410b3f.jpg?alt=media" },
-            { id: "des_014", nome: "Garfo sobremesa 5x50", preco: 18.25, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F2ee8d1bd-b12f-448a-8858-749f1168b0b0.jpg?alt=media" },
-            { id: "des_015", nome: "Guardanapo Face 50 c/10", preco: 13.70, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F9e6c31f2-4388-4a37-8cd9-2a0fb72e2da5.jpg?alt=media" },
-            { id: "des_016", nome: "Guardanapo líder c/20", preco: 22.80, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F4017142b-69d6-4dc7-9356-0cb71eabd2a5.jpg?alt=media" },
-            { id: "des_017", nome: "Guardanapo estojo 14x14 1200f", preco: 13.40, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F7515c11f-db33-4034-b888-4f79d8843682.jpg?alt=media" },
-            { id: "des_018", nome: "Palito redondo picolé c/100", preco: 5.75, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Ff0f35f60-68da-4248-b983-d4677e98849d.jpg?alt=media" },
-            { id: "des_019", nome: "Papel alumínio 4m c/05", preco: 17.50, imagem: "https://images.tcdn.com.br/img/img_prod/987957/papel_aluminio_30cm_4m_mello_1702549_1_ed212fce5297f66d0073f6ce71cdd274.jpg" },
-            { id: "des_020", nome: "Prato descartável 18cm 10x5", preco: 15.00, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F91331eea-6dbb-4a61-b3ce-e8f3ffa92159.jpg?alt=media" },
-            { id: "des_021", nome: "Prato descartável 21cm 10x5", preco: 22.80, imagem: "" },
-            { id: "des_022", nome: "Quentinha isopor 750ml c/100", preco: 49.90, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F8060fea1-a46c-4ee2-b1e5-c21bf1eef807.jpg?alt=media"},
-            { id: "des_023", nome: "Saco de lixo 20l c/100", preco: 19.90, imagem: "https://tse1.mm.bing.net/th/id/OIP.t3U1a6h7OlZNF9bfZf7bcgHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"}, 
-            { id: "des_024", nome: "Saco de lixo 60L c/100", preco: 33.20, imagem: "https://tse1.mm.bing.net/th/id/OIP.SJnt8fMwD5_42of3PMqrbQHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" },
-            { id: "des_025", nome: "Saco de lixo 100L c/100", preco: 59.00, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F8d2f2e43-f456-471f-8b0e-801b01bbd703.jpg?alt=media" },
-            { id: "des_026", nome: "Saco de lixo 200L c/100", preco: 95.00, imagem: "https://tse1.mm.bing.net/th/id/OIP.v44pa3pcrtb1JJb3XqYa1AHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"},
-            { id: "des_027", nome: "Saco de doce 1/2Kg c/100", preco: 4.50, imagem: "https://a-static.mlcdn.com.br/undefinedxundefined/saco-papel-kraft-1-2-kg-com-500-unidades-chiara/brasaoembalagens/15889601804/86e8e247487a8c45f0ba45b81b788962.jpeg"},
-            { id: "des_028", nome: "Saco de doce 1/4Kg c/100", preco: 4.20, imagem: "https://brasaoembalagens.com.br/wp-content/uploads/2023/03/IUagntf-600x600.jpg"},
-            { id: "des_029", nome: "Saco de doce 1Kg c/100", preco: 4.80, imagem: "https://tse3.mm.bing.net/th/id/OIP.Xi782Qqi0G330SMeC_sPmwHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"},
-            { id: "des_030", nome: "Saco de doce 2kg c/100", preco: 9.60, imagem: ""},
-            { id: "des_031", nome: "Saco p/ sacolé 5x24 c/1000", preco: 17.90, imagem: ""},
-            { id: "des_032", nome: "Saco p/ sacolé 6x24 c/1000", preco: 22.90, imagem: ""},
-            { id: "des_033", nome: "Sacola boca de palhaço 16x20 c/50", preco: 14.90, imagem: "https://tse2.mm.bing.net/th/id/OIP.XXxV3Bt5AapNSGkNowQzpAHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"},
-            { id: "des_034", nome: "Sacola boca de palhaço 20x30 c/50", preco: 18.90, imagem: "https://tse4.mm.bing.net/th/id/OIP.Wuaxxe6RYdJOx8T7bgivQgHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"},
-            { id: "des_035", nome: "Sacola branca 25x35 c/1000", preco: 32.60, imagem: "https://tse1.mm.bing.net/th/id/OIP.z5o9qYHUbshyzI05SEXF-wHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"},
-            { id: "des_036", nome: "Sacola preta 25x35 c/1000", preco: 32.60, imagem: "https://tse1.mm.bing.net/th/id/OIP.ski2ydh9pNDUaYBnKbpHlwAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"},
-            { id: "des_037", nome: "Sacola branca 30x45 c/1000", preco: 44.50, imagem: "https://tse3.mm.bing.net/th/id/OIP.MWXDKfNSpxquEMzCBuG6BwHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"},
-            { id: "des_038", nome: "Sacola preta 30x45 c/1000", preco: 44.50, imagem: "https://tse4.mm.bing.net/th/id/OIP.3F8SBETPVWTmCjnQNJPXMgHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"},
-            { id: "des_039", nome: "Sacola branca 38x48 c/100", preco: 53.95, imagem: "https://tse2.mm.bing.net/th/id/OIP.R-EYVqJs5RoUeSqYqit26AHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"},
-            { id: "des_040", nome: "Sacola reforçada 30x45 2kg", preco: 39.00, imagem: "https://tse2.mm.bing.net/th/id/OIP.qbWIZOZYU75OFE-SvqyTvQHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"},
-            { id: "des_041", nome: "sacola reforçada 40x50 3kg", preco: 59.00, imagem: "https://tse3.mm.bing.net/th/id/OIP.lIwQqA46UtIhjNIxNS-0MAHaGl?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"},
+            { id: "des_001", nome: "Canudo curto c/500", preco: 16.90, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQGKVOWHhcSPRg2Q0COM5Y2NLWPF_db_2vwjAxWeuQGLQ&s=10" },
+            { id: "des_002", nome: "Canudo longo c/500", preco: 19.90, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F25b4556b-d44e-4c93-9a40-808a2467fbad.jpg?alt=media" },
+            { id: "des_003", nome: "Colher plástico master c/50", preco: 7.50, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F167ef018-7cd2-44aa-8538-31a6b51fc068.jpg?alt=media" },
+            { id: "des_004", nome: "Colher refeição 5x50", preco: 24.30, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F18a2264e-00eb-44b9-a9e4-e6614c572b78.jpg?alt=media" },
+            { id: "des_005", nome: "Colher sobremesa 5x50", preco: 18.25, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F17081475-be7b-4c27-90d3-f26c86bce653.jpg?alt=media" },
+            { id: "des_006", nome: "Copo desc. 300ml c/100", preco: 9.70, status: "indisponivel", imagem: "" },
+            { id: "des_007", nome: "Copo desc. 200ml c/100", preco: 5.90, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Fa4cadec5-dd62-4e2d-9ee5-be48f3583aa6.jpg?alt=media" },
+            { id: "des_008", nome: "Copo desc. 50ml c/100", preco: 4.99, status: "disponivel", imagem: "" },
+            { id: "des_009", nome: "Cumbuca de isopor 15cm c/100", preco: 17.90, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTasJnJyNAiXqCLa64oUXWUNL9SfUC0ahKL06FpiOA_eA&s=10" },
+            { id: "des_010", nome: "Filme PVC 15m c/05", preco: 23.20, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F9d9554f9-afb5-4118-94b0-a9a144c7a5b6.jpg?alt=media" },
+            { id: "des_011", nome: "Funil c/12", preco: 17.40, status: "disponivel", imagem: "" },
+            { id: "des_012", nome: "Garfo plástico master c/50", preco: 7.50, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F38194656-cc09-44f4-b360-0b22467b99e1.jpg?alt=media" },
+            { id: "des_013", nome: "Garfo refeição 5x50", preco: 24.30, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Ff580fa3f-8a27-4a48-9028-768c7a410b3f.jpg?alt=media" },
+            { id: "des_014", nome: "Garfo sobremesa 5x50", preco: 18.25, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F2ee8d1bd-b12f-448a-8858-749f1168b0b0.jpg?alt=media" },
+            { id: "des_015", nome: "Guardanapo Face 50 c/10", preco: 13.70, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F9e6c31f2-4388-4a37-8cd9-2a0fb72e2da5.jpg?alt=media" },
+            { id: "des_016", nome: "Guardanapo líder c/20", preco: 22.80, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F4017142b-69d6-4dc7-9356-0cb71eabd2a5.jpg?alt=media" },
+            { id: "des_017", nome: "Guardanapo estojo 14x14 1200f", preco: 13.40, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F7515c11f-db33-4034-b888-4f79d8843682.jpg?alt=media" },
+            { id: "des_018", nome: "Palito redondo picolé c/100", preco: 5.75, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Ff0f35f60-68da-4248-b983-d4677e98849d.jpg?alt=media" },
+            { id: "des_019", nome: "Papel alumínio 4m c/05", preco: 17.50, status: "disponivel", imagem: "https://images.tcdn.com.br/img/img_prod/987957/papel_aluminio_30cm_4m_mello_1702549_1_ed212fce5297f66d0073f6ce71cdd274.jpg" },
+            { id: "des_020", nome: "Prato descartável 18cm 10x5", preco: 15.00, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F91331eea-6dbb-4a61-b3ce-e8f3ffa92159.jpg?alt=media" },
+            { id: "des_021", nome: "Prato descartável 21cm 10x5", preco: 22.80, status: "disponivel", imagem: "" },
+            { id: "des_022", nome: "Quentinha isopor 750ml c/100", preco: 49.90, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F8060fea1-a46c-4ee2-b1e5-c21bf1eef807.jpg?alt=media" },
+            { id: "des_023", nome: "Saco de lixo 20l c/100", preco: 19.90, status: "disponivel", imagem: "https://tse1.mm.bing.net/th/id/OIP.t3U1a6h7OlZNF9bfZf7bcgHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" },
+            { id: "des_024", nome: "Saco de lixo 60L c/100", preco: 33.20, status: "disponivel", imagem: "https://tse1.mm.bing.net/th/id/OIP.SJnt8fMwD5_42of3PMqrbQHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" },
+            { id: "des_025", nome: "Saco de lixo 100L c/100", preco: 59.00, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F8d2f2e43-f456-471f-8b0e-801b01bbd703.jpg?alt=media" },
+            { id: "des_026", nome: "Saco de lixo 200L c/100", preco: 95.00, status: "disponivel", imagem: "https://tse1.mm.bing.net/th/id/OIP.v44pa3pcrtb1JJb3XqYa1AHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" },
+            { id: "des_027", nome: "Saco de doce 1/2Kg c/100", preco: 4.50, status: "disponivel", imagem: "https://a-static.mlcdn.com.br/undefinedxundefined/saco-papel-kraft-1-2-kg-com-500-unidades-chiara/brasaoembalagens/15889601804/86e8e247487a8c45f0ba45b81b788962.jpeg" },
+            { id: "des_028", nome: "Saco de doce 1/4Kg c/100", preco: 4.20, status: "disponivel", imagem: "https://brasaoembalagens.com.br/wp-content/uploads/2023/03/IUagntf-600x600.jpg" },
+            { id: "des_029", nome: "Saco de doce 1Kg c/100", preco: 4.80, status: "disponivel", imagem: "https://tse3.mm.bing.net/th/id/OIP.Xi782Qqi0G330SMeC_sPmwHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" },
+            { id: "des_030", nome: "Saco de doce 2kg c/100", preco: 9.60, status: "disponivel", imagem: "" },
+            { id: "des_031", nome: "Saco p/ sacolé 5x24 c/1000", preco: 17.90, status: "disponivel", imagem: "" },
+            { id: "des_032", nome: "Saco p/ sacolé 6x24 c/1000", preco: 22.90, status: "disponivel", imagem: "" },
+            { id: "des_033", nome: "Sacola boca de palhaço 16x20 c/50", preco: 14.90, status: "disponivel", imagem: "https://tse2.mm.bing.net/th/id/OIP.XXxV3Bt5AapNSGkNowQzpAHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" },
+            { id: "des_034", nome: "Sacola boca de palhaço 20x30 c/50", preco: 18.90, status: "disponivel", imagem: "https://tse4.mm.bing.net/th/id/OIP.Wuaxxe6RYdJOx8T7bgivQgHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" },
+            { id: "des_035", nome: "Sacola branca 25x35 c/1000", preco: 32.60, status: "disponivel", imagem: "https://tse1.mm.bing.net/th/id/OIP.z5o9qYHUbshyzI05SEXF-wHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" },
+            { id: "des_036", nome: "Sacola preta 25x35 c/1000", preco: 32.60, status: "disponivel", imagem: "https://tse1.mm.bing.net/th/id/OIP.ski2ydh9pNDUaYBnKbpHlwAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" },
+            { id: "des_037", nome: "Sacola branca 30x45 c/1000", preco: 44.50, status: "disponivel", imagem: "https://tse3.mm.bing.net/th/id/OIP.MWXDKfNSpxquEMzCBuG6BwHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" },
+            { id: "des_038", nome: "Sacola preta 30x45 c/1000", preco: 44.50, status: "disponivel", imagem: "https://tse4.mm.bing.net/th/id/OIP.3F8SBETPVWTmCjnQNJPXMgHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" },
+            { id: "des_039", nome: "Sacola branca 38x48 c/100", preco: 53.95, status: "disponivel", imagem: "https://tse2.mm.bing.net/th/id/OIP.R-EYVqJs5RoUeSqYqit26AHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" },
+            { id: "des_040", nome: "Sacola reforçada 30x45 2kg", preco: 39.00, status: "disponivel", imagem: "https://tse2.mm.bing.net/th/id/OIP.qbWIZOZYU75OFE-SvqyTvQHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" },
+            { id: "des_041", nome: "sacola reforçada 40x50 3kg", preco: 59.00, status: "disponivel", imagem: "https://tse3.mm.bing.net/th/id/OIP.lIwQqA46UtIhjNIxNS-0MAHaGl?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" }
         ];
 
         let paginaAtual = 1;
         const itensPorPagina = 12;
+
+        function estaDisponivel(prod) {
+            return (prod.status || "disponivel").toLowerCase() !== "indisponivel";
+        }
+
+        const alterarQuantidadeOriginal = window.alterarQuantidade;
+        window.alterarQuantidade = function(id, nome, preco, delta) {
+            const prod = produtos.find(p => p.id === id);
+            if (prod && !estaDisponivel(prod) && delta > 0) return;
+            if (typeof alterarQuantidadeOriginal === "function") {
+                alterarQuantidadeOriginal(id, nome, preco, delta);
+            }
+        };
 
         function renderizarProdutos() {
             const grid = document.getElementById("product-grid");
@@ -141,25 +161,33 @@
             const itensPagina = produtos.slice(inicio, inicio + itensPorPagina);
 
             itensPagina.forEach(prod => {
+                const emEstoque = estaDisponivel(prod);
                 const card = document.createElement("div");
-                card.className = "card";
-                const imgTag = prod.imagem ? `<img src="${prod.imagem}" alt="${escaparHTML(prod.nome)}">` : '';
-                const qtd = carrinho[prod.id] ? carrinho[prod.id].quantidade : 0;
+                card.className = emEstoque ? "card" : "card indisponivel";
+
+                const badgeHTML = emEstoque ? "" : `<span class="badge-indisponivel">Indisponível</span>`;
+                const imgTag = prod.imagem
+                    ? `<img src="${prod.imagem}" alt="${escaparHTML(prod.nome)}" loading="lazy" onerror="this.style.display='none'">`
+                    : "";
+                const qtd = (typeof carrinho !== "undefined" && carrinho[prod.id]) ? carrinho[prod.id].quantidade : 0;
                 const nomeJS = prod.nome.replace(/'/g, "\\'");
 
                 let acaoHTML;
-                if (qtd === 0) {
-                    acaoHTML = `<button class="btn-add" onclick="alterarQuantidade('${prod.id}', '${nomeJS}', ${prod.preco}, 1)">Adicionar</button>`;
+                if (!emEstoque) {
+                    acaoHTML = `<button type="button" class="btn-add" disabled>Indisponível</button>`;
+                } else if (qtd === 0) {
+                    acaoHTML = `<button type="button" class="btn-add" onclick="alterarQuantidade('${prod.id}', '${nomeJS}', ${prod.preco}, 1)">Adicionar</button>`;
                 } else {
                     acaoHTML = `
                         <div class="card-controles">
-                            <button onclick="alterarQuantidade('${prod.id}', '${nomeJS}', ${prod.preco}, -1)">-</button>
+                            <button type="button" onclick="alterarQuantidade('${prod.id}', '${nomeJS}', ${prod.preco}, -1)">-</button>
                             <span>${qtd}</span>
-                            <button onclick="alterarQuantidade('${prod.id}', '${nomeJS}', ${prod.preco}, 1)">+</button>
+                            <button type="button" onclick="alterarQuantidade('${prod.id}', '${nomeJS}', ${prod.preco}, 1)">+</button>
                         </div>`;
                 }
 
                 card.innerHTML = `
+                    ${badgeHTML}
                     ${imgTag}
                     <h3>${escaparHTML(prod.nome)}</h3>
                     <p>R$ ${prod.preco.toFixed(2).replace('.', ',')}</p>
@@ -177,6 +205,7 @@
 
             for (let i = 1; i <= totalPaginas; i++) {
                 const btn = document.createElement("button");
+                btn.type = "button";
                 btn.innerText = i;
                 if (i === paginaAtual) btn.className = "active";
                 btn.onclick = () => {

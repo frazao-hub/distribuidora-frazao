@@ -3,241 +3,715 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Distribuidora Frazão - Seu Atacadista Delivery</title>
-    
-    <!-- Ícone do site (Favicon) -->
-    <link rel="icon" type="image/x-icon" href="/favicon.ico">
-    
+    <title>Distribuidora Frazão - PDV Leve</title>
     <style>
-        /* Estilos Base e Layout */
-        * { box-sizing: border-box; }
-        body { 
-            font-family: Arial, sans-serif; 
-            background-color: #f4f4f9; 
-            margin: 0; 
-            padding: 0; 
-            color: #333; 
-            display: flex; 
-            flex-direction: column; 
-            min-height: 100vh; 
+        :root {
+            --primary: #0056b3;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+            --light: #f8f9fa;
+            --dark: #333;
         }
-        
-        /* Cabeçalho */
-        header { 
-            background: #27ae60; 
-            color: white; 
-            text-align: center; 
-            padding: 30px 20px; 
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-        header h1 { 
-            margin: 0 0 8px 0; 
-            font-size: 28px; 
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        header p { 
-            margin: 0; 
-            font-size: 16px; 
-            opacity: 0.95; 
-            font-weight: 500;
-        }
+        body { font-family: Arial, sans-serif; background-color: #f4f6f9; margin: 0; padding: 16px; color: var(--dark); }
+        .container { max-width: 1200px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+        h1, h2, h3 { color: var(--primary); border-bottom: 2px solid #eee; padding-bottom: 8px; }
 
-        /* Container Principal */
-        .container { 
-            max-width: 1000px; 
-            margin: 20px auto; 
-            padding: 0 20px; 
-            flex: 1; 
-            width: 100%; 
-        }
-        
-        /* Cartões de Seção */
-        .card-secao { 
-            background: #fff; 
-            border-radius: 8px; 
-            padding: 25px; 
-            margin-bottom: 25px; 
-            box-shadow: 0 2px 6px rgba(0,0,0,0.06); 
-        }
-        .card-secao h2 { 
-            color: #27ae60; 
-            margin-top: 0; 
-            border-bottom: 2px solid #f0f0f0; 
-            padding-bottom: 10px; 
-            font-size: 20px; 
-        }
-        
-        /* Grade de Categorias */
-        .grid-categorias { 
-            display: grid; 
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); 
-            gap: 12px; 
-            margin-top: 20px; 
-        }
-        .btn-categoria { 
-            background: #ffffff; 
-            border: 1px solid #27ae60;
-            color: #27ae60; 
-            text-align: center; 
-            padding: 12px 15px; 
-            border-radius: 6px; 
-            text-decoration: none; 
-            font-weight: bold; 
-            transition: all 0.2s ease-in-out; 
-            display: flex; 
-            align-items: center; 
-            justify-content: center; 
-            min-height: 48px; 
-            font-size: 14px;
-        }
-        .btn-categoria:hover { 
-            background: #27ae60; 
-            color: #ffffff;
-            box-shadow: 0 2px 5px rgba(39, 174, 96, 0.3);
-        }
+        #tela-login { max-width: 400px; margin: 40px auto; background: #fff; padding: 26px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.12); text-align: center; }
+        #tela-login select, #tela-login input { width: 100%; padding: 11px; margin-bottom: 12px; border: 1px solid #ced4da; border-radius: 4px; font-size: 14px; box-sizing: border-box; }
 
-        p, li { line-height: 1.6; font-size: 14px; color: #555; }
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 20px; }
+        .menu-card { background: #fff; padding: 18px; border-radius: 8px; cursor: pointer; text-align: left; border-left: 5px solid var(--primary); border-top: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee; }
+        .menu-card h3 { margin: 0 0 6px 0; border: none; padding: 0; font-size: 16px; }
+        .menu-card p { margin: 0; font-size: 13px; color: #666; }
 
-        /* Rodapé com Políticas */
-        footer { 
-            background: #2c3e50; 
-            color: #ecf0f1; 
-            padding: 40px 20px 20px 20px; 
-            margin-top: auto; 
-        }
-        .footer-content { 
-            max-width: 1000px; 
-            margin: 0 auto; 
-            display: grid; 
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); 
-            gap: 30px; 
-            margin-bottom: 30px; 
-        }
-        .footer-section h3 { 
-            color: #27ae60; 
-            font-size: 16px; 
-            margin-top: 0; 
-            margin-bottom: 12px; 
-            border-bottom: 1px solid #455d7a; 
-            padding-bottom: 6px; 
-        }
-        .footer-section p, .footer-section li { 
-            color: #bdc3c7; 
-            font-size: 13px; 
-        }
-        .footer-section ul { 
-            padding-left: 18px; 
-            margin: 0; 
-        }
-        .footer-bottom { 
-            text-align: center; 
-            border-top: 1px solid #34495e; 
-            padding-top: 20px; 
-            color: #95a5a6; 
-            font-size: 12px; 
-        }
+        .btn-voltar { background-color: #6c757d; color: #fff; margin-bottom: 14px; padding: 8px 14px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
 
-        /* Otimização para Impressão Thermal/Bobina (80mm) */
+        form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: var(--light); padding: 16px; border-radius: 6px; border: 1px solid #e9ecef; margin-bottom: 16px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group.full { grid-column: span 2; }
+        label { margin-bottom: 4px; font-weight: bold; font-size: 13px; }
+        input, select { padding: 9px; border: 1px solid #ced4da; border-radius: 4px; font-size: 14px; }
+        button.btn { padding: 8px 12px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .btn-save { background-color: var(--success); color: #fff; grid-column: span 2; }
+        .btn-edit { background-color: var(--warning); color: #222; padding: 5px 8px; font-size: 12px; }
+        .btn-delete { background-color: var(--danger); color: #fff; padding: 5px 8px; font-size: 12px; }
+        .btn-info { background-color: var(--info); color: #fff; padding: 5px 8px; font-size: 12px; }
+        .btn-success { background-color: var(--success); color: #fff; padding: 5px 8px; font-size: 12px; }
+        .btn-primary { background-color: var(--primary); color: #fff; }
+
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+        th, td { border: 1px solid #dee2e6; padding: 8px; text-align: left; font-size: 13px; vertical-align: top; }
+        th { background-color: var(--primary); color: #fff; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+
+        .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: bold; color: #fff; }
+        .badge-pago { background: var(--success); }
+        .badge-fiado { background: #e67e22; }
+
+        .dashboard-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+        .card { background: var(--light); padding: 14px; border-radius: 6px; border-left: 5px solid var(--primary); }
+        .card h4 { margin: 0 0 4px 0; color: #666; font-size: 12px; }
+        .card p { font-size: 19px; font-weight: bold; margin: 0; color: var(--primary); }
+
+        .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+        .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 2000; justify-content: center; align-items: center; padding: 14px; }
+        .modal-backdrop.open { display: flex; }
+        .modal-box { background: #fff; width: 100%; max-width: 450px; border-radius: 8px; padding: 18px; }
+        .recibo-preview { font-family: "Courier New", monospace; font-size: 12px; white-space: pre; background: #fcfcfc; border: 1px dashed #666; padding: 10px; max-height: 340px; overflow: auto; margin-bottom: 10px; }
+        .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
         @media print {
-            @page {
-                size: 80mm auto;
-                margin: 0;
-            }
-            body {
-                width: 78mm;
-                padding: 5mm;
-                background: #fff;
-                color: #000;
-                font-family: monospace;
-                font-size: 10pt;
-            }
-            header {
-                background: none;
-                color: #000;
-                padding: 0 0 10px 0;
-                border-bottom: 1px dashed #000;
-            }
-            header h1 { font-size: 14pt; }
-            header p { font-size: 9pt; }
-            footer, .no-print { display: none; }
-            .card-secao {
-                box-shadow: none;
-                padding: 0;
-                margin: 10px 0;
-            }
-            .grid-categorias {
-                display: block;
-            }
-            .btn-categoria {
-                border: none;
-                text-align: left;
-                padding: 4px 0;
-                color: #000;
-                justify-content: flex-start;
-            }
+            body * { visibility: hidden; }
+            #areaImpressao80mm, #areaImpressao80mm * { visibility: visible; }
+            #areaImpressao80mm { position: fixed; left: 0; top: 0; width: 80mm; font-family: "Courier New", monospace; font-size: 11px; white-space: pre; }
+        }
+        @media (max-width: 768px) {
+            form { grid-template-columns: 1fr; }
+            .form-group.full, .btn-save { grid-column: span 1; }
         }
     </style>
 </head>
 <body>
 
-    <header>
-        <h1>Distribuidora Frazão</h1>
-        <p>Seu Atacadista Delivery</p>
-    </header>
+<div id="tela-login">
+    <h2>Distribuidora Frazão</h2>
+    <p>Acesso ao PDV (modo leve, sem fotos)</p>
+    <select id="loginPerfil">
+        <option value="admin">Administrador (Master)</option>
+        <option value="vendedor">Vendedor</option>
+    </select>
+    <div id="grupoSeletorVendedor" style="display:none;">
+        <select id="loginVendedorSelect"><option value="">Selecione seu nome...</option></select>
+    </div>
+    <input type="password" id="loginSenha" placeholder="Senha (opcional para admin)">
+    <button type="button" id="btnEntrarSistema" class="btn btn-primary" style="width:100%; padding:11px; margin-bottom:8px;">Entrar no Sistema</button>
+    <button type="button" id="btnDefinirSenhaAdmin" class="btn" style="width:100%; padding:8px; background:#6c757d; color:#fff; font-size:13px;">Definir Senha de Admin</button>
+</div>
 
-    <div class="container">
-        <!-- Navegação / Catálogo Geral em Ordem Alfabética -->
-        <div class="card-secao">
-            <h2>Catálogo de Produtos por Categoria</h2>
-            <p>Selecione uma categoria para visualizar nossos produtos e realizar sua cotação direta:</p>
-            
-            <div class="grid-categorias">
-                <a href="balas-e-pirulitos.html" class="btn-categoria">Balas e Pirulitos</a>
-                <a href="bebidas.html" class="btn-categoria">Bebidas</a>
-                <a href="biscoitos.html" class="btn-categoria">Biscoitos</a>
-                <a href="descartaveis.html" class="btn-categoria">Descartáveis</a>
-                <a href="doces.html" class="btn-categoria">Doces</a>
-                <a href="drops-e-chicletes.html" class="btn-categoria">Drops e Chicletes</a>
-                <a href="higiene.html" class="btn-categoria">Higiene</a>
-                <a href="limpeza.html" class="btn-categoria">Limpeza</a>
-                <a href="mercearia.html" class="btn-categoria">Mercearia</a>
-                <a href="papelaria.html" class="btn-categoria">Papelaria</a>
-            </div>
+<div class="container" id="sistemaPrincipal" style="display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #eee; padding-bottom:10px; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+        <h1 style="border:none; margin:0; padding:0;">Distribuidora Frazão - PDV</h1>
+        <div>
+            <span id="infoUsuarioLogado" style="font-weight:bold; margin-right:10px; color:#555;"></span>
+            <button type="button" id="btnSairSistema" class="btn btn-delete">Sair</button>
         </div>
     </div>
 
-    <!-- Rodapé com Políticas Revisadas e Atualizadas -->
-    <footer>
-        <div class="footer-content">
-            <div class="footer-section">
-                <h3>Regras de Uso</h3>
-                <ul>
-                    <li>Plataforma exclusiva para cotação e pedidos de atacado e varejo delivery.</li>
-                    <li>Preços, condições de pagamento e estoque sujeitos a alteração sem aviso prévio.</li>
-                    <li>A confirmação do pedido e valores de frete/entrega será realizada diretamente via atendimento por WhatsApp.</li>
-                </ul>
-            </div>
+    <div id="aba-inicio" class="tab-content active">
+        <div class="menu-grid">
+            <div class="menu-card" onclick="mudarAba('vendas')"><h3>PDV / Nova Venda</h3><p>Busca rápida, baixa de estoque e Fiado.</p></div>
+            <div class="menu-card" onclick="mudarAba('produtos')"><h3>Produtos</h3><p>10 categorias, preços e estoque.</p></div>
+            <div class="menu-card" onclick="mudarAba('clientes')"><h3>Clientes</h3><p>Carteira por vendedor e CPF/CNPJ.</p></div>
+            <div class="menu-card" onclick="mudarAba('historico')"><h3>Histórico &amp; Fiado</h3><p>Saldo devedor e recibo 80mm.</p></div>
+            <div class="menu-card" id="cardMenuVendedores" onclick="mudarAba('vendedores')"><h3>Vendedores</h3><p>Equipe e senhas (Admin).</p></div>
+        </div>
+    </div>
 
-            <div class="footer-section">
-                <h3>Política de Privacidade</h3>
-                <p>Em conformidade com a LGPD, os dados informados para cotação ou entrega são utilizados estritamente para o processamento comercial, emissão de nota fiscal e logística dos pedidos, sendo mantidos em total sigilo sem compartilhamento com terceiros.</p>
+    <div id="aba-vendas" class="tab-content">
+        <button type="button" class="btn-voltar" onclick="mudarAba('inicio')">← Voltar</button>
+        <h2>PDV / Nova Venda</h2>
+        <form id="vendaForm">
+            <div class="form-group">
+                <label for="vendaCliente">Cliente:</label>
+                <select id="vendaCliente" required></select>
             </div>
+            <div class="form-group">
+                <label for="vendaVendedorExibicao">Vendedor:</label>
+                <input type="text" id="vendaVendedorExibicao" readonly style="background:#e9ecef;">
+            </div>
+            <div class="form-group full">
+                <label>Buscar e Adicionar Produto:</label>
+                <div class="toolbar" style="margin:0;">
+                    <select id="filtroCategoriaVenda" style="min-width:170px;">
+                        <option value="TODAS">Todas categorias</option>
+                        <option value="Balas e Pirulitos">1. Balas e Pirulitos</option>
+                        <option value="Bebidas">2. Bebidas</option>
+                        <option value="Descartáveis">3. Descartáveis</option>
+                        <option value="Chicletes e Drops">4. Chicletes e Drops</option>
+                        <option value="Doces">5. Doces</option>
+                        <option value="Higiene">6. Higiene</option>
+                        <option value="Limpeza">7. Limpeza</option>
+                        <option value="Mercearia">8. Mercearia</option>
+                        <option value="Biscoitos">9. Biscoitos</option>
+                        <option value="Papelaria">10. Papelaria</option>
+                    </select>
+                    <input type="text" id="buscaProdutoVenda" placeholder="Digite parte do nome..." style="flex:1; min-width:170px;">
+                    <select id="selectProdutoVenda" style="flex:2; min-width:220px;"></select>
+                    <input type="number" id="qtdProdutoVenda" value="1" min="1" style="width:80px;">
+                    <button type="button" id="btnAdicionarItem" class="btn btn-primary">Adicionar</button>
+                </div>
+            </div>
+            <div class="form-group full">
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Produto</th><th>Qtd</th><th>Unit.</th><th>Subtotal</th><th>Ação</th></tr></thead>
+                        <tbody id="carrinhoItens"><tr><td colspan="5" style="text-align:center;">Carrinho vazio</td></tr></tbody>
+                    </table>
+                </div>
+                <h3 style="text-align:right; margin-top:8px;">Total: R$ <span id="carrinhoTotal">0.00</span></h3>
+            </div>
+            <div class="form-group">
+                <label for="formaPagamento">Pagamento:</label>
+                <select id="formaPagamento" required>
+                    <option value="Dinheiro">Dinheiro</option>
+                    <option value="Pix">Pix</option>
+                    <option value="Cartão Débito">Cartão Débito</option>
+                    <option value="Cartão Crédito">Cartão Crédito</option>
+                    <option value="Fiado">Fiado</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="descontoVenda">Desconto (R$):</label>
+                <input type="number" step="0.01" min="0" id="descontoVenda" value="0">
+            </div>
+            <button type="submit" class="btn btn-save">Finalizar Venda e Gerar 80mm</button>
+        </form>
+    </div>
 
-            <div class="footer-section">
-                <h3>Política de Troca e Devolução</h3>
-                <ul>
-                    <li>A conferência de itens e quantidades deve ser realizada obrigatoriamente no ato do recebimento.</li>
-                    <li>Notificações sobre avarias, lacres rompidos ou divergências devem ser feitas em até 24 horas após a entrega.</li>
-                    <li>Não serão aceitas devoluções ou trocas de produtos com embalagens violadas, umedecidas ou com sinal de mau uso.</li>
-                </ul>
+    <div id="aba-produtos" class="tab-content">
+        <button type="button" class="btn-voltar" onclick="mudarAba('inicio')">← Voltar</button>
+        <h2>Produtos (10 Categorias)</h2>
+        <form id="produtoForm">
+            <input type="hidden" id="produtoId">
+            <div class="form-group"><label for="nomeProduto">Nome:</label><input type="text" id="nomeProduto" required></div>
+            <div class="form-group">
+                <label for="categoriaProduto">Categoria:</label>
+                <select id="categoriaProduto" required>
+                    <option value="Balas e Pirulitos">Balas e Pirulitos</option>
+                    <option value="Bebidas">Bebidas</option>
+                    <option value="Descartáveis">Descartáveis</option>
+                    <option value="Chicletes e Drops">Chicletes e Drops</option>
+                    <option value="Doces">Doces</option>
+                    <option value="Higiene">Higiene</option>
+                    <option value="Limpeza">Limpeza</option>
+                    <option value="Mercearia">Mercearia</option>
+                    <option value="Biscoitos">Biscoitos</option>
+                    <option value="Papelaria">Papelaria</option>
+                </select>
             </div>
+            <div class="form-group"><label for="precoProduto">Preço (R$):</label><input type="number" step="0.01" min="0" id="precoProduto" required></div>
+            <div class="form-group"><label for="estoqueProduto">Estoque:</label><input type="number" min="0" id="estoqueProduto" required></div>
+            <button type="submit" class="btn btn-save">Salvar Produto</button>
+        </form>
+
+        <div class="toolbar">
+            <select id="filtroCategoriaProdutos">
+                <option value="TODAS">Todas (10)</option>
+                <option value="Balas e Pirulitos">1. Balas e Pirulitos</option>
+                <option value="Bebidas">2. Bebidas</option>
+                <option value="Descartáveis">3. Descartáveis</option>
+                <option value="Chicletes e Drops">4. Chicletes e Drops</option>
+                <option value="Doces">5. Doces</option>
+                <option value="Higiene">6. Higiene</option>
+                <option value="Limpeza">7. Limpeza</option>
+                <option value="Mercearia">8. Mercearia</option>
+                <option value="Biscoitos">9. Biscoitos</option>
+                <option value="Papelaria">10. Papelaria</option>
+            </select>
+            <input type="text" id="buscaProdutoTabela" placeholder="Filtrar por nome..." style="min-width:180px;">
+            <span id="contadorCategoriaProdutos" style="font-size:13px; color:#666;">0 itens</span>
         </div>
 
-        <div class="footer-bottom">
-            &copy; 2026 Distribuidora Frazão - Seu Atacadista Delivery. Todos os direitos reservados.
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Ações</th></tr></thead>
+                <tbody id="tabelaProdutos"></tbody>
+            </table>
         </div>
-    </footer>
+    </div>
 
+    <div id="aba-clientes" class="tab-content">
+        <button type="button" class="btn-voltar" onclick="mudarAba('inicio')">← Voltar</button>
+        <h2>Clientes</h2>
+        <form id="clienteForm">
+            <input type="hidden" id="clienteIdInput">
+            <div class="form-group"><label for="nomeClienteCad">Nome / Razão Social:</label><input type="text" id="nomeClienteCad" required></div>
+            <div class="form-group"><label for="docClienteCad">CPF ou CNPJ:</label><input type="text" id="docClienteCad" required></div>
+            <div class="form-group"><label for="telClienteCad">Telefone:</label><input type="text" id="telClienteCad" required></div>
+            <div class="form-group"><label for="vendedorClienteCad">Vendedor:</label><select id="vendedorClienteCad" required></select></div>
+            <div class="form-group full"><label for="enderecoClienteCad">Endereço:</label><input type="text" id="enderecoClienteCad" required></div>
+            <button type="submit" class="btn btn-save">Salvar Cliente</button>
+        </form>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Nome</th><th>CPF/CNPJ</th><th>Telefone</th><th>Endereço</th><th>Vendedor</th><th>Ações</th></tr></thead>
+                <tbody id="tabelaClientes"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="aba-historico" class="tab-content">
+        <button type="button" class="btn-voltar" onclick="mudarAba('inicio')">← Voltar</button>
+        <h2>Histórico &amp; Fiado</h2>
+        <div class="dashboard-cards">
+            <div class="card"><h4>Faturamento</h4><p id="fatTotal">R$ 0,00</p></div>
+            <div class="card"><h4>Saldo Fiado</h4><p id="saldoFiadoTotal" style="color:#e67e22;">R$ 0,00</p></div>
+            <div class="card"><h4>Pedidos</h4><p id="totalQtdVendas">0</p></div>
+        </div>
+        <div class="toolbar">
+            <button type="button" id="btnCarregarMaisVendas" class="btn btn-primary">+50 vendas</button>
+            <button type="button" id="btnFiltroFiado" class="btn btn-info">Só Fiados em Aberto</button>
+            <button type="button" id="btnExportarBackup" class="btn btn-edit">Backup JSON</button>
+            <span id="infoLimiteVendas" style="font-size:13px; color:#666;">Até 50 vendas</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Nº</th><th>Data</th><th>Cliente</th><th>Vendedor</th><th>Pagto</th><th>Total/Saldo</th><th>Ações</th></tr></thead>
+                <tbody id="tabelaHistorico"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="aba-vendedores" class="tab-content">
+        <button type="button" class="btn-voltar" onclick="mudarAba('inicio')">← Voltar</button>
+        <h2>Vendedores</h2>
+        <form id="vendedorForm">
+            <div class="form-group"><label for="nomeVendedor">Nome:</label><input type="text" id="nomeVendedor" required></div>
+            <div class="form-group"><label for="tipoVendedor">Tipo:</label><select id="tipoVendedor"><option value="Externo">Externo</option><option value="Interno">Interno</option></select></div>
+            <div class="form-group"><label for="telefoneVendedor">Telefone:</label><input type="text" id="telefoneVendedor"></div>
+            <div class="form-group"><label for="senhaVendedor">Senha:</label><input type="password" id="senhaVendedor" required></div>
+            <button type="submit" class="btn btn-save">Salvar Vendedor</button>
+        </form>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Nome</th><th>Tipo</th><th>Telefone</th><th>Ações</th></tr></thead>
+                <tbody id="tabelaVendedores"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="modalRecibo">
+    <div class="modal-box">
+        <h3 style="margin-top:0;">Recibo 80mm</h3>
+        <div class="recibo-preview" id="reciboTextoPreview"></div>
+        <div class="modal-actions">
+            <button type="button" id="btnImprimir80mm" class="btn btn-primary">Imprimir</button>
+            <button type="button" id="btnRawBT" class="btn btn-success">RawBT</button>
+            <button type="button" id="btnCopiarEscPos" class="btn btn-info">Copiar ESC/POS</button>
+            <button type="button" id="btnFecharModal" class="btn-voltar" style="margin:0;">Fechar</button>
+        </div>
+    </div>
+</div>
+<div id="areaImpressao80mm" style="display:none;"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+<script>
+(function () {
+    const firebaseConfig = {
+        apiKey: "AIzaSyD8SnMWXagUVz4uVM87bc2dAakZyGGW3nM",
+        authDomain: "distribuidora-frazao.firebaseapp.com",
+        projectId: "distribuidora-frazao",
+        storageBucket: "distribuidora-frazao.firebasestorage.app",
+        messagingSenderId: "642540059204",
+        appId: "1:642540059204:web:c113fa6966fd97fc20da11"
+    };
+
+    let db = null;
+    try {
+        if (typeof firebase !== "undefined") {
+            if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+            db = firebase.firestore();
+        }
+    } catch (e) { console.error(e); }
+
+    const CATEGORIAS = [
+        "Balas e Pirulitos", "Bebidas", "Descartáveis", "Chicletes e Drops", "Doces",
+        "Higiene", "Limpeza", "Mercearia", "Biscoitos", "Papelaria"
+    ];
+
+    let usuarioLogado = { perfil: "admin", nome: "Administrador" };
+    let produtosCache = [], clientesCache = [], vendedoresCache = [], vendasCache = [], fiadosCache = [], carrinho = [];
+    let limiteVendas = 50, apenasFiados = false, listenersAtivos = false, ultimoEscPos = "";
+    let unsubs = [], timerProd = null, timerHist = null;
+
+    const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const normCat = c => CATEGORIAS.find(x => x.toLowerCase() === String(c || "").trim().toLowerCase()) || "Mercearia";
+
+    function validarCpfCnpj(v) {
+        const d = String(v || "").replace(/\D/g, "");
+        if (d.length === 11) {
+            if (/^(\d)\1{10}$/.test(d)) return false;
+            let s = 0; for (let i = 0; i < 9; i++) s += +d[i] * (10 - i);
+            let r = (s * 10) % 11; if (r === 10) r = 0; if (r !== +d[9]) return false;
+            s = 0; for (let i = 0; i < 10; i++) s += +d[i] * (11 - i);
+            r = (s * 10) % 11; if (r === 10) r = 0; return r === +d[10];
+        }
+        if (d.length === 14) {
+            if (/^(\d)\1{13}$/.test(d)) return false;
+            const calc = (p) => { let s = 0; p.forEach((w, i) => s += +d[i] * w); const m = s % 11; return m < 2 ? 0 : 11 - m; };
+            return calc([5,4,3,2,9,8,7,6,5,4,3,2]) === +d[12] && calc([6,5,4,3,2,9,8,7,6,5,4,3,2]) === +d[13];
+        }
+        return false;
+    }
+
+    function formatarDocInput(input) {
+        const d = input.value.replace(/\D/g, "").slice(0, 14);
+        input.value = d.length <= 11
+            ? d.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2")
+            : d.replace(/(\d{2})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1/$2").replace(/(\d{4})(\d{1,2})$/, "$1-$2");
+    }
+
+    function preencherLoginVendedores() {
+        const sel = document.getElementById("loginVendedorSelect");
+        if (!sel) return;
+        sel.innerHTML = '<option value="">Selecione seu nome...</option>' +
+            vendedoresCache.map(v => `<option value="${escapeHtml(v.nome)}">${escapeHtml(v.nome)}</option>`).join("");
+    }
+
+    async function alternarCampoLogin() {
+        const perfil = document.getElementById("loginPerfil").value;
+        document.getElementById("grupoSeletorVendedor").style.display = perfil === "vendedor" ? "block" : "none";
+        if (perfil === "vendedor" && db && !vendedoresCache.length) {
+            const snap = await db.collection("vendedores").get().catch(() => null);
+            if (snap) { vendedoresCache = snap.docs.map(d => ({ id: d.id, ...d.data() })); preencherLoginVendedores(); }
+        }
+    }
+
+    async function realizarLogin() {
+        const perfil = document.getElementById("loginPerfil").value;
+        const senha = document.getElementById("loginSenha").value;
+        if (perfil === "admin") {
+            const salva = localStorage.getItem("frazao_admin_pass");
+            if (salva && senha !== salva) return alert("Senha incorreta.");
+            usuarioLogado = { perfil: "admin", nome: "Administrador" };
+        } else {
+            const nome = document.getElementById("loginVendedorSelect").value;
+            if (!vendedoresCache.length && db) {
+                const snap = await db.collection("vendedores").get().catch(() => null);
+                if (snap) { vendedoresCache = snap.docs.map(d => ({ id: d.id, ...d.data() })); preencherLoginVendedores(); }
+            }
+            const vend = vendedoresCache.find(v => v.nome === nome);
+            if (!vend) return alert("Selecione um vendedor.");
+            if (vend.senha && senha !== vend.senha) return alert("Senha incorreta.");
+            usuarioLogado = { perfil: "vendedor", nome: vend.nome };
+        }
+        document.getElementById("tela-login").style.display = "none";
+        document.getElementById("sistemaPrincipal").style.display = "block";
+        document.getElementById("infoUsuarioLogado").innerText = `${usuarioLogado.nome} (${usuarioLogado.perfil})`;
+        document.getElementById("vendaVendedorExibicao").value = usuarioLogado.nome;
+        document.getElementById("cardMenuVendedores").style.display = usuarioLogado.perfil === "admin" ? "block" : "none";
+        mudarAba("inicio");
+        iniciarListeners();
+    }
+
+    function sairDoSistema() {
+        unsubs.forEach(fn => typeof fn === "function" && fn());
+        unsubs = []; listenersAtivos = false; carrinho = [];
+        document.getElementById("sistemaPrincipal").style.display = "none";
+        document.getElementById("tela-login").style.display = "block";
+    }
+
+    function mudarAba(aba) {
+        document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+        document.getElementById(`aba-${aba}`)?.classList.add("active");
+        if (aba === "historico") carregarHistorico();
+    }
+
+    function iniciarListeners() {
+        if (listenersAtivos || !db) return;
+        listenersAtivos = true;
+
+        unsubs.push(db.collection("produtos").onSnapshot(snap => {
+            produtosCache = snap.docs.map(d => {
+                const x = d.data();
+                return { id: d.id, nome: x.nome || "", categoria: normCat(x.categoria), preco: +x.preco || 0, estoque: +x.estoque || 0 };
+            }).sort((a, b) => (CATEGORIAS.indexOf(a.categoria) - CATEGORIAS.indexOf(b.categoria)) || a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" }));
+            clearTimeout(timerProd); timerProd = setTimeout(renderProdutos, 80);
+        }));
+
+        unsubs.push(db.collection("clientes").onSnapshot(snap => {
+            clientesCache = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+                .sort((a, b) => String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR", { sensitivity: "base" }));
+            renderClientes();
+        }));
+
+        unsubs.push(db.collection("vendedores").onSnapshot(snap => {
+            vendedoresCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            preencherLoginVendedores();
+            renderVendedores();
+            renderClientes();
+        }));
+
+        unsubs.push(db.collection("vendas").where("statusFiado", "==", "Aberto").onSnapshot(snap => {
+            fiadosCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            clearTimeout(timerHist); timerHist = setTimeout(renderHistorico, 100);
+        }));
+    }
+
+    function renderProdutos() {
+        const catTab = document.getElementById("filtroCategoriaProdutos")?.value || "TODAS";
+        const buscaTab = (document.getElementById("buscaProdutoTabela")?.value || "").toLowerCase().trim();
+        const listaTab = produtosCache.filter(p => (catTab === "TODAS" || p.categoria === catTab) && (!buscaTab || p.nome.toLowerCase().includes(buscaTab)));
+
+        document.getElementById("contadorCategoriaProdutos").innerText = `${listaTab.length} itens (mostrando até 80)`;
+        document.getElementById("tabelaProdutos").innerHTML = listaTab.slice(0, 80).map(p => `<tr>
+            <td>${escapeHtml(p.nome)}</td><td>${escapeHtml(p.categoria)}</td><td>R$ ${p.preco.toFixed(2)}</td><td>${p.estoque}</td>
+            <td><button type="button" class="btn btn-edit" data-acao="ed-prod" data-id="${escapeHtml(p.id)}">Editar</button>
+                <button type="button" class="btn btn-delete" data-acao="ex-prod" data-id="${escapeHtml(p.id)}">Excluir</button></td>
+        </tr>`).join("");
+
+        const catVenda = document.getElementById("filtroCategoriaVenda")?.value || "TODAS";
+        const buscaVenda = (document.getElementById("buscaProdutoVenda")?.value || "").toLowerCase().trim();
+        const listaVenda = produtosCache.filter(p => p.estoque > 0 && (catVenda === "TODAS" || p.categoria === catVenda) && (!buscaVenda || p.nome.toLowerCase().includes(buscaVenda))).slice(0, 120);
+
+        document.getElementById("selectProdutoVenda").innerHTML = '<option value="">Selecione...</option>' +
+            listaVenda.map(p => `<option value="${escapeHtml(p.id)}">[${escapeHtml(p.categoria)}] ${escapeHtml(p.nome)} (Est: ${p.estoque})</option>`).join("");
+    }
+
+    function renderClientes() {
+        const vis = usuarioLogado.perfil === "admin" ? clientesCache : clientesCache.filter(c => c.vendedor === usuarioLogado.nome);
+        document.getElementById("tabelaClientes").innerHTML = vis.map(c => `<tr>
+            <td>${escapeHtml(c.nome)}</td><td>${escapeHtml(c.documento || "-")}</td><td>${escapeHtml(c.telefone || "-")}</td>
+            <td>${escapeHtml(c.endereco || "-")}</td><td>${escapeHtml(c.vendedor || "-")}</td>
+            <td><button type="button" class="btn btn-edit" data-acao="ed-cli" data-id="${escapeHtml(c.id)}">Editar</button>
+                <button type="button" class="btn btn-delete" data-acao="ex-cli" data-id="${escapeHtml(c.id)}">Excluir</button></td>
+        </tr>`).join("");
+        document.getElementById("vendaCliente").innerHTML = '<option value="">Selecione...</option>' + vis.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.nome)}</option>`).join("");
+
+        const selVend = document.getElementById("vendedorClienteCad");
+        selVend.innerHTML = '<option value="">Selecione...</option>' + vendedoresCache.map(v => `<option value="${escapeHtml(v.nome)}">${escapeHtml(v.nome)}</option>`).join("") + '<option value="Administrador">Administrador</option>';
+        if (usuarioLogado.perfil === "vendedor") { selVend.value = usuarioLogado.nome; selVend.disabled = true; } else selVend.disabled = false;
+    }
+
+    function renderVendedores() {
+        document.getElementById("tabelaVendedores").innerHTML = vendedoresCache.map(v => `<tr>
+            <td>${escapeHtml(v.nome)}</td><td>${escapeHtml(v.tipo || "-")}</td><td>${escapeHtml(v.telefone || "-")}</td>
+            <td><button type="button" class="btn btn-delete" data-acao="ex-vend" data-id="${escapeHtml(v.id)}">Excluir</button></td>
+        </tr>`).join("");
+    }
+
+    function carregarHistorico() {
+        if (!db) return;
+        db.collection("vendas").orderBy("data", "desc").limit(limiteVendas).get().then(snap => {
+            vendasCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            document.getElementById("infoLimiteVendas").innerText = `Até ${limiteVendas} vendas`;
+            renderHistorico();
+        });
+    }
+
+    function renderHistorico() {
+        const fonte = apenasFiados ? fiadosCache : vendasCache;
+        const map = new Map(); fonte.forEach(v => map.set(v.id, v));
+        const vis = Array.from(map.values()).filter(v => usuarioLogado.perfil === "admin" || v.vendedor === usuarioLogado.nome);
+        let fat = 0, saldoTotal = 0;
+
+        document.getElementById("tabelaHistorico").innerHTML = vis.map(v => {
+            const total = +v.total || 0;
+            const isFiado = v.formaPagamento === "Fiado";
+            const saldo = isFiado ? +(v.saldoDevedor ?? total) : 0;
+            fat += total; saldoTotal += saldo;
+            return `<tr>
+                <td><strong>${escapeHtml(v.numeroPedido || v.id.slice(0, 6))}</strong></td>
+                <td>${escapeHtml(v.dataHora || "-")}</td>
+                <td>${escapeHtml(v.cliente || "-")}</td>
+                <td>${escapeHtml(v.vendedor || "-")}</td>
+                <td>${escapeHtml(v.formaPagamento || "-")} <span class="badge ${isFiado && saldo > 0 ? "badge-fiado" : "badge-pago"}">${isFiado ? (saldo > 0 ? "Aberto" : "Pago") : "Pago"}</span></td>
+                <td>R$ ${total.toFixed(2)} / <strong>R$ ${saldo.toFixed(2)}</strong></td>
+                <td>
+                    <button type="button" class="btn btn-info" data-acao="rec" data-id="${escapeHtml(v.id)}">80mm</button>
+                    ${isFiado ? `<button type="button" class="btn btn-success" data-acao="abater" data-id="${escapeHtml(v.id)}">Abater</button>
+                    <button type="button" class="btn btn-primary" style="padding:5px 8px;font-size:12px;" data-acao="liq" data-id="${escapeHtml(v.id)}">Liquidar</button>` : ""}
+                </td>
+            </tr>`;
+        }).join("");
+
+        document.getElementById("fatTotal").innerText = `R$ ${fat.toFixed(2)}`;
+        document.getElementById("saldoFiadoTotal").innerText = `R$ ${saldoTotal.toFixed(2)}`;
+        document.getElementById("totalQtdVendas").innerText = vis.length;
+    }
+
+    function renderCarrinho() {
+        const desc = Math.max(0, parseFloat(document.getElementById("descontoVenda").value) || 0);
+        if (!carrinho.length) {
+            document.getElementById("carrinhoItens").innerHTML = '<tr><td colspan="5" style="text-align:center;">Carrinho vazio</td></tr>';
+            document.getElementById("carrinhoTotal").innerText = "0.00";
+            return;
+        }
+        let sub = 0;
+        document.getElementById("carrinhoItens").innerHTML = carrinho.map((i, idx) => {
+            const s = i.qtd * i.precoUnit; sub += s;
+            return `<tr><td>${escapeHtml(i.nome)}</td><td>${i.qtd}</td><td>R$ ${i.precoUnit.toFixed(2)}</td><td>R$ ${s.toFixed(2)}</td><td><button type="button" class="btn btn-delete" data-acao="rem" data-idx="${idx}">X</button></td></tr>`;
+        }).join("");
+        document.getElementById("carrinhoTotal").innerText = Math.max(0, sub - desc).toFixed(2);
+    }
+
+    async function finalizarVenda() {
+        if (!db || !carrinho.length) return alert("Carrinho vazio.");
+        const cli = clientesCache.find(c => c.id === document.getElementById("vendaCliente").value);
+        if (!cli) return alert("Selecione o cliente.");
+        const forma = document.getElementById("formaPagamento").value;
+        const desc = Math.max(0, parseFloat(document.getElementById("descontoVenda").value) || 0);
+        const total = Math.max(0, carrinho.reduce((a, i) => a + i.qtd * i.precoUnit, 0) - desc);
+        const isFiado = forma === "Fiado";
+        const hoje = new Date();
+        const venda = {
+            dataHora: hoje.toLocaleString("pt-BR"), data: hoje.toISOString(),
+            clienteId: cli.id, cliente: cli.nome, clienteDoc: cli.documento || "",
+            vendedor: cli.vendedor || usuarioLogado.nome, formaPagamento: forma,
+            statusFiado: isFiado ? "Aberto" : "Pago", saldoDevedor: isFiado ? total : 0,
+            desconto: desc, total, itens: [...carrinho]
+        };
+
+        try {
+            await db.runTransaction(async tx => {
+                const cRef = db.collection("contadores").doc("pedidos");
+                const cDoc = await tx.get(cRef);
+                const prox = (cDoc.exists ? +cDoc.data().ultimo || 0 : 0) + 1;
+                venda.numeroPedido = String(prox).padStart(4, "0");
+
+                const refs = carrinho.map(i => ({ i, ref: db.collection("produtos").doc(i.produtoId) }));
+                const docs = await Promise.all(refs.map(r => tx.get(r.ref)));
+                docs.forEach((doc, idx) => {
+                    if (!doc.exists) throw new Error("Produto ausente");
+                    const est = +doc.data().estoque || 0;
+                    if (est < refs[idx].i.qtd) throw new Error(`Sem estoque: ${refs[idx].i.nome}`);
+                    tx.update(refs[idx].ref, { estoque: est - refs[idx].i.qtd });
+                });
+
+                const vRef = db.collection("vendas").doc();
+                tx.set(cRef, { ultimo: prox }, { merge: true });
+                tx.set(vRef, venda);
+                tx.set(db.collection("vendas_backup").doc(vRef.id), { ...venda, copiadoEm: new Date().toISOString() });
+            });
+            carrinho = []; renderCarrinho();
+            const txt = `FRAZAO 80mm\nPedido: ${venda.numeroPedido}\nCliente: ${venda.cliente}\nTotal: R$ ${venda.total.toFixed(2)}\n`;
+            ultimoEscPos = `\x1B@${txt}\n\n\x1DV\x41\x00`;
+            document.getElementById("reciboTextoPreview").textContent = txt;
+            document.getElementById("areaImpressao80mm").textContent = txt;
+            document.getElementById("modalRecibo").classList.add("open");
+            carregarHistorico();
+        } catch (e) { alert("Erro: " + e.message); }
+    }
+
+    window.mudarAba = mudarAba;
+
+    document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("loginPerfil").addEventListener("change", alternarCampoLogin);
+        document.getElementById("btnEntrarSistema").addEventListener("click", realizarLogin);
+        document.getElementById("btnDefinirSenhaAdmin").addEventListener("click", () => {
+            const s = prompt("Nova senha admin:");
+            if (s !== null) s.trim() ? localStorage.setItem("frazao_admin_pass", s.trim()) : localStorage.removeItem("frazao_admin_pass");
+        });
+        document.getElementById("btnSairSistema").addEventListener("click", sairDoSistema);
+
+        ["filtroCategoriaVenda", "buscaProdutoVenda", "filtroCategoriaProdutos", "buscaProdutoTabela"].forEach(id =>
+            document.getElementById(id).addEventListener("input", renderProdutos)
+        );
+        document.getElementById("btnAdicionarItem").addEventListener("click", () => {
+            const id = document.getElementById("selectProdutoVenda").value;
+            const qtd = parseInt(document.getElementById("qtdProdutoVenda").value, 10);
+            const p = produtosCache.find(x => x.id === id);
+            if (!p || !qtd || qtd <= 0 || qtd > p.estoque) return alert("Verifique produto e estoque.");
+            const ex = carrinho.find(i => i.produtoId === id);
+            if (ex) ex.qtd = Math.min(p.estoque, ex.qtd + qtd);
+            else carrinho.push({ produtoId: id, nome: p.nome, qtd, precoUnit: p.preco });
+            renderCarrinho();
+        });
+        document.getElementById("descontoVenda").addEventListener("change", renderCarrinho);
+        document.getElementById("vendaForm").addEventListener("submit", e => { e.preventDefault(); finalizarVenda(); });
+
+        document.getElementById("produtoForm").addEventListener("submit", e => {
+            e.preventDefault();
+            const id = document.getElementById("produtoId").value;
+            const dados = {
+                nome: document.getElementById("nomeProduto").value.trim(),
+                categoria: normCat(document.getElementById("categoriaProduto").value),
+                preco: parseFloat(document.getElementById("precoProduto").value) || 0,
+                estoque: parseInt(document.getElementById("estoqueProduto").value, 10) || 0
+            };
+            (id ? db.collection("produtos").doc(id).set(dados, { merge: true }) : db.collection("produtos").add(dados)).then(() => {
+                e.target.reset(); document.getElementById("produtoId").value = "";
+            });
+        });
+
+        document.getElementById("docClienteCad").addEventListener("input", e => formatarDocInput(e.target));
+        document.getElementById("clienteForm").addEventListener("submit", e => {
+            e.preventDefault();
+            const docVal = document.getElementById("docClienteCad").value.trim();
+            if (!validarCpfCnpj(docVal)) return alert("CPF/CNPJ inválido.");
+            const id = document.getElementById("clienteIdInput").value;
+            const dados = {
+                nome: document.getElementById("nomeClienteCad").value.trim(),
+                documento: docVal,
+                telefone: document.getElementById("telClienteCad").value.trim(),
+                endereco: document.getElementById("enderecoClienteCad").value.trim(),
+                vendedor: usuarioLogado.perfil === "vendedor" ? usuarioLogado.nome : document.getElementById("vendedorClienteCad").value
+            };
+            (id ? db.collection("clientes").doc(id).set(dados, { merge: true }) : db.collection("clientes").add(dados)).then(() => {
+                e.target.reset(); document.getElementById("clienteIdInput").value = "";
+            });
+        });
+
+        document.getElementById("vendedorForm").addEventListener("submit", e => {
+            e.preventDefault();
+            db.collection("vendedores").add({
+                nome: document.getElementById("nomeVendedor").value.trim(),
+                tipo: document.getElementById("tipoVendedor").value,
+                telefone: document.getElementById("telefoneVendedor").value.trim(),
+                senha: document.getElementById("senhaVendedor").value
+            }).then(() => e.target.reset());
+        });
+
+        document.getElementById("btnCarregarMaisVendas").addEventListener("click", () => { limiteVendas += 50; carregarHistorico(); });
+        document.getElementById("btnFiltroFiado").addEventListener("click", () => { apenasFiados = !apenasFiados; renderHistorico(); });
+        document.getElementById("btnExportarBackup").addEventListener("click", async () => {
+            const snap = await db.collection("vendas").orderBy("data", "desc").get();
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(new Blob([JSON.stringify(snap.docs.map(d => ({ id: d.id, ...d.data() })), null, 2)], { type: "application/json" }));
+            a.download = `backup-frazao-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+        });
+
+        document.getElementById("btnImprimir80mm").addEventListener("click", () => {
+            document.getElementById("areaImpressao80mm").style.display = "block"; window.print(); document.getElementById("areaImpressao80mm").style.display = "none";
+        });
+        document.getElementById("btnRawBT").addEventListener("click", () => {
+            window.location.href = `intent://base64,${btoa(unescape(encodeURIComponent(ultimoEscPos)))}#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;`;
+        });
+        document.getElementById("btnCopiarEscPos").addEventListener("click", () => navigator.clipboard?.writeText(ultimoEscPos));
+        document.getElementById("btnFecharModal").addEventListener("click", () => document.getElementById("modalRecibo").classList.remove("open"));
+
+        document.body.addEventListener("click", async e => {
+            const btn = e.target.closest("button[data-acao]");
+            if (!btn) return;
+            const { acao, id, idx } = btn.dataset;
+            if (acao === "rem") { carrinho.splice(+idx, 1); renderCarrinho(); }
+            if (acao === "ed-prod") {
+                const p = produtosCache.find(x => x.id === id); if (!p) return;
+                produtoId.value = p.id; nomeProduto.value = p.nome; categoriaProduto.value = p.categoria; precoProduto.value = p.preco; estoqueProduto.value = p.estoque;
+                mudarAba("produtos");
+            }
+            if (acao === "ex-prod" && confirm("Excluir?")) db.collection("produtos").doc(id).delete();
+            if (acao === "ed-cli") {
+                const c = clientesCache.find(x => x.id === id); if (!c) return;
+                clienteIdInput.value = c.id; nomeClienteCad.value = c.nome; docClienteCad.value = c.documento || ""; telClienteCad.value = c.telefone || ""; enderecoClienteCad.value = c.endereco || "";
+            }
+            if (acao === "ex-cli" && confirm("Excluir?")) db.collection("clientes").doc(id).delete();
+            if (acao === "ex-vend" && confirm("Excluir?")) db.collection("vendedores").doc(id).delete();
+            if (acao === "rec") {
+                const v = vendasCache.find(x => x.id === id) || fiadosCache.find(x => x.id === id); if (!v) return;
+                const txt = `FRAZAO 80mm\nPedido: ${v.numeroPedido || v.id.slice(0, 6)}\nCliente: ${v.cliente}\nTotal: R$ ${(+v.total || 0).toFixed(2)}\n`;
+                ultimoEscPos = `\x1B@${txt}\n\n\x1DV\x41\x00`;
+                document.getElementById("reciboTextoPreview").textContent = txt;
+                document.getElementById("areaImpressao80mm").textContent = txt;
+                document.getElementById("modalRecibo").classList.add("open");
+            }
+            if (acao === "abater" || acao === "liq") {
+                const v = vendasCache.find(x => x.id === id) || fiadosCache.find(x => x.id === id); if (!v) return;
+                const atual = +(v.saldoDevedor ?? v.total ?? 0);
+                const novo = acao === "liq" ? 0 : Math.max(0, atual - (parseFloat((prompt(`Saldo R$ ${atual.toFixed(2)}. Abater quanto?`) || "0").replace(",", ".")) || 0));
+                await db.collection("vendas").doc(id).update({ saldoDevedor: novo, statusFiado: novo <= 0 ? "Liquidado" : "Aberto" });
+                carregarHistorico();
+            }
+        });
+    });
+})();
+</script>
 </body>
 </html>

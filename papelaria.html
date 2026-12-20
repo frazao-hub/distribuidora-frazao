@@ -8,10 +8,12 @@
         body { font-family: Arial, sans-serif; background-color: #f4f4f4; margin: 0; padding: 20px; padding-bottom: 120px; }
         h1 { text-align: center; color: #333; }
         .container { max-width: 1200px; margin: 0 auto; }
-        
+        .voltar { display: inline-block; margin-bottom: 10px; color: #27ae60; text-decoration: none; font-weight: bold; }
+        .voltar:hover { text-decoration: underline; }
+
         .loja-layout { display: flex; gap: 20px; flex-wrap: wrap; }
         .produtos-area { flex: 3; min-width: 300px; }
-        
+
         /* Carrinho Lateral */
         .carrinho-lateral { flex: 1; min-width: 280px; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); height: fit-content; position: sticky; top: 20px; }
         .carrinho-lateral h2 { font-size: 18px; margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 10px; color: #333; }
@@ -21,20 +23,31 @@
         .item-carrinho button { background: #e0e0e0; border: none; padding: 4px 8px; cursor: pointer; border-radius: 4px; font-weight: bold; }
         .item-carrinho button:hover { background: #d0d0d0; }
         .carrinho-total { font-size: 16px; font-weight: bold; margin-top: 15px; border-top: 2px solid #eee; padding-top: 10px; color: #27ae60; }
-        
+
+        .aviso-cadastro { display: inline-block; margin-top: 10px; color: #e74c3c; font-size: 14px; font-weight: bold; text-decoration: underline; cursor: pointer; }
+        .aviso-cadastro:hover { color: #c0392b; }
+        .status-cliente { margin-top: 10px; font-size: 13px; color: #27ae60; font-weight: bold; }
+
         .btn-limpar { background: #e74c3c; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; margin-top: 10px; width: 100%; font-weight: bold; }
         .btn-limpar:hover { background: #c0392b; }
 
         .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 15px; margin-bottom: 20px; }
-        .card { background: #fff; border-radius: 8px; padding: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); display: flex; flex-direction: column; justify-content: space-between; }
+        .card { background: #fff; border-radius: 8px; padding: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); display: flex; flex-direction: column; justify-content: space-between; position: relative; }
         .card img { width: 100%; height: 140px; object-fit: contain; border-radius: 4px; background: #fff; margin-bottom: 10px; }
         .card h3 { font-size: 15px; margin: 0 0 8px 0; color: #444; }
         .card p { font-size: 16px; font-weight: bold; color: #27ae60; margin: 0 0 12px 0; }
-        
+
+        /* Produto indisponível */
+        .card.indisponivel { opacity: 0.72; background: #fafafa; }
+        .card.indisponivel img { filter: grayscale(100%); }
+        .card.indisponivel p { color: #888; }
+        .badge-indisponivel { position: absolute; top: 10px; right: 10px; background: #e74c3c; color: #fff; font-size: 11px; font-weight: bold; padding: 4px 8px; border-radius: 4px; }
+
         /* Botões do Card */
         .btn-add { background: #3498db; color: white; border: none; padding: 8px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; transition: background 0.2s; }
         .btn-add:hover { background: #2980b9; }
-        
+        .btn-add:disabled { background: #95a5a6; cursor: not-allowed; }
+
         .card-controles { display: flex; align-items: center; justify-content: space-between; background: #f8f9fa; border: 1px solid #ddd; border-radius: 5px; padding: 4px; }
         .card-controles button { background: #3498db; color: white; border: none; padding: 6px 12px; cursor: pointer; border-radius: 4px; font-weight: bold; font-size: 14px; }
         .card-controles button:hover { background: #2980b9; }
@@ -59,8 +72,9 @@
 <body>
 
     <div class="container">
+        <a id="link-voltar" class="voltar" href="https://frazao-hub.github.io/distribuidora-frazao/index.html">← Voltar ao catálogo</a>
         <h1>Papelaria</h1>
-        
+
         <div class="loja-layout">
             <div class="produtos-area">
                 <div id="product-grid" class="grid"></div>
@@ -72,96 +86,162 @@
                 <div id="lista-carrinho">
                     <p style="color: #888; font-size: 14px;">Nenhum produto adicionado.</p>
                 </div>
+                <a id="aviso-cadastro" class="aviso-cadastro" href="https://frazao-hub.github.io/distribuidora-frazao/clientes.html">⚠ Cadastre-se para enviar seu pedido</a>
+                <div id="status-cliente" class="status-cliente" style="display: none;"></div>
                 <div id="carrinho-total" class="carrinho-total" style="display: none;">
                     Total: R$ 0,00
                 </div>
-                <button class="btn-limpar" onclick="limparCarrinho()" id="btn-limpar-carrinho" style="display: none;">Esvaziar Carrinho</button>
+                <button type="button" class="btn-limpar" onclick="limparCarrinho()" id="btn-limpar-carrinho" style="display: none;">Esvaziar Carrinho</button>
             </div>
         </div>
     </div>
 
     <div class="whatsapp-bar">
         <span>Total: <span id="footer-total">R$ 0,00</span></span>
-        <a id="btn-cotar" href="#" target="_blank">Enviar Cotação WhatsApp</a>
+        <a id="btn-cotar" href="#" target="_blank" rel="noopener noreferrer">Enviar Cotação WhatsApp</a>
     </div>
 
     <script>
+        const urlHome = "https://frazao-hub.github.io/distribuidora-frazao/index.html";
+        const urlCadastro = "https://frazao-hub.github.io/distribuidora-frazao/clientes.html";
+        const numeroWhatsApp = "5521968659086";
+
         const produtos = [
-            { id: "pap_001", nome: "Apontador de lápis red. c/24", preco: 8.90, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQwKtqaYUTCiyoB0W8HQvaDzFLtFipNLPyFF5CJkAQIfw&s" },
-            { id: "pap_002", nome: "Borracha esc. 40 c/40", preco: 13.45, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F2402b339-eedc-4631-95e8-e2c3cb144de9.jpg?alt=media" },
-            { id: "pap_003", nome: "Borracha esc. 20 c/20", preco: 13.45, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F817827de-0093-40dc-915c-42856f261b31.jpg?alt=media" },
-            { id: "pap_004", nome: "Caderneta esp. 48f c/20", preco: 32.15, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Ff0b33d74-8c41-4cd3-bec0-96fd4b06f614.jpg?alt=media" },
-            { id: "pap_005", nome: "Caderneta esp. 96f c/10", preco: 26.90, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Ffeda940b-80e3-4f6e-a246-07abc3fe6c77.jpg?alt=media" },
-            { id: "pap_006", nome: "Caderno 1 matéria c/10", preco: 86.40, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F64c94093-53c5-45cd-b99a-7b238073d397.jpg?alt=media" },
-            { id: "pap_007", nome: "Caderno 1 matéria cd c/05", preco: 51.80, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F26c6599a-34e6-4240-9eae-1c39d5268099.jpg?alt=media" },
-            { id: "pap_008", nome: "Caderno 1/4 esp. cd c/05", preco: 30.50, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F6bba0896-460f-4f42-bcc9-7ca946354941.jpg?alt=media" },
-            { id: "pap_009", nome: "Caderno cd 10 mat. c/03", preco: 57.20, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F520a5d65-d767-44c1-a27e-e0bd1d997fec.jpg?alt=media" },
-            { id: "pap_010", nome: "Caderno brochura cd 1/4 c/05", preco: 30.50, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F98efa829-1ecf-4f7b-9ab6-5a7a9c8f40b4.jpg?alt=media" },
-            { id: "pap_011", nome: "Caderno brochurão cd c/05", preco: 49.85, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Ff81c4928-a52f-469a-8832-27b65ad00b61.jpg?alt=media" },
-            { id: "pap_012", nome: "Caderno espiral 1/4 48f c/20", preco: 48.25, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F25acfced-a986-49aa-a237-c445710ed04a.jpg?alt=media" },
-            { id: "pap_013", nome: "Calculadora unid.", preco: 8.90, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkcz0xv_iQZIYIXjPte1YgtXL5aBjE-fJUJw1ap5aMtA&s=10"},
-            { id: "pap_014", nome: "Caderno espiral 1/4 96f c/10", preco: 44.15, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F5eeba225-b2e8-42b4-bb02-fe68143f0932.jpg?alt=media" },
-            { id: "pap_015", nome: "Caneta bic azul c/10", preco: 9.90, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F12b00b52-02e7-4b57-a4d9-a2ebc24cc76d.jpg?alt=media" },
-            { id: "pap_016", nome: "Caneta bic preta c/10", preco: 9.90, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F89dbf918-6e4e-4820-bff2-fb143e7b3290.jpg?alt=media" },
-            { id: "pap_017", nome: "Caneta bic vermelha c/10", preco: 9.90, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F1c32f5f2-845f-4c82-a13b-4cac73eb6bf0.jpg?alt=media" },
-            { id: "pap_018", nome: "Cartolina branca c/10", preco: 9.40, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F89f2ecf7-11f8-4af1-9496-ca5f5039c713.jpg?alt=media" },
-            { id: "pap_019", nome: "Cola escolar frama 40g c/06", preco: 6.50, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F1e9a863b-c16e-43ae-9ad4-f53cb69edee4.jpg?alt=media" },
-            { id: "pap_020", nome: "Cola escolar framal 90g c/06", preco: 12.55, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F1c170df4-9fdc-4920-bee3-06f0dceb22aa.jpg?alt=media" },
-            { id: "pap_021", nome: "Cola isopor 40g c/06", preco: 19.50, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Ff1e09d71-1e36-4168-b9c6-985a1adc60ea.jpg?alt=media" },
-            { id: "pap_022", nome: "Cola quente fina c/10", preco: 8.99, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F404ea1ce-f4f2-4f09-a51e-4ff1360f0058.jpg?alt=media" },
-            { id: "pap_023", nome: "Cola quente grossa c/05", preco: 8.99, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F2f6fdea7-e198-4a87-89b8-2a0738aa924c.jpg?alt=media" },
-            { id: "pap_024", nome: "Corretivo frama c/06", preco: 13.20, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F7a05450e-17cc-4989-8a5d-24cc1deb7c69.jpg?alt=media" },
-            { id: "pap_025", nome: "Durex médio 12x30m c/10", preco: 11.50, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Fe2c10484-2e07-4642-8abe-15393bf0a722.jpg?alt=media" },
-            { id: "pap_026", nome: "Durex peq. 12x10m c/10", preco: 7.75, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F735e1b0c-b0e1-4895-9441-af0f105407b5.jpg?alt=media" },
-            { id: "pap_027", nome: "Elástico dinheiro Mercur c/100", preco: 7.90, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyKj45rr_M6jk5s2uZ2twIPacSvvyOyP7-8yyBmYfdag&s" },
-            { id: "pap_028", nome: "Envelope pardo A4 c/10", preco: 6.40, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F50685c25-0aa1-4abc-beed-f8fac1a6a79d.jpg?alt=media" },
-            { id: "pap_029", nome: "Envelope pardo oficio c/10", preco: 6.60, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Fce7b619a-fe08-4920-aff4-aa55b27dae63.jpg?alt=media" },
-            { id: "pap_030", nome: "Estilete Futuro 9m c/12", preco: 16.40, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Fb27508b2-fad2-4aac-a2ad-f8da6a4960b0.jpg?alt=media" },
-            { id: "pap_031", nome: "Etiqueta de preço peq. c/10", preco: 13.25, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F723c3408-793b-4001-bfcf-10a2fe490a70.jpg?alt=media" },
-            { id: "pap_032", nome: "Etiqueta de preço grande c/10", preco: 13.25, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Fb0211351-04ed-4dee-9180-2738ec6a3803.jpg?alt=media" },
-            { id: "pap_033", nome: "Fita crepe Euro 18x50 c/06", preco: 28.60, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F97156b03-11be-4648-9ef0-848d05e3ab6e.jpg?alt=media" },
-            { id: "pap_034", nome: "Fita crepe Euro 24x50 c/06", preco: 37.50, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F452d6a2c-4931-4776-a3e8-0624be52d74c.jpg?alt=media" },
-            { id: "pap_035", nome: "Fita durex c/20", preco: 25.20, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTv-dzEZ4Xkn8JWoH07EoV2R3z-6mSeHb3ttekDj9tBBQ&s=10"},
-            { id: "pap_036", nome: "Fita larga SL 100m c/04", preco: 28.50, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Ffcd3a583-fb30-4515-8466-6beff6c430be.jpg?alt=media" },
-            { id: "pap_037", nome: "Fita larga marrom SL c/04", preco: 14.25, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Faa23d823-36e6-4774-8682-aa265ec3a9ae.jpg?alt=media" },
-            { id: "pap_038", nome: "Fita larga transp. SL c/04", preco: 14.25, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Ffcd3a583-fb30-4515-8466-6beff6c430be.jpg?alt=media" },
-            { id: "pap_039", nome: "Grafite 0,5mm c/12", preco: 7.90, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F5cf798df-46d2-4800-b5b5-9cf0d638efa1.jpg?alt=media" },
-            { id: "pap_040", nome: "Grafite Futuro 2.0 c/12", preco: 12.60, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F3367a2ed-7c35-4b04-b2ce-1ed4f5b96cc1.jpg?alt=media" },
-            { id: "pap_041", nome: "Grafite 0,7mm c/12", preco: 7.90, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Fc078c399-4aaa-4433-a9db-2ae99fa64b56.jpg?alt=media" },
-            { id: "pap_042", nome: "Grampeador Futuro 13cm und.", preco: 14.50, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTLFhVu-nr8qLwRzVgVpuho32i3yHJDXZyi5rhomSWw6Q&s=10" },
-            { id: "pap_043", nome: "Grampo p/ grampeador 5000 und.", preco: 5.90, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR5MZyWr6scgwGdUvd8P96re4MfD2BCU6HXmDCdQ6nCYA&s=10" },
-            { id: "pap_044", nome: "Guache Make c/06", preco: 6.15, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F6bc12d12-b1d9-4cec-bf32-51721da6c45a.jpg?alt=media" },
-            { id: "pap_045", nome: "Kit escolar coração Futuro c/12", preco: 17.30, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F322939d5-4620-403b-bd7e-428109b522bf.jpg?alt=media" },
-            { id: "pap_046", nome: "Kit escolar gamers Futuro c/12", preco: 17.30, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F8e0c0441-5cc3-4f73-95c1-a6db1c274de1.jpg?alt=media" },
-            { id: "pap_047", nome: "Lápis c/ borracha Futuro c/12", preco: 5.50, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F54c60a06-e04c-47a4-8ab0-98f43e924055.jpg?alt=media" },
-            { id: "pap_048", nome: "Lápis preto Futuro c/12", preco: 3.90, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Fa4f16b9b-1391-4817-9143-b06bccd5a734.jpg?alt=media" },
-            { id: "pap_049", nome: "Lapiseira 2.0 Futuro c/24", preco: 45.00, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F4a5d6404-f311-4bb3-bc7b-b2fb564e185e.jpg?alt=media" },
-            { id: "pap_050", nome: "Marca texto amarelo c/12", preco: 16.55, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzMvBw1CNHSj_fB7GJRLmhC7kAMEGiFFeuWyv_op2BTg&s" },
-            { id: "pap_051", nome: "Marca texto verde c/12", preco: 16.55, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS32reYUSNLDERjgeRVlt9kwSOd65bnCx99vxtaY6st0Q&s=10" },
-            { id: "pap_052", nome: "Massinha Make 90g c/06", preco: 14.99, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F3d72bc54-faa6-4a4a-a5f7-6b689de55f62.jpg?alt=media" },
-            { id: "pap_053", nome: "Papel A4 Allmax c/500", preco: 24.50, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F1a5ed9a6-d0cb-4c38-812e-6691e66408c5.jpg?alt=media" },
-            { id: "pap_054", nome: "Papel A4 Report c/500", preco: 29.90, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F59afd237-7ae0-4125-8809-e314eddb70fc.jpg?alt=media" },
-            { id: "pap_055", nome: "Papel almaço c/ pauta c/100", preco: 15.60, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Fe64c9016-2ed7-43c3-bca5-07507acc94c5.jpg?alt=media" },
-            { id: "pap_056", nome: "Papel almaço s/pauta c/100", preco: 15.60, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F299f9a54-9e10-41cb-9e36-f6caf79c1ea3.jpg?alt=media" },
-            { id: "pap_057", nome: "Papel pardo c/10", preco: 18.70, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSdGi8RE4I2urcTGdc69IK0g602JUuVlvjX6EYmh9S5lQ&s=10" },
-            { id: "pap_067", nome: "Papel de presente peq. c/20", preco: 9.90, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT36mqAC9O3MQGaV4dCEvBhy82Twx17KuqTHGYGKZp1Jw&s=10"},
-            { id: "pap_068", nome: "Papel de presente gd c/20", preco: 19.75, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTx6aMIfDxjR6bCj0fJAYVrXQ4aHhLYO9xH03_Bs0exUA&s"},
-            { id: "pap_058", nome: "Piloto compactor azul c/06", preco: 17.40, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F1414bef7-f8db-4e3a-be9d-1afa5dd4ba91.jpg?alt=media" },
-            { id: "pap_059", nome: "Piloto compactor preto c/06", preco: 17.40, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F71ee5890-db5e-4756-99dc-30d8cdc8ae6e.jpg?alt=media" },
-            { id: "pap_060", nome: "Piloto compactor vermelho c/06", preco: 17.40, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F503f2d8c-f88d-4608-8815-db6cebe671ce.jpg?alt=media" },
-            { id: "pap_061", nome: "Regua plastica 30cm c/05", preco: 11.75, imagem: ""}, 
-            { id: "pap_062", nome: "Pistola cola quente pequena und.", preco: 16.45, imagem: "https://b2bleonorashop.vtexassets.com/arquivos/ids/160024/pistola-de-cola-quente-pequena-4368-1.jpg?v=637951460818570000" },
-            { id: "pap_063", nome: "Retro fix preto c/06", preco: 12.48, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSSk7QoTgxbRLiMR_wyAyI7kk_tSjojyPmmXB7Woah_eg&s=10" },
-            { id: "pap_064", nome: "Retro fix azul c/06", preco: 12.48, imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Fa90500ae-b60c-4504-a347-7540c7dbfcf1.jpg?alt=media" },
-            { id: "pap_065", nome: "Talão de pedido pequeno c/05", preco: 13.25, imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8VwFj72xx0OEvp3DByTjicxW85RbewiUSkg1ZS8clDA&s" },
-            { id: "pap_066", nome: "Tesoura escolar Futuro c/06", preco: 26.20, imagem: "https://http2.mlstatic.com/D_NQ_NP_2X_717356-MLB76918768856_062024-F-tesoura-sem-ponta-tesoura-escolar-anatomica-kit-6-unidades.webp" }
+            { id: "pap_001", nome: "Apontador de lápis red. c/24", preco: 8.90, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQwKtqaYUTCiyoB0W8HQvaDzFLtFipNLPyFF5CJkAQIfw&s" },
+            { id: "pap_002", nome: "Borracha esc. 40 c/40", preco: 13.45, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F2402b339-eedc-4631-95e8-e2c3cb144de9.jpg?alt=media" },
+            { id: "pap_003", nome: "Borracha esc. 20 c/20", preco: 13.45, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F817827de-0093-40dc-915c-42856f261b31.jpg?alt=media" },
+            { id: "pap_004", nome: "Caderneta esp. 48f c/20", preco: 32.15, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Ff0b33d74-8c41-4cd3-bec0-96fd4b06f614.jpg?alt=media" },
+            { id: "pap_005", nome: "Caderneta esp. 96f c/10", preco: 26.90, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Ffeda940b-80e3-4f6e-a246-07abc3fe6c77.jpg?alt=media" },
+            { id: "pap_006", nome: "Caderno 1 matéria c/10", preco: 86.40, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F64c94093-53c5-45cd-b99a-7b238073d397.jpg?alt=media" },
+            { id: "pap_007", nome: "Caderno 1 matéria cd c/05", preco: 51.80, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F26c6599a-34e6-4240-9eae-1c39d5268099.jpg?alt=media" },
+            { id: "pap_008", nome: "Caderno 1/4 esp. cd c/05", preco: 30.50, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F6bba0896-460f-4f42-bcc9-7ca946354941.jpg?alt=media" },
+            { id: "pap_009", nome: "Caderno cd 10 mat. c/03", preco: 57.20, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F520a5d65-d767-44c1-a27e-e0bd1d997fec.jpg?alt=media" },
+            { id: "pap_010", nome: "Caderno brochura cd 1/4 c/05", preco: 30.50, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F98efa829-1ecf-4f7b-9ab6-5a7a9c8f40b4.jpg?alt=media" },
+            { id: "pap_011", nome: "Caderno brochurão cd c/05", preco: 49.85, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Ff81c4928-a52f-469a-8832-27b65ad00b61.jpg?alt=media" },
+            { id: "pap_012", nome: "Caderno espiral 1/4 48f c/20", preco: 48.25, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F25acfced-a986-49aa-a237-c445710ed04a.jpg?alt=media" },
+            { id: "pap_013", nome: "Calculadora unid.", preco: 8.90, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkcz0xv_iQZIYIXjPte1YgtXL5aBjE-fJUJw1ap5aMtA&s=10" },
+            { id: "pap_014", nome: "Caderno espiral 1/4 96f c/10", preco: 44.15, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F5eeba225-b2e8-42b4-bb02-fe68143f0932.jpg?alt=media" },
+            { id: "pap_015", nome: "Caneta bic azul c/10", preco: 9.90, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F12b00b52-02e7-4b57-a4d9-a2ebc24cc76d.jpg?alt=media" },
+            { id: "pap_016", nome: "Caneta bic preta c/10", preco: 9.90, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F89dbf918-6e4e-4820-bff2-fb143e7b3290.jpg?alt=media" },
+            { id: "pap_017", nome: "Caneta bic vermelha c/10", preco: 9.90, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F1c32f5f2-845f-4c82-a13b-4cac73eb6bf0.jpg?alt=media" },
+            { id: "pap_018", nome: "Cartolina branca c/10", preco: 9.40, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F89f2ecf7-11f8-4af1-9496-ca5f5039c713.jpg?alt=media" },
+            { id: "pap_019", nome: "Cola escolar frama 40g c/06", preco: 6.50, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F1e9a863b-c16e-43ae-9ad4-f53cb69edee4.jpg?alt=media" },
+            { id: "pap_020", nome: "Cola escolar frama 90g c/06", preco: 12.55, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F1c170df4-9fdc-4920-bee3-06f0dceb22aa.jpg?alt=media" },
+            { id: "pap_021", nome: "Cola isopor 40g c/06", preco: 19.50, status: "indisponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Ff1e09d71-1e36-4168-b9c6-985a1adc60ea.jpg?alt=media" },
+            { id: "pap_022", nome: "Cola quente fina c/10", preco: 8.99, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F404ea1ce-f4f2-4f09-a51e-4ff1360f0058.jpg?alt=media" },
+            { id: "pap_023", nome: "Cola quente grossa c/05", preco: 8.99, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F2f6fdea7-e198-4a87-89b8-2a0738aa924c.jpg?alt=media" },
+            { id: "pap_024", nome: "Corretivo frama c/06", preco: 13.20, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F7a05450e-17cc-4989-8a5d-24cc1deb7c69.jpg?alt=media" },
+            { id: "pap_025", nome: "Durex médio 12x30m c/10", preco: 11.50, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Fe2c10484-2e07-4642-8abe-15393bf0a722.jpg?alt=media" },
+            { id: "pap_026", nome: "Durex peq. 12x10m c/10", preco: 7.75, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F735e1b0c-b0e1-4895-9441-af0f105407b5.jpg?alt=media" },
+            { id: "pap_027", nome: "Elástico dinheiro Mercur c/100", preco: 7.90, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyKj45rr_M6jk5s2uZ2twIPacSvvyOyP7-8yyBmYfdag&s" },
+            { id: "pap_028", nome: "Envelope pardo A4 c/10", preco: 6.40, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F50685c25-0aa1-4abc-beed-f8fac1a6a79d.jpg?alt=media" },
+            { id: "pap_029", nome: "Envelope pardo oficio c/10", preco: 6.60, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Fce7b619a-fe08-4920-aff4-aa55b27dae63.jpg?alt=media" },
+            { id: "pap_030", nome: "Estilete Futuro 9m c/12", preco: 16.40, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Fb27508b2-fad2-4aac-a2ad-f8da6a4960b0.jpg?alt=media" },
+            { id: "pap_031", nome: "Etiqueta de preço peq. c/10", preco: 13.25, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F723c3408-793b-4001-bfcf-10a2fe490a70.jpg?alt=media" },
+            { id: "pap_032", nome: "Etiqueta de preço grande c/10", preco: 13.25, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Fb0211351-04ed-4dee-9180-2738ec6a3803.jpg?alt=media" },
+            { id: "pap_033", nome: "Fita crepe Euro 18x50 c/06", preco: 28.60, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F97156b03-11be-4648-9ef0-848d05e3ab6e.jpg?alt=media" },
+            { id: "pap_034", nome: "Fita crepe Euro 24x50 c/06", preco: 37.50, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F452d6a2c-4931-4776-a3e8-0624be52d74c.jpg?alt=media" },
+            { id: "pap_035", nome: "Fita durex c/20", preco: 25.20, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTv-dzEZ4Xkn8JWoH07EoV2R3z-6mSeHb3ttekDj9tBBQ&s=10" },
+            { id: "pap_036", nome: "Fita larga SL 100m c/04", preco: 28.50, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Ffcd3a583-fb30-4515-8466-6beff6c430be.jpg?alt=media" },
+            { id: "pap_037", nome: "Fita larga marrom SL c/04", preco: 14.25, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Faa23d823-36e6-4774-8682-aa265ec3a9ae.jpg?alt=media" },
+            { id: "pap_038", nome: "Fita larga transp. SL c/04", preco: 14.25, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Ffcd3a583-fb30-4515-8466-6beff6c430be.jpg?alt=media" },
+            { id: "pap_039", nome: "Grafite 0,5mm c/12", preco: 7.90, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F5cf798df-46d2-4800-b5b5-9cf0d638efa1.jpg?alt=media" },
+            { id: "pap_040", nome: "Grafite Futuro 2.0 c/12", preco: 12.60, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F3367a2ed-7c35-4b04-b2ce-1ed4f5b96cc1.jpg?alt=media" },
+            { id: "pap_041", nome: "Grafite 0,7mm c/12", preco: 7.90, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Fc078c399-4aaa-4433-a9db-2ae99fa64b56.jpg?alt=media" },
+            { id: "pap_042", nome: "Grampeador Futuro 13cm und.", preco: 14.50, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTLFhVu-nr8qLwRzVgVpuho32i3yHJDXZyi5rhomSWw6Q&s=10" },
+            { id: "pap_043", nome: "Grampo p/ grampeador 5000 und.", preco: 5.90, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR5MZyWr6scgwGdUvd8P96re4MfD2BCU6HXmDCdQ6nCYA&s=10" },
+            { id: "pap_044", nome: "Guache Make c/06", preco: 6.15, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F6bc12d12-b1d9-4cec-bf32-51721da6c45a.jpg?alt=media" },
+            { id: "pap_045", nome: "Kit escolar coração Futuro c/12", preco: 17.30, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F322939d5-4620-403b-bd7e-428109b522bf.jpg?alt=media" },
+            { id: "pap_046", nome: "Kit escolar gamers Futuro c/12", preco: 17.30, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F8e0c0441-5cc3-4f73-95c1-a6db1c274de1.jpg?alt=media" },
+            { id: "pap_047", nome: "Lápis c/ borracha Futuro c/12", preco: 5.50, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F54c60a06-e04c-47a4-8ab0-98f43e924055.jpg?alt=media" },
+            { id: "pap_048", nome: "Lápis preto Futuro c/12", preco: 3.90, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Fa4f16b9b-1391-4817-9143-b06bccd5a734.jpg?alt=media" },
+            { id: "pap_049", nome: "Lapiseira 2.0 Futuro c/24", preco: 45.00, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F4a5d6404-f311-4bb3-bc7b-b2fb564e185e.jpg?alt=media" },
+            { id: "pap_050", nome: "Marca texto amarelo c/12", preco: 16.55, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzMvBw1CNHSj_fB7GJRLmhC7kAMEGiFFeuWyv_op2BTg&s" },
+            { id: "pap_051", nome: "Marca texto verde c/12", preco: 16.55, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS32reYUSNLDERjgeRVlt9kwSOd65bnCx99vxtaY6st0Q&s=10" },
+            { id: "pap_052", nome: "Massinha Make 90g c/06", preco: 14.99, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F3d72bc54-faa6-4a4a-a5f7-6b689de55f62.jpg?alt=media" },
+            { id: "pap_053", nome: "Papel A4 Allmax c/500", preco: 24.50, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F1a5ed9a6-d0cb-4c38-812e-6691e66408c5.jpg?alt=media" },
+            { id: "pap_054", nome: "Papel A4 Report c/500", preco: 29.90, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F59afd237-7ae0-4125-8809-e314eddb70fc.jpg?alt=media" },
+            { id: "pap_055", nome: "Papel almaço c/ pauta c/100", preco: 15.60, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Fe64c9016-2ed7-43c3-bca5-07507acc94c5.jpg?alt=media" },
+            { id: "pap_056", nome: "Papel almaço s/pauta c/100", preco: 15.60, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F299f9a54-9e10-41cb-9e36-f6caf79c1ea3.jpg?alt=media" },
+            { id: "pap_057", nome: "Papel pardo c/10", preco: 18.70, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSdGi8RE4I2urcTGdc69IK0g602JUuVlvjX6EYmh9S5lQ&s=10" },
+            { id: "pap_067", nome: "Papel de presente peq. c/20", preco: 9.90, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT36mqAC9O3MQGaV4dCEvBhy82Twx17KuqTHGYGKZp1Jw&s=10" },
+            { id: "pap_068", nome: "Papel de presente gd c/20", preco: 19.75, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTx6aMIfDxjR6bCj0fJAYVrXQ4aHhLYO9xH03_Bs0exUA&s" },
+            { id: "pap_058", nome: "Piloto compactor azul c/06", preco: 17.40, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F1414bef7-f8db-4e3a-be9d-1afa5dd4ba91.jpg?alt=media" },
+            { id: "pap_059", nome: "Piloto compactor preto c/06", preco: 17.40, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F71ee5890-db5e-4756-99dc-30d8cdc8ae6e.jpg?alt=media" },
+            { id: "pap_060", nome: "Piloto compactor vermelho c/06", preco: 17.40, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2F503f2d8c-f88d-4608-8815-db6cebe671ce.jpg?alt=media" },
+            { id: "pap_061", nome: "Regua plastica 30cm c/05", preco: 11.75, status: "disponivel", imagem: "" },
+            { id: "pap_062", nome: "Pistola cola quente pequena und.", preco: 16.45, status: "disponivel", imagem: "https://b2bleonorashop.vtexassets.com/arquivos/ids/160024/pistola-de-cola-quente-pequena-4368-1.jpg?v=637951460818570000" },
+            { id: "pap_063", nome: "Retro fix preto c/06", preco: 12.48, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSSk7QoTgxbRLiMR_wyAyI7kk_tSjojyPmmXB7Woah_eg&s=10" },
+            { id: "pap_064", nome: "Retro fix azul c/06", preco: 12.48, status: "disponivel", imagem: "https://images-cdn.kyte.site/v0/b/kyte-7c484.appspot.com/o/4HtJKIzLCPRXZ1GEInUkZC09uM73%2Fa90500ae-b60c-4504-a347-7540c7dbfcf1.jpg?alt=media" },
+            { id: "pap_065", nome: "Talão de pedido pequeno c/05", preco: 13.25, status: "disponivel", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8VwFj72xx0OEvp3DByTjicxW85RbewiUSkg1ZS8clDA&s" },
+            { id: "pap_066", nome: "Tesoura escolar Futuro c/06", preco: 26.20, status: "disponivel", imagem: "https://http2.mlstatic.com/D_NQ_NP_2X_717356-MLB76918768856_062024-F-tesoura-sem-ponta-tesoura-escolar-anatomica-kit-6-unidades.webp" }
         ];
 
         let paginaAtual = 1;
         const itensPorPagina = 12;
+
+        // Carrega o carrinho salvo no navegador (funciona entre diferentes páginas do site)
         let carrinho = JSON.parse(localStorage.getItem('carrinho_distribuidora')) || {};
 
+        function estaDisponivel(prod) {
+            return (prod.status || "disponivel").toLowerCase() !== "indisponivel";
+        }
+
+        function escaparHTML(texto) {
+            return String(texto).replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag] || tag));
+        }
+
+        function escaparJS(texto) {
+            return String(texto).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        }
+
+        function obterClienteCadastrado() {
+            const dados = localStorage.getItem("cliente") || localStorage.getItem("clienteFrazao");
+            if (!dados) return null;
+            try {
+                const parsed = JSON.parse(dados);
+                if (typeof parsed === "object" && parsed !== null) {
+                    return parsed.nome || parsed.razaoSocial || parsed.empresa || "Cliente cadastrado";
+                }
+                return String(dados);
+            } catch (e) {
+                return String(dados);
+            }
+        }
+
+        function atualizarCadastroUI() {
+            const aviso = document.getElementById("aviso-cadastro");
+            const statusCliente = document.getElementById("status-cliente");
+            const clienteNome = obterClienteCadastrado();
+
+            if (aviso) {
+                aviso.href = urlCadastro;
+            }
+
+            if (clienteNome) {
+                if (aviso) aviso.style.display = "none";
+                if (statusCliente) {
+                    statusCliente.style.display = "block";
+                    statusCliente.innerText = `✓ Cliente: ${clienteNome}`;
+                }
+            } else {
+                if (aviso) aviso.style.display = "inline-block";
+                if (statusCliente) statusCliente.style.display = "none";
+            }
+
+            return clienteNome;
+        }
+
         function renderizarProdutos() {
+            const linkVoltar = document.getElementById("link-voltar");
+            if (linkVoltar) linkVoltar.href = urlHome;
+
             const grid = document.getElementById("product-grid");
             grid.innerHTML = "";
 
@@ -170,28 +250,36 @@
             const itensPagina = produtos.slice(inicio, fim);
 
             itensPagina.forEach(prod => {
+                const emEstoque = estaDisponivel(prod);
                 const card = document.createElement("div");
-                card.className = "card";
-                const imgTag = prod.imagem ? `<img src="${prod.imagem}" alt="${prod.nome}">` : '';
-                
+                card.className = emEstoque ? "card" : "card indisponivel";
+
+                const badgeHTML = emEstoque ? "" : `<span class="badge-indisponivel">Indisponível</span>`;
+                const imgTag = prod.imagem
+                    ? `<img src="${prod.imagem}" alt="${escaparHTML(prod.nome)}" loading="lazy" onerror="this.style.display='none'">`
+                    : '';
                 const qtdNoCarrinho = carrinho[prod.id] ? carrinho[prod.id].quantidade : 0;
-                
+                const nomeJS = escaparJS(prod.nome);
+
                 let acaoHTML = "";
-                if (qtdNoCarrinho === 0) {
-                    acaoHTML = `<button class="btn-add" onclick="alterarQuantidade('${prod.id}', '${prod.nome}', ${prod.preco}, 1)">Adicionar</button>`;
+                if (!emEstoque) {
+                    acaoHTML = `<button type="button" class="btn-add" disabled>Indisponível</button>`;
+                } else if (qtdNoCarrinho === 0) {
+                    acaoHTML = `<button type="button" class="btn-add" onclick="alterarQuantidade('${prod.id}', '${nomeJS}', ${prod.preco}, 1)">Adicionar</button>`;
                 } else {
                     acaoHTML = `
                         <div class="card-controles">
-                            <button onclick="alterarQuantidade('${prod.id}', '${prod.nome}', ${prod.preco}, -1)">-</button>
+                            <button type="button" onclick="alterarQuantidade('${prod.id}', '${nomeJS}', ${prod.preco}, -1)">-</button>
                             <span>${qtdNoCarrinho}</span>
-                            <button onclick="alterarQuantidade('${prod.id}', '${prod.nome}', ${prod.preco}, 1)">+</button>
+                            <button type="button" onclick="alterarQuantidade('${prod.id}', '${nomeJS}', ${prod.preco}, 1)">+</button>
                         </div>
                     `;
                 }
 
                 card.innerHTML = `
+                    ${badgeHTML}
                     ${imgTag}
-                    <h3>${prod.nome}</h3>
+                    <h3>${escaparHTML(prod.nome)}</h3>
                     <p>R$ ${prod.preco.toFixed(2).replace('.', ',')}</p>
                     ${acaoHTML}
                 `;
@@ -209,6 +297,7 @@
 
             for (let i = 1; i <= totalPaginas; i++) {
                 const btn = document.createElement("button");
+                btn.type = "button";
                 btn.innerText = i;
                 if (i === paginaAtual) btn.className = "active";
                 btn.onclick = () => {
@@ -221,6 +310,9 @@
         }
 
         function alterarQuantidade(id, nome, preco, delta) {
+            const prod = produtos.find(p => p.id === id);
+            if (prod && !estaDisponivel(prod) && delta > 0) return;
+
             if (!carrinho[id]) {
                 if (delta > 0) {
                     carrinho[id] = { nome, preco, quantidade: delta };
@@ -250,13 +342,18 @@
             const totalDiv = document.getElementById("carrinho-total");
             const btnLimpar = document.getElementById("btn-limpar-carrinho");
             const footerTotal = document.getElementById("footer-total");
-            
+            const btnCotar = document.getElementById("btn-cotar");
+
             listaDiv.innerHTML = "";
             let valorTotal = 0;
             let temItens = false;
 
-            const numeroWhatsApp = "5521968659086";
-            let mensagem = "Olá! Gostaria de fazer a cotação dos seguintes produtos:\n\n";
+            const clienteNome = atualizarCadastroUI();
+            let mensagem = "Olá! Gostaria de fazer a cotação dos seguintes produtos:\n";
+            if (clienteNome) {
+                mensagem += `Cliente: ${clienteNome}\n`;
+            }
+            mensagem += "\n";
             let contador = 1;
 
             for (let id in carrinho) {
@@ -264,18 +361,19 @@
                 let item = carrinho[id];
                 let subtotal = item.preco * item.quantidade;
                 valorTotal += subtotal;
+                const nomeJS = escaparJS(item.nome);
 
                 const itemDiv = document.createElement("div");
                 itemDiv.className = "item-carrinho";
                 itemDiv.innerHTML = `
                     <div class="detalhes">
-                        <strong>${item.nome}</strong><br>
+                        <strong>${escaparHTML(item.nome)}</strong><br>
                         <small>R$ ${item.preco.toFixed(2).replace('.', ',')} x ${item.quantidade}</small>
                     </div>
                     <div class="controles">
-                        <button onclick="alterarQuantidade('${id}', '${item.nome}', ${item.preco}, -1)">-</button>
+                        <button type="button" onclick="alterarQuantidade('${id}', '${nomeJS}', ${item.preco}, -1)">-</button>
                         <span>${item.quantidade}</span>
-                        <button onclick="alterarQuantidade('${id}', '${item.nome}', ${item.preco}, 1)">+</button>
+                        <button type="button" onclick="alterarQuantidade('${id}', '${nomeJS}', ${item.preco}, 1)">+</button>
                     </div>
                 `;
                 listaDiv.appendChild(itemDiv);
@@ -297,8 +395,21 @@
             footerTotal.innerText = `R$ ${valorTotal.toFixed(2).replace('.', ',')}`;
             mensagem += `\n*Valor Total: R$ ${valorTotal.toFixed(2).replace('.', ',')}*`;
 
-            const linkEncoded = encodeURI(mensagem);
-            document.getElementById("btn-cotar").href = `https://wa.me/${numeroWhatsApp}?text=${linkEncoded}`;
+            const linkEncoded = encodeURIComponent(mensagem);
+
+            if (!clienteNome) {
+                btnCotar.href = urlCadastro;
+                btnCotar.removeAttribute("target");
+                btnCotar.onclick = function(e) {
+                    e.preventDefault();
+                    alert("Cadastre-se para enviar o pedido.");
+                    window.location.href = urlCadastro;
+                };
+            } else {
+                btnCotar.href = `https://wa.me/${numeroWhatsApp}?text=${linkEncoded}`;
+                btnCotar.setAttribute("target", "_blank");
+                btnCotar.onclick = null;
+            }
         }
 
         renderizarProdutos();

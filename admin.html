@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Distribuidora Frazão - Gestão Integrada</title>
+    <title>Distribuidora Frazão - PDV Leve</title>
     <style>
         :root {
             --primary: #0056b3;
@@ -14,56 +14,55 @@
             --light: #f8f9fa;
             --dark: #333;
         }
-        body { font-family: Arial, sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; color: var(--dark); }
-        .container { max-width: 1240px; margin: 0 auto; background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        body { font-family: Arial, sans-serif; background-color: #f4f6f9; margin: 0; padding: 16px; color: var(--dark); }
+        .container { max-width: 1200px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
         h1, h2, h3 { color: var(--primary); border-bottom: 2px solid #eee; padding-bottom: 8px; }
 
-        #tela-login { max-width: 420px; margin: 40px auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); text-align: center; }
-        #tela-login select, #tela-login input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ced4da; border-radius: 4px; font-size: 14px; box-sizing: border-box; }
+        #tela-login { max-width: 400px; margin: 40px auto; background: #fff; padding: 26px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.12); text-align: center; }
+        #tela-login select, #tela-login input { width: 100%; padding: 11px; margin-bottom: 12px; border: 1px solid #ced4da; border-radius: 4px; font-size: 14px; box-sizing: border-box; }
 
-        .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-bottom: 25px; }
-        .menu-card { background: #fff; color: var(--dark); padding: 22px; border-radius: 8px; cursor: pointer; text-align: left; box-shadow: 0 2px 5px rgba(0,0,0,0.08); border-left: 6px solid var(--primary); border-top: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee; transition: transform 0.15s, box-shadow 0.15s; }
-        .menu-card:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(0,0,0,0.12); }
-        .menu-card h3 { margin: 0 0 6px 0; color: var(--primary); border: none; padding: 0; font-size: 17px; }
-        .menu-card p { margin: 0; font-size: 13px; color: #666; line-height: 1.35; }
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 20px; }
+        .menu-card { background: #fff; padding: 18px; border-radius: 8px; cursor: pointer; text-align: left; border-left: 5px solid var(--primary); border-top: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee; }
+        .menu-card h3 { margin: 0 0 6px 0; border: none; padding: 0; font-size: 16px; }
+        .menu-card p { margin: 0; font-size: 13px; color: #666; }
 
-        .btn-voltar { background-color: #6c757d; color: white; margin-bottom: 18px; padding: 8px 15px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .btn-voltar { background-color: #6c757d; color: #fff; margin-bottom: 14px; padding: 8px 14px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
         .tab-content { display: none; }
         .tab-content.active { display: block; }
 
-        form { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; background: var(--light); padding: 20px; border-radius: 6px; border: 1px solid #e9ecef; margin-bottom: 20px; }
+        form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: var(--light); padding: 16px; border-radius: 6px; border: 1px solid #e9ecef; margin-bottom: 16px; }
         .form-group { display: flex; flex-direction: column; }
         .form-group.full { grid-column: span 2; }
-        label { margin-bottom: 5px; font-weight: bold; font-size: 14px; }
-        input, select, textarea { padding: 10px; border: 1px solid #ced4da; border-radius: 4px; font-size: 14px; }
-        button.btn { padding: 9px 14px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
-        .btn-save { background-color: var(--success); color: white; grid-column: span 2; }
-        .btn-edit { background-color: var(--warning); color: #222; padding: 5px 9px; font-size: 12px; }
-        .btn-delete { background-color: var(--danger); color: white; padding: 5px 9px; font-size: 12px; }
-        .btn-info { background-color: var(--info); color: white; padding: 5px 9px; font-size: 12px; }
-        .btn-success { background-color: var(--success); color: white; padding: 5px 9px; font-size: 12px; }
-        .btn-primary { background-color: var(--primary); color: white; }
+        label { margin-bottom: 4px; font-weight: bold; font-size: 13px; }
+        input, select { padding: 9px; border: 1px solid #ced4da; border-radius: 4px; font-size: 14px; }
+        button.btn { padding: 8px 12px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .btn-save { background-color: var(--success); color: #fff; grid-column: span 2; }
+        .btn-edit { background-color: var(--warning); color: #222; padding: 5px 8px; font-size: 12px; }
+        .btn-delete { background-color: var(--danger); color: #fff; padding: 5px 8px; font-size: 12px; }
+        .btn-info { background-color: var(--info); color: #fff; padding: 5px 8px; font-size: 12px; }
+        .btn-success { background-color: var(--success); color: #fff; padding: 5px 8px; font-size: 12px; }
+        .btn-primary { background-color: var(--primary); color: #fff; }
 
-        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-        th, td { border: 1px solid #dee2e6; padding: 9px; text-align: left; font-size: 13px; vertical-align: top; }
-        th { background-color: var(--primary); color: white; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+        th, td { border: 1px solid #dee2e6; padding: 8px; text-align: left; font-size: 13px; vertical-align: top; }
+        th { background-color: var(--primary); color: #fff; }
         tr:nth-child(even) { background-color: #f9f9f9; }
 
-        .badge { display: inline-block; padding: 3px 7px; border-radius: 4px; font-size: 11px; font-weight: bold; color: #fff; }
+        .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: bold; color: #fff; }
         .badge-pago { background: var(--success); }
         .badge-fiado { background: #e67e22; }
 
-        .dashboard-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
-        .card { background: var(--light); padding: 15px; border-radius: 6px; border-left: 5px solid var(--primary); }
-        .card h4 { margin: 0 0 5px 0; color: #666; font-size: 13px; }
-        .card p { font-size: 20px; font-weight: bold; margin: 0; color: var(--primary); }
+        .dashboard-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+        .card { background: var(--light); padding: 14px; border-radius: 6px; border-left: 5px solid var(--primary); }
+        .card h4 { margin: 0 0 4px 0; color: #666; font-size: 12px; }
+        .card p { font-size: 19px; font-weight: bold; margin: 0; color: var(--primary); }
 
-        .toolbar-historico { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
-
-        .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 2000; justify-content: center; align-items: center; padding: 15px; }
+        .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+        .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 2000; justify-content: center; align-items: center; padding: 14px; }
         .modal-backdrop.open { display: flex; }
-        .modal-box { background: #fff; width: 100%; max-width: 460px; border-radius: 8px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
-        .recibo-preview { font-family: "Courier New", monospace; font-size: 12px; white-space: pre; background: #fcfcfc; border: 1px dashed #666; padding: 12px; max-height: 360px; overflow: auto; margin-bottom: 12px; }
+        .modal-box { background: #fff; width: 100%; max-width: 450px; border-radius: 8px; padding: 18px; }
+        .recibo-preview { font-family: "Courier New", monospace; font-size: 12px; white-space: pre; background: #fcfcfc; border: 1px dashed #666; padding: 10px; max-height: 340px; overflow: auto; margin-bottom: 10px; }
         .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
         @media print {
@@ -81,7 +80,7 @@
 
 <div id="tela-login">
     <h2>Distribuidora Frazão</h2>
-    <p>Acesse o seu painel:</p>
+    <p>Acesso ao PDV (modo leve, sem fotos)</p>
     <select id="loginPerfil">
         <option value="admin">Administrador (Master)</option>
         <option value="vendedor">Vendedor</option>
@@ -89,62 +88,46 @@
     <div id="grupoSeletorVendedor" style="display:none;">
         <select id="loginVendedorSelect"><option value="">Selecione seu nome...</option></select>
     </div>
-    <input type="password" id="loginSenha" placeholder="Digite sua senha (opcional para admin)">
-    <button type="button" id="btnEntrarSistema" class="btn btn-primary" style="width:100%; padding:12px; margin-bottom:10px;">Entrar no Sistema</button>
-    <button type="button" id="btnDefinirSenhaAdmin" class="btn" style="width:100%; padding:8px; background-color:#6c757d; color:white; font-size:13px;">Definir Senha de Admin</button>
+    <input type="password" id="loginSenha" placeholder="Senha (opcional para admin)">
+    <button type="button" id="btnEntrarSistema" class="btn btn-primary" style="width:100%; padding:11px; margin-bottom:8px;">Entrar no Sistema</button>
+    <button type="button" id="btnDefinirSenhaAdmin" class="btn" style="width:100%; padding:8px; background:#6c757d; color:#fff; font-size:13px;">Definir Senha de Admin</button>
 </div>
 
 <div class="container" id="sistemaPrincipal" style="display:none;">
-    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #eee; padding-bottom:10px; margin-bottom:20px; flex-wrap:wrap; gap:10px;">
-        <h1 style="border:none; margin:0; padding:0;">Distribuidora Frazão - Gestão</h1>
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #eee; padding-bottom:10px; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+        <h1 style="border:none; margin:0; padding:0;">Distribuidora Frazão - PDV</h1>
         <div>
-            <span id="infoUsuarioLogado" style="font-weight:bold; margin-right:12px; color:#555;"></span>
+            <span id="infoUsuarioLogado" style="font-weight:bold; margin-right:10px; color:#555;"></span>
             <button type="button" id="btnSairSistema" class="btn btn-delete">Sair</button>
         </div>
     </div>
 
     <div id="aba-inicio" class="tab-content active">
-        <h2>Painel Principal</h2>
         <div class="menu-grid">
-            <div class="menu-card" onclick="mudarAba('vendas')">
-                <h3>PDV / Nova Venda</h3>
-                <p>Pedidos multi-itens, baixa de estoque, Dinheiro, Pix, Débito, Crédito e Fiado.</p>
-            </div>
-            <div class="menu-card" onclick="mudarAba('produtos')">
-                <h3>Produtos</h3>
-                <p>10 categorias organizadas, preços, estoque e status do catálogo.</p>
-            </div>
-            <div class="menu-card" onclick="mudarAba('clientes')">
-                <h3>Clientes</h3>
-                <p>Nome completo, CPF/CNPJ real, endereço, telefone e vendedor responsável.</p>
-            </div>
-            <div class="menu-card" onclick="mudarAba('historico')">
-                <h3>Histórico &amp; Fiado</h3>
-                <p>Vendas da base, edição de saldo devedor (abater, somar, liquidar) e recibo 80mm.</p>
-            </div>
-            <div class="menu-card" id="cardMenuVendedores" onclick="mudarAba('vendedores')">
-                <h3>Cadastro de Vendedores</h3>
-                <p>Equipe, carteira de clientes e senhas de acesso (Admin).</p>
-            </div>
+            <div class="menu-card" onclick="mudarAba('vendas')"><h3>PDV / Nova Venda</h3><p>Busca rápida, baixa de estoque e Fiado.</p></div>
+            <div class="menu-card" onclick="mudarAba('produtos')"><h3>Produtos</h3><p>10 categorias, preços e estoque.</p></div>
+            <div class="menu-card" onclick="mudarAba('clientes')"><h3>Clientes</h3><p>Carteira por vendedor e CPF/CNPJ.</p></div>
+            <div class="menu-card" onclick="mudarAba('historico')"><h3>Histórico &amp; Fiado</h3><p>Saldo devedor e recibo 80mm.</p></div>
+            <div class="menu-card" id="cardMenuVendedores" onclick="mudarAba('vendedores')"><h3>Vendedores</h3><p>Equipe e senhas (Admin).</p></div>
         </div>
     </div>
 
     <div id="aba-vendas" class="tab-content">
-        <button type="button" class="btn-voltar" onclick="mudarAba('inicio')">← Voltar ao Painel</button>
+        <button type="button" class="btn-voltar" onclick="mudarAba('inicio')">← Voltar</button>
         <h2>PDV / Nova Venda</h2>
         <form id="vendaForm">
             <div class="form-group">
-                <label for="vendaCliente">Cliente (Sua Base):</label>
+                <label for="vendaCliente">Cliente:</label>
                 <select id="vendaCliente" required></select>
             </div>
             <div class="form-group">
-                <label for="vendaVendedorExibicao">Vendedor Responsável:</label>
+                <label for="vendaVendedorExibicao">Vendedor:</label>
                 <input type="text" id="vendaVendedorExibicao" readonly style="background:#e9ecef;">
             </div>
             <div class="form-group full">
-                <label>Adicionar Produtos ao Pedido:</label>
-                <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                    <select id="filtroCategoriaVenda" style="flex:1; min-width:180px;">
+                <label>Buscar e Adicionar Produto:</label>
+                <div class="toolbar" style="margin:0;">
+                    <select id="filtroCategoriaVenda" style="min-width:170px;">
                         <option value="TODAS">Todas categorias</option>
                         <option value="Balas e Pirulitos">1. Balas e Pirulitos</option>
                         <option value="Bebidas">2. Bebidas</option>
@@ -157,46 +140,45 @@
                         <option value="Biscoitos">9. Biscoitos</option>
                         <option value="Papelaria">10. Papelaria</option>
                     </select>
+                    <input type="text" id="buscaProdutoVenda" placeholder="Digite parte do nome..." style="flex:1; min-width:170px;">
                     <select id="selectProdutoVenda" style="flex:2; min-width:220px;"></select>
-                    <input type="number" id="qtdProdutoVenda" value="1" min="1" style="flex:1; min-width:90px;">
-                    <button type="button" id="btnAdicionarItem" class="btn btn-primary">Adicionar Item</button>
+                    <input type="number" id="qtdProdutoVenda" value="1" min="1" style="width:80px;">
+                    <button type="button" id="btnAdicionarItem" class="btn btn-primary">Adicionar</button>
                 </div>
             </div>
             <div class="form-group full">
-                <h4>Itens do Pedido</h4>
-                <table>
-                    <thead><tr><th>Produto</th><th>Qtd</th><th>Preço Unit.</th><th>Subtotal</th><th>Ação</th></tr></thead>
-                    <tbody id="carrinhoItens"><tr><td colspan="5" style="text-align:center;">Carrinho vazio</td></tr></tbody>
-                </table>
-                <h3 style="text-align:right; margin-top:10px;">Total do Pedido: R$ <span id="carrinhoTotal">0.00</span></h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Produto</th><th>Qtd</th><th>Unit.</th><th>Subtotal</th><th>Ação</th></tr></thead>
+                        <tbody id="carrinhoItens"><tr><td colspan="5" style="text-align:center;">Carrinho vazio</td></tr></tbody>
+                    </table>
+                </div>
+                <h3 style="text-align:right; margin-top:8px;">Total: R$ <span id="carrinhoTotal">0.00</span></h3>
             </div>
             <div class="form-group">
-                <label for="formaPagamento">Tipo de Venda / Pagamento:</label>
+                <label for="formaPagamento">Pagamento:</label>
                 <select id="formaPagamento" required>
                     <option value="Dinheiro">Dinheiro</option>
                     <option value="Pix">Pix</option>
                     <option value="Cartão Débito">Cartão Débito</option>
                     <option value="Cartão Crédito">Cartão Crédito</option>
-                    <option value="Fiado">Fiado (Saldo Devedor)</option>
+                    <option value="Fiado">Fiado</option>
                 </select>
             </div>
             <div class="form-group">
                 <label for="descontoVenda">Desconto (R$):</label>
                 <input type="number" step="0.01" min="0" id="descontoVenda" value="0">
             </div>
-            <button type="submit" class="btn btn-save">Finalizar Venda, Dar Baixa e Gerar Recibo 80mm</button>
+            <button type="submit" class="btn btn-save">Finalizar Venda e Gerar 80mm</button>
         </form>
     </div>
 
     <div id="aba-produtos" class="tab-content">
-        <button type="button" class="btn-voltar" onclick="mudarAba('inicio')">← Voltar ao Painel</button>
-        <h2>Produtos por Categoria</h2>
+        <button type="button" class="btn-voltar" onclick="mudarAba('inicio')">← Voltar</button>
+        <h2>Produtos (10 Categorias)</h2>
         <form id="produtoForm">
             <input type="hidden" id="produtoId">
-            <div class="form-group">
-                <label for="nomeProduto">Nome do Produto:</label>
-                <input type="text" id="nomeProduto" required>
-            </div>
+            <div class="form-group"><label for="nomeProduto">Nome:</label><input type="text" id="nomeProduto" required></div>
             <div class="form-group">
                 <label for="categoriaProduto">Categoria:</label>
                 <select id="categoriaProduto" required>
@@ -212,25 +194,14 @@
                     <option value="Papelaria">Papelaria</option>
                 </select>
             </div>
-            <div class="form-group">
-                <label for="precoProduto">Preço (R$):</label>
-                <input type="number" step="0.01" min="0" id="precoProduto" required>
-            </div>
-            <div class="form-group">
-                <label for="estoqueProduto">Estoque:</label>
-                <input type="number" min="0" id="estoqueProduto" required>
-            </div>
-            <div class="form-group full">
-                <label for="fotoProduto">URL da Foto:</label>
-                <input type="url" id="fotoProduto" placeholder="https://...">
-            </div>
+            <div class="form-group"><label for="precoProduto">Preço (R$):</label><input type="number" step="0.01" min="0" id="precoProduto" required></div>
+            <div class="form-group"><label for="estoqueProduto">Estoque:</label><input type="number" min="0" id="estoqueProduto" required></div>
             <button type="submit" class="btn btn-save">Salvar Produto</button>
         </form>
 
-        <div class="toolbar-historico">
-            <label for="filtroCategoriaProdutos" style="margin:0;">Filtrar categoria:</label>
+        <div class="toolbar">
             <select id="filtroCategoriaProdutos">
-                <option value="TODAS">Todas as categorias (10)</option>
+                <option value="TODAS">Todas (10)</option>
                 <option value="Balas e Pirulitos">1. Balas e Pirulitos</option>
                 <option value="Bebidas">2. Bebidas</option>
                 <option value="Descartáveis">3. Descartáveis</option>
@@ -242,108 +213,88 @@
                 <option value="Biscoitos">9. Biscoitos</option>
                 <option value="Papelaria">10. Papelaria</option>
             </select>
-            <span id="contadorCategoriaProdutos" style="font-size:13px; color:#666;">0 item(ns)</span>
+            <input type="text" id="buscaProdutoTabela" placeholder="Filtrar por nome..." style="min-width:180px;">
+            <span id="contadorCategoriaProdutos" style="font-size:13px; color:#666;">0 itens</span>
         </div>
 
-        <table>
-            <thead><tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Ações</th></tr></thead>
-            <tbody id="tabelaProdutos"></tbody>
-        </table>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Ações</th></tr></thead>
+                <tbody id="tabelaProdutos"></tbody>
+            </table>
+        </div>
     </div>
 
     <div id="aba-clientes" class="tab-content">
-        <button type="button" class="btn-voltar" onclick="mudarAba('inicio')">← Voltar ao Painel</button>
-        <h2>Cadastro de Clientes</h2>
+        <button type="button" class="btn-voltar" onclick="mudarAba('inicio')">← Voltar</button>
+        <h2>Clientes</h2>
         <form id="clienteForm">
             <input type="hidden" id="clienteIdInput">
-            <div class="form-group">
-                <label for="nomeClienteCad">Nome Completo / Razão Social:</label>
-                <input type="text" id="nomeClienteCad" required placeholder="Ex.: João da Silva / Mercado Rocha">
-            </div>
-            <div class="form-group">
-                <label for="docClienteCad">CPF ou CNPJ (válido):</label>
-                <input type="text" id="docClienteCad" required placeholder="000.000.000-00 ou 00.000.000/0001-00">
-            </div>
-            <div class="form-group">
-                <label for="telClienteCad">Telefone / WhatsApp:</label>
-                <input type="text" id="telClienteCad" required placeholder="(21) 99999-9999">
-            </div>
-            <div class="form-group">
-                <label for="vendedorClienteCad">Vendedor Responsável:</label>
-                <select id="vendedorClienteCad" required></select>
-            </div>
-            <div class="form-group full">
-                <label for="enderecoClienteCad">Endereço Completo:</label>
-                <input type="text" id="enderecoClienteCad" required placeholder="Rua, Número, Bairro, Cidade - RJ">
-            </div>
-            <button type="submit" class="btn btn-save">Salvar Cliente na Base do Vendedor</button>
+            <div class="form-group"><label for="nomeClienteCad">Nome / Razão Social:</label><input type="text" id="nomeClienteCad" required></div>
+            <div class="form-group"><label for="docClienteCad">CPF ou CNPJ:</label><input type="text" id="docClienteCad" required></div>
+            <div class="form-group"><label for="telClienteCad">Telefone:</label><input type="text" id="telClienteCad" required></div>
+            <div class="form-group"><label for="vendedorClienteCad">Vendedor:</label><select id="vendedorClienteCad" required></select></div>
+            <div class="form-group full"><label for="enderecoClienteCad">Endereço:</label><input type="text" id="enderecoClienteCad" required></div>
+            <button type="submit" class="btn btn-save">Salvar Cliente</button>
         </form>
-        <table>
-            <thead><tr><th>Nome Completo</th><th>CPF / CNPJ</th><th>Telefone</th><th>Endereço</th><th>Vendedor</th><th>Ações</th></tr></thead>
-            <tbody id="tabelaClientes"></tbody>
-        </table>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Nome</th><th>CPF/CNPJ</th><th>Telefone</th><th>Endereço</th><th>Vendedor</th><th>Ações</th></tr></thead>
+                <tbody id="tabelaClientes"></tbody>
+            </table>
+        </div>
     </div>
 
     <div id="aba-historico" class="tab-content">
-        <button type="button" class="btn-voltar" onclick="mudarAba('inicio')">← Voltar ao Painel</button>
-        <h2>Histórico de Vendas &amp; Controle de Fiado</h2>
+        <button type="button" class="btn-voltar" onclick="mudarAba('inicio')">← Voltar</button>
+        <h2>Histórico &amp; Fiado</h2>
         <div class="dashboard-cards">
-            <div class="card"><h4>Faturamento (Visão Atual)</h4><p id="fatTotal">R$ 0,00</p></div>
-            <div class="card"><h4>Saldo Devedor Fiado (Visão Atual)</h4><p id="saldoFiadoTotal" style="color:#e67e22;">R$ 0,00</p></div>
-            <div class="card"><h4>Pedidos Carregados</h4><p id="totalQtdVendas">0</p></div>
+            <div class="card"><h4>Faturamento</h4><p id="fatTotal">R$ 0,00</p></div>
+            <div class="card"><h4>Saldo Fiado</h4><p id="saldoFiadoTotal" style="color:#e67e22;">R$ 0,00</p></div>
+            <div class="card"><h4>Pedidos</h4><p id="totalQtdVendas">0</p></div>
         </div>
-        <div class="toolbar-historico">
-            <button type="button" id="btnCarregarMaisVendas" class="btn btn-primary">Carregar mais 50 vendas</button>
-            <button type="button" id="btnFiltroFiado" class="btn btn-info">Mostrar só Fiados em Aberto</button>
-            <button type="button" id="btnExportarBackup" class="btn btn-edit">Baixar Backup (JSON)</button>
-            <span id="infoLimiteVendas" style="font-size:13px; color:#666;">Exibindo até 50 vendas recentes</span>
+        <div class="toolbar">
+            <button type="button" id="btnCarregarMaisVendas" class="btn btn-primary">+50 vendas</button>
+            <button type="button" id="btnFiltroFiado" class="btn btn-info">Só Fiados em Aberto</button>
+            <button type="button" id="btnExportarBackup" class="btn btn-edit">Backup JSON</button>
+            <span id="infoLimiteVendas" style="font-size:13px; color:#666;">Até 50 vendas</span>
         </div>
-        <table>
-            <thead>
-                <tr>
-                    <th>Nº Pedido</th>
-                    <th>Data/Hora</th>
-                    <th>Cliente</th>
-                    <th>Vendedor</th>
-                    <th>Pagamento</th>
-                    <th>Total / Saldo</th>
-                    <th>Ações</th>
-                </tr>
-            </thead>
-            <tbody id="tabelaHistorico"></tbody>
-        </table>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Nº</th><th>Data</th><th>Cliente</th><th>Vendedor</th><th>Pagto</th><th>Total/Saldo</th><th>Ações</th></tr></thead>
+                <tbody id="tabelaHistorico"></tbody>
+            </table>
+        </div>
     </div>
 
     <div id="aba-vendedores" class="tab-content">
-        <button type="button" class="btn-voltar" onclick="mudarAba('inicio')">← Voltar ao Painel</button>
-        <h2>Cadastro de Vendedores (Admin)</h2>
-        <div style="margin-bottom:15px;">
-            <button type="button" id="btnCadastroRapidoVendedor" class="btn btn-primary">+ Cadastro Rápido</button>
-        </div>
+        <button type="button" class="btn-voltar" onclick="mudarAba('inicio')">← Voltar</button>
+        <h2>Vendedores</h2>
         <form id="vendedorForm">
-            <input type="hidden" id="vendedorIdInput">
-            <div class="form-group"><label for="nomeVendedor">Nome Completo:</label><input type="text" id="nomeVendedor" required></div>
+            <div class="form-group"><label for="nomeVendedor">Nome:</label><input type="text" id="nomeVendedor" required></div>
             <div class="form-group"><label for="tipoVendedor">Tipo:</label><select id="tipoVendedor"><option value="Externo">Externo</option><option value="Interno">Interno</option></select></div>
             <div class="form-group"><label for="telefoneVendedor">Telefone:</label><input type="text" id="telefoneVendedor"></div>
-            <div class="form-group"><label for="senhaVendedor">Senha de Acesso:</label><input type="password" id="senhaVendedor" required></div>
+            <div class="form-group"><label for="senhaVendedor">Senha:</label><input type="password" id="senhaVendedor" required></div>
             <button type="submit" class="btn btn-save">Salvar Vendedor</button>
         </form>
-        <table>
-            <thead><tr><th>Nome</th><th>Tipo</th><th>Telefone</th><th>Senha</th><th>Ações</th></tr></thead>
-            <tbody id="tabelaVendedores"></tbody>
-        </table>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Nome</th><th>Tipo</th><th>Telefone</th><th>Ações</th></tr></thead>
+                <tbody id="tabelaVendedores"></tbody>
+            </table>
+        </div>
     </div>
 </div>
 
 <div class="modal-backdrop" id="modalRecibo">
     <div class="modal-box">
-        <h3 style="margin-top:0;">Recibo Térmico 80mm (ESC/POS)</h3>
+        <h3 style="margin-top:0;">Recibo 80mm</h3>
         <div class="recibo-preview" id="reciboTextoPreview"></div>
         <div class="modal-actions">
-            <button type="button" id="btnImprimir80mm" class="btn btn-primary">Imprimir 80mm</button>
-            <button type="button" id="btnRawBT" class="btn btn-success">Abrir RawBT</button>
+            <button type="button" id="btnImprimir80mm" class="btn btn-primary">Imprimir</button>
+            <button type="button" id="btnRawBT" class="btn btn-success">RawBT</button>
             <button type="button" id="btnCopiarEscPos" class="btn btn-info">Copiar ESC/POS</button>
-            <button type="button" id="btnFecharModal" class="btn btn-voltar" style="margin:0;">Fechar</button>
+            <button type="button" id="btnFecharModal" class="btn-voltar" style="margin:0;">Fechar</button>
         </div>
     </div>
 </div>
@@ -368,181 +319,91 @@
             if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
             db = firebase.firestore();
         }
-    } catch (err) {
-        console.error("Erro ao iniciar Firebase:", err);
-    }
+    } catch (e) { console.error(e); }
 
-    const CATEGORIAS_PRODUTOS = [
-        "Balas e Pirulitos",
-        "Bebidas",
-        "Descartáveis",
-        "Chicletes e Drops",
-        "Doces",
-        "Higiene",
-        "Limpeza",
-        "Mercearia",
-        "Biscoitos",
-        "Papelaria"
+    const CATEGORIAS = [
+        "Balas e Pirulitos", "Bebidas", "Descartáveis", "Chicletes e Drops", "Doces",
+        "Higiene", "Limpeza", "Mercearia", "Biscoitos", "Papelaria"
     ];
 
     let usuarioLogado = { perfil: "admin", nome: "Administrador" };
-    let produtosCache = [];
-    let clientesCache = [];
-    let vendedoresCache = [];
-    let vendasCache = [];
-    let fiadosAbertosCache = [];
-    let carrinho = [];
-    let ultimoPayloadEscPos = "";
+    let produtosCache = [], clientesCache = [], vendedoresCache = [], vendasCache = [], fiadosCache = [], carrinho = [];
+    let limiteVendas = 50, apenasFiados = false, listenersAtivos = false, ultimoEscPos = "";
+    let unsubs = [], timerProd = null, timerHist = null;
 
-    let limiteVendas = 50;
-    let apenasFiadosAbertos = false;
-    let listenersAtivos = false;
-    let unsubProdutos = null;
-    let unsubClientes = null;
-    let unsubVendedores = null;
-    let unsubVendas = null;
-    let unsubFiados = null;
-    let timerRenderHistorico = null;
+    const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const normCat = c => CATEGORIAS.find(x => x.toLowerCase() === String(c || "").trim().toLowerCase()) || "Mercearia";
 
-    function escapeHtml(str) {
-        return String(str ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-    }
-
-    function normalizarCategoria(cat) {
-        const encontrada = CATEGORIAS_PRODUTOS.find(
-            c => c.toLowerCase() === String(cat || "").trim().toLowerCase()
-        );
-        return encontrada || "Mercearia";
-    }
-
-    function validarCPF(cpf) {
-        const d = String(cpf || "").replace(/\D/g, "");
-        if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
-        let s = 0;
-        for (let i = 0; i < 9; i++) s += parseInt(d[i], 10) * (10 - i);
-        let r = (s * 10) % 11; if (r === 10) r = 0;
-        if (r !== parseInt(d[9], 10)) return false;
-        s = 0;
-        for (let i = 0; i < 10; i++) s += parseInt(d[i], 10) * (11 - i);
-        r = (s * 10) % 11; if (r === 10) r = 0;
-        return r === parseInt(d[10], 10);
-    }
-
-    function validarCNPJ(cnpj) {
-        const d = String(cnpj || "").replace(/\D/g, "");
-        if (d.length !== 14 || /^(\d)\1{13}$/.test(d)) return false;
-        const calc = (base, pesos) => {
-            let s = 0;
-            for (let i = 0; i < pesos.length; i++) s += parseInt(base[i], 10) * pesos[i];
-            const mod = s % 11;
-            return mod < 2 ? 0 : 11 - mod;
-        };
-        const p1 = [5,4,3,2,9,8,7,6,5,4,3,2];
-        const p2 = [6,5,4,3,2,9,8,7,6,5,4,3,2];
-        return calc(d, p1) === parseInt(d[12], 10) && calc(d, p2) === parseInt(d[13], 10);
-    }
-
-    function validarCpfCnpj(valor) {
-        const d = String(valor || "").replace(/\D/g, "");
-        if (d.length === 11) return validarCPF(d);
-        if (d.length === 14) return validarCNPJ(d);
+    function validarCpfCnpj(v) {
+        const d = String(v || "").replace(/\D/g, "");
+        if (d.length === 11) {
+            if (/^(\d)\1{10}$/.test(d)) return false;
+            let s = 0; for (let i = 0; i < 9; i++) s += +d[i] * (10 - i);
+            let r = (s * 10) % 11; if (r === 10) r = 0; if (r !== +d[9]) return false;
+            s = 0; for (let i = 0; i < 10; i++) s += +d[i] * (11 - i);
+            r = (s * 10) % 11; if (r === 10) r = 0; return r === +d[10];
+        }
+        if (d.length === 14) {
+            if (/^(\d)\1{13}$/.test(d)) return false;
+            const calc = (p) => { let s = 0; p.forEach((w, i) => s += +d[i] * w); const m = s % 11; return m < 2 ? 0 : 11 - m; };
+            return calc([5,4,3,2,9,8,7,6,5,4,3,2]) === +d[12] && calc([6,5,4,3,2,9,8,7,6,5,4,3,2]) === +d[13];
+        }
         return false;
     }
 
     function formatarDocInput(input) {
         const d = input.value.replace(/\D/g, "").slice(0, 14);
-        if (d.length <= 11) {
-            input.value = d.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
-        } else {
-            input.value = d.replace(/(\d{2})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1/$2").replace(/(\d{4})(\d{1,2})$/, "$1-$2");
-        }
+        input.value = d.length <= 11
+            ? d.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2")
+            : d.replace(/(\d{2})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1/$2").replace(/(\d{4})(\d{1,2})$/, "$1-$2");
     }
 
-    function alternarCampoLogin() {
-        const perfil = document.getElementById("loginPerfil")?.value || "admin";
-        const grupo = document.getElementById("grupoSeletorVendedor");
-        if (grupo) grupo.style.display = perfil === "vendedor" ? "block" : "none";
+    function preencherLoginVendedores() {
+        const sel = document.getElementById("loginVendedorSelect");
+        if (!sel) return;
+        sel.innerHTML = '<option value="">Selecione seu nome...</option>' +
+            vendedoresCache.map(v => `<option value="${escapeHtml(v.nome)}">${escapeHtml(v.nome)}</option>`).join("");
+    }
+
+    async function alternarCampoLogin() {
+        const perfil = document.getElementById("loginPerfil").value;
+        document.getElementById("grupoSeletorVendedor").style.display = perfil === "vendedor" ? "block" : "none";
         if (perfil === "vendedor" && db && !vendedoresCache.length) {
-            db.collection("vendedores").get().then(snap => {
-                vendedoresCache = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-                preencherSelectVendedoresLogin();
-            }).catch(err => console.error("Erro ao carregar vendedores no login:", err));
-        }
-    }
-
-    function preencherSelectVendedoresLogin() {
-        const selectLogin = document.getElementById("loginVendedorSelect");
-        if (!selectLogin) return;
-        const atual = selectLogin.value;
-        const opts = ['<option value="">Selecione seu nome...</option>'];
-        vendedoresCache.forEach(v => opts.push(`<option value="${escapeHtml(v.nome)}">${escapeHtml(v.nome)}</option>`));
-        selectLogin.innerHTML = opts.join("");
-        if (atual) selectLogin.value = atual;
-    }
-
-    function cadastrarSenhaAdminRapido() {
-        const senha = prompt("Nova senha de admin (deixe vazio para cancelar):");
-        if (senha !== null) {
-            if (senha.trim()) {
-                localStorage.setItem("frazao_admin_pass", senha.trim());
-                alert("Senha de admin salva.");
-            } else {
-                localStorage.removeItem("frazao_admin_pass");
-                alert("Senha de admin removida.");
-            }
+            const snap = await db.collection("vendedores").get().catch(() => null);
+            if (snap) { vendedoresCache = snap.docs.map(d => ({ id: d.id, ...d.data() })); preencherLoginVendedores(); }
         }
     }
 
     async function realizarLogin() {
-        const perfil = document.getElementById("loginPerfil")?.value || "admin";
-        const senha = document.getElementById("loginSenha")?.value || "";
-
+        const perfil = document.getElementById("loginPerfil").value;
+        const senha = document.getElementById("loginSenha").value;
         if (perfil === "admin") {
             const salva = localStorage.getItem("frazao_admin_pass");
-            if (salva && senha !== salva) return alert("Senha de admin incorreta.");
+            if (salva && senha !== salva) return alert("Senha incorreta.");
             usuarioLogado = { perfil: "admin", nome: "Administrador" };
         } else {
-            const nome = document.getElementById("loginVendedorSelect")?.value || "";
+            const nome = document.getElementById("loginVendedorSelect").value;
             if (!vendedoresCache.length && db) {
-                try {
-                    const snap = await db.collection("vendedores").get();
-                    vendedoresCache = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-                    preencherSelectVendedoresLogin();
-                } catch (err) {
-                    return alert("Erro ao buscar vendedores: " + err.message);
-                }
+                const snap = await db.collection("vendedores").get().catch(() => null);
+                if (snap) { vendedoresCache = snap.docs.map(d => ({ id: d.id, ...d.data() })); preencherLoginVendedores(); }
             }
             const vend = vendedoresCache.find(v => v.nome === nome);
             if (!vend) return alert("Selecione um vendedor.");
             if (vend.senha && senha !== vend.senha) return alert("Senha incorreta.");
             usuarioLogado = { perfil: "vendedor", nome: vend.nome };
         }
-
         document.getElementById("tela-login").style.display = "none";
         document.getElementById("sistemaPrincipal").style.display = "block";
-        document.getElementById("infoUsuarioLogado").innerText = `${usuarioLogado.nome} (${usuarioLogado.perfil === "admin" ? "Admin" : "Vendedor"})`;
+        document.getElementById("infoUsuarioLogado").innerText = `${usuarioLogado.nome} (${usuarioLogado.perfil})`;
         document.getElementById("vendaVendedorExibicao").value = usuarioLogado.nome;
         document.getElementById("cardMenuVendedores").style.display = usuarioLogado.perfil === "admin" ? "block" : "none";
-
         mudarAba("inicio");
         iniciarListeners();
     }
 
-    function pararListeners() {
-        [unsubProdutos, unsubClientes, unsubVendedores, unsubVendas, unsubFiados].forEach(fn => {
-            if (typeof fn === "function") fn();
-        });
-        unsubProdutos = unsubClientes = unsubVendedores = unsubVendas = unsubFiados = null;
-        listenersAtivos = false;
-    }
-
     function sairDoSistema() {
-        pararListeners();
-        carrinho = [];
-        apenasFiadosAbertos = false;
-        limiteVendas = 50;
-        const senhaEl = document.getElementById("loginSenha");
-        if (senhaEl) senhaEl.value = "";
+        unsubs.forEach(fn => typeof fn === "function" && fn());
+        unsubs = []; listenersAtivos = false; carrinho = [];
         document.getElementById("sistemaPrincipal").style.display = "none";
         document.getElementById("tela-login").style.display = "block";
     }
@@ -550,679 +411,304 @@
     function mudarAba(aba) {
         document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
         document.getElementById(`aba-${aba}`)?.classList.add("active");
-        if (aba === "historico" && db) {
-            carregarHistoricoVendas();
-            agendarRenderHistorico();
-        }
-    }
-
-    function agendarRenderHistorico() {
-        clearTimeout(timerRenderHistorico);
-        timerRenderHistorico = setTimeout(renderizarHistorico, 60);
+        if (aba === "historico") carregarHistorico();
     }
 
     function iniciarListeners() {
         if (listenersAtivos || !db) return;
         listenersAtivos = true;
-        carregarProdutos();
-        carregarClientes();
-        carregarVendedores();
-        carregarFiadosAbertos();
+
+        unsubs.push(db.collection("produtos").onSnapshot(snap => {
+            produtosCache = snap.docs.map(d => {
+                const x = d.data();
+                return { id: d.id, nome: x.nome || "", categoria: normCat(x.categoria), preco: +x.preco || 0, estoque: +x.estoque || 0 };
+            }).sort((a, b) => (CATEGORIAS.indexOf(a.categoria) - CATEGORIAS.indexOf(b.categoria)) || a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" }));
+            clearTimeout(timerProd); timerProd = setTimeout(renderProdutos, 80);
+        }));
+
+        unsubs.push(db.collection("clientes").onSnapshot(snap => {
+            clientesCache = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+                .sort((a, b) => String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR", { sensitivity: "base" }));
+            renderClientes();
+        }));
+
+        unsubs.push(db.collection("vendedores").onSnapshot(snap => {
+            vendedoresCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            preencherLoginVendedores();
+            renderVendedores();
+            renderClientes();
+        }));
+
+        unsubs.push(db.collection("vendas").where("statusFiado", "==", "Aberto").onSnapshot(snap => {
+            fiadosCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            clearTimeout(timerHist); timerHist = setTimeout(renderHistorico, 100);
+        }));
     }
 
-    function carregarProdutos() {
+    function renderProdutos() {
+        const catTab = document.getElementById("filtroCategoriaProdutos")?.value || "TODAS";
+        const buscaTab = (document.getElementById("buscaProdutoTabela")?.value || "").toLowerCase().trim();
+        const listaTab = produtosCache.filter(p => (catTab === "TODAS" || p.categoria === catTab) && (!buscaTab || p.nome.toLowerCase().includes(buscaTab)));
+
+        document.getElementById("contadorCategoriaProdutos").innerText = `${listaTab.length} itens (mostrando até 80)`;
+        document.getElementById("tabelaProdutos").innerHTML = listaTab.slice(0, 80).map(p => `<tr>
+            <td>${escapeHtml(p.nome)}</td><td>${escapeHtml(p.categoria)}</td><td>R$ ${p.preco.toFixed(2)}</td><td>${p.estoque}</td>
+            <td><button type="button" class="btn btn-edit" data-acao="ed-prod" data-id="${escapeHtml(p.id)}">Editar</button>
+                <button type="button" class="btn btn-delete" data-acao="ex-prod" data-id="${escapeHtml(p.id)}">Excluir</button></td>
+        </tr>`).join("");
+
+        const catVenda = document.getElementById("filtroCategoriaVenda")?.value || "TODAS";
+        const buscaVenda = (document.getElementById("buscaProdutoVenda")?.value || "").toLowerCase().trim();
+        const listaVenda = produtosCache.filter(p => p.estoque > 0 && (catVenda === "TODAS" || p.categoria === catVenda) && (!buscaVenda || p.nome.toLowerCase().includes(buscaVenda))).slice(0, 120);
+
+        document.getElementById("selectProdutoVenda").innerHTML = '<option value="">Selecione...</option>' +
+            listaVenda.map(p => `<option value="${escapeHtml(p.id)}">[${escapeHtml(p.categoria)}] ${escapeHtml(p.nome)} (Est: ${p.estoque})</option>`).join("");
+    }
+
+    function renderClientes() {
+        const vis = usuarioLogado.perfil === "admin" ? clientesCache : clientesCache.filter(c => c.vendedor === usuarioLogado.nome);
+        document.getElementById("tabelaClientes").innerHTML = vis.map(c => `<tr>
+            <td>${escapeHtml(c.nome)}</td><td>${escapeHtml(c.documento || "-")}</td><td>${escapeHtml(c.telefone || "-")}</td>
+            <td>${escapeHtml(c.endereco || "-")}</td><td>${escapeHtml(c.vendedor || "-")}</td>
+            <td><button type="button" class="btn btn-edit" data-acao="ed-cli" data-id="${escapeHtml(c.id)}">Editar</button>
+                <button type="button" class="btn btn-delete" data-acao="ex-cli" data-id="${escapeHtml(c.id)}">Excluir</button></td>
+        </tr>`).join("");
+        document.getElementById("vendaCliente").innerHTML = '<option value="">Selecione...</option>' + vis.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.nome)}</option>`).join("");
+
+        const selVend = document.getElementById("vendedorClienteCad");
+        selVend.innerHTML = '<option value="">Selecione...</option>' + vendedoresCache.map(v => `<option value="${escapeHtml(v.nome)}">${escapeHtml(v.nome)}</option>`).join("") + '<option value="Administrador">Administrador</option>';
+        if (usuarioLogado.perfil === "vendedor") { selVend.value = usuarioLogado.nome; selVend.disabled = true; } else selVend.disabled = false;
+    }
+
+    function renderVendedores() {
+        document.getElementById("tabelaVendedores").innerHTML = vendedoresCache.map(v => `<tr>
+            <td>${escapeHtml(v.nome)}</td><td>${escapeHtml(v.tipo || "-")}</td><td>${escapeHtml(v.telefone || "-")}</td>
+            <td><button type="button" class="btn btn-delete" data-acao="ex-vend" data-id="${escapeHtml(v.id)}">Excluir</button></td>
+        </tr>`).join("");
+    }
+
+    function carregarHistorico() {
         if (!db) return;
-        if (unsubProdutos) unsubProdutos();
-        unsubProdutos = db.collection("produtos").onSnapshot(snap => {
-            produtosCache = [];
-            snap.forEach(doc => {
-                const dados = doc.data();
-                produtosCache.push({
-                    id: doc.id,
-                    ...dados,
-                    categoria: normalizarCategoria(dados.categoria)
-                });
-            });
-            produtosCache.sort((a, b) => {
-                const idxA = CATEGORIAS_PRODUTOS.indexOf(a.categoria);
-                const idxB = CATEGORIAS_PRODUTOS.indexOf(b.categoria);
-                if (idxA !== idxB) return idxA - idxB;
-                return String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR", { sensitivity: "base" });
-            });
-            renderizarProdutosPDV();
-        }, err => console.error("Erro produtos:", err));
-    }
-
-    function renderizarProdutosPDV() {
-        const filtroTab = document.getElementById("filtroCategoriaProdutos")?.value || "TODAS";
-        const listaTab = filtroTab === "TODAS"
-            ? produtosCache
-            : produtosCache.filter(p => p.categoria === filtroTab);
-
-        const linhasTabela = listaTab.map(p => `<tr>
-            <td>${escapeHtml(p.nome)}</td>
-            <td>${escapeHtml(p.categoria)}</td>
-            <td>R$ ${Number(p.preco || 0).toFixed(2)}</td>
-            <td>${Number(p.estoque || 0)}</td>
-            <td>
-                <button type="button" class="btn btn-edit" data-acao="editar-prod" data-id="${escapeHtml(p.id)}">Editar</button>
-                <button type="button" class="btn btn-delete" data-acao="excluir-prod" data-id="${escapeHtml(p.id)}">Excluir</button>
-            </td>
-        </tr>`);
-
-        const filtroVenda = document.getElementById("filtroCategoriaVenda")?.value || "TODAS";
-        const listaVenda = produtosCache.filter(p => {
-            const est = Number(p.estoque || 0);
-            if (est <= 0) return false;
-            return filtroVenda === "TODAS" || p.categoria === filtroVenda;
+        db.collection("vendas").orderBy("data", "desc").limit(limiteVendas).get().then(snap => {
+            vendasCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            document.getElementById("infoLimiteVendas").innerText = `Até ${limiteVendas} vendas`;
+            renderHistorico();
         });
-
-        const opcoesSelect = ['<option value="">Selecione o produto...</option>'].concat(
-            listaVenda.map(p => `<option value="${escapeHtml(p.id)}">[${escapeHtml(p.categoria)}] ${escapeHtml(p.nome)} (Est: ${Number(p.estoque || 0)})</option>`)
-        );
-
-        const tbody = document.getElementById("tabelaProdutos");
-        const select = document.getElementById("selectProdutoVenda");
-        const contador = document.getElementById("contadorCategoriaProdutos");
-        if (tbody) tbody.innerHTML = linhasTabela.join("");
-        if (select) select.innerHTML = opcoesSelect.join("");
-        if (contador) contador.innerText = `${listaTab.length} item(ns)`;
     }
 
-    function editarProduto(id) {
-        const p = produtosCache.find(item => item.id === id);
-        if (!p) return;
-        document.getElementById("produtoId").value = p.id;
-        document.getElementById("nomeProduto").value = p.nome || "";
-        document.getElementById("categoriaProduto").value = normalizarCategoria(p.categoria);
-        document.getElementById("precoProduto").value = p.preco || 0;
-        document.getElementById("estoqueProduto").value = p.estoque || 0;
-        document.getElementById("fotoProduto").value = p.imagem || "";
-        mudarAba("produtos");
-    }
+    function renderHistorico() {
+        const fonte = apenasFiados ? fiadosCache : vendasCache;
+        const map = new Map(); fonte.forEach(v => map.set(v.id, v));
+        const vis = Array.from(map.values()).filter(v => usuarioLogado.perfil === "admin" || v.vendedor === usuarioLogado.nome);
+        let fat = 0, saldoTotal = 0;
 
-    function excluirProduto(id) {
-        if (db && confirm("Excluir produto?")) db.collection("produtos").doc(id).delete();
-    }
-
-    function atualizarSelectVendedoresClienteForm() {
-        const select = document.getElementById("vendedorClienteCad");
-        if (!select) return;
-        const opts = ['<option value="">Selecione o vendedor...</option>'];
-        vendedoresCache.forEach(v => opts.push(`<option value="${escapeHtml(v.nome)}">${escapeHtml(v.nome)}</option>`));
-        opts.push('<option value="Administrador">Administrador</option>');
-        select.innerHTML = opts.join("");
-        if (usuarioLogado.perfil === "vendedor") {
-            select.value = usuarioLogado.nome;
-            select.disabled = true;
-        } else {
-            select.disabled = false;
-        }
-    }
-
-    function carregarClientes() {
-        if (!db) return;
-        if (unsubClientes) unsubClientes();
-        unsubClientes = db.collection("clientes").onSnapshot(snap => {
-            clientesCache = [];
-            snap.forEach(doc => clientesCache.push({ id: doc.id, ...doc.data() }));
-            clientesCache.sort((a, b) =>
-                String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR", { sensitivity: "base" })
-            );
-            renderizarClientes();
-            agendarRenderHistorico();
-        }, err => console.error("Erro clientes:", err));
-    }
-
-    function renderizarClientes() {
-        const listaVisivel = usuarioLogado.perfil === "admin"
-            ? clientesCache
-            : clientesCache.filter(c => c.vendedor === usuarioLogado.nome);
-
-        const linhas = [];
-        const opcoes = ['<option value="">Selecione o cliente...</option>'];
-
-        listaVisivel.forEach(c => {
-            linhas.push(`<tr>
-                <td>${escapeHtml(c.nome)}</td>
-                <td>${escapeHtml(c.documento || "-")}</td>
-                <td>${escapeHtml(c.telefone || "-")}</td>
-                <td>${escapeHtml(c.endereco || "-")}</td>
-                <td>${escapeHtml(c.vendedor || "-")}</td>
-                <td>
-                    <button type="button" class="btn btn-edit" data-acao="editar-cli" data-id="${escapeHtml(c.id)}">Editar</button>
-                    <button type="button" class="btn btn-delete" data-acao="excluir-cli" data-id="${escapeHtml(c.id)}">Excluir</button>
-                </td>
-            </tr>`);
-            opcoes.push(`<option value="${escapeHtml(c.id)}">${escapeHtml(c.nome)}</option>`);
-        });
-
-        const tbody = document.getElementById("tabelaClientes");
-        const selectVenda = document.getElementById("vendaCliente");
-        if (tbody) tbody.innerHTML = linhas.join("");
-        if (selectVenda) selectVenda.innerHTML = opcoes.join("");
-    }
-
-    function editarCliente(id) {
-        const c = clientesCache.find(item => item.id === id);
-        if (!c) return;
-        document.getElementById("clienteIdInput").value = c.id;
-        document.getElementById("nomeClienteCad").value = c.nome || "";
-        document.getElementById("docClienteCad").value = c.documento || "";
-        document.getElementById("telClienteCad").value = c.telefone || "";
-        document.getElementById("enderecoClienteCad").value = c.endereco || "";
-        atualizarSelectVendedoresClienteForm();
-        document.getElementById("vendedorClienteCad").value = c.vendedor || usuarioLogado.nome;
-    }
-
-    function excluirCliente(id) {
-        if (db && confirm("Deseja excluir este cliente?")) db.collection("clientes").doc(id).delete();
-    }
-
-    function adicionarItemCarrinho() {
-        const produtoId = document.getElementById("selectProdutoVenda").value;
-        const qtd = parseInt(document.getElementById("qtdProdutoVenda").value, 10);
-        const prod = produtosCache.find(p => p.id === produtoId);
-        if (!prod || !qtd || qtd <= 0) return alert("Selecione produto e quantidade.");
-        if (qtd > Number(prod.estoque || 0)) return alert("Quantidade maior que o estoque.");
-
-        const existente = carrinho.find(i => i.produtoId === produtoId);
-        if (existente) {
-            if (existente.qtd + qtd > Number(prod.estoque || 0)) return alert("Estoque insuficiente.");
-            existente.qtd += qtd;
-        } else {
-            carrinho.push({ produtoId, nome: prod.nome, qtd, precoUnit: Number(prod.preco || 0) });
-        }
-        renderizarCarrinho();
-    }
-
-    function removerItemCarrinho(index) {
-        carrinho.splice(index, 1);
-        renderizarCarrinho();
-    }
-
-    function renderizarCarrinho() {
-        const tbody = document.getElementById("carrinhoItens");
-        const desconto = Math.max(0, parseFloat(document.getElementById("descontoVenda")?.value) || 0);
-        if (!carrinho.length) {
-            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Carrinho vazio</td></tr>';
-            document.getElementById("carrinhoTotal").innerText = "0.00";
-            return;
-        }
-        let subtotal = 0;
-        const linhas = carrinho.map((item, idx) => {
-            const sub = item.qtd * item.precoUnit;
-            subtotal += sub;
-            return `<tr>
-                <td>${escapeHtml(item.nome)}</td>
-                <td>${item.qtd}</td>
-                <td>R$ ${item.precoUnit.toFixed(2)}</td>
-                <td>R$ ${sub.toFixed(2)}</td>
-                <td><button type="button" class="btn btn-delete" data-acao="rem-item" data-idx="${idx}">X</button></td>
-            </tr>`;
-        });
-        tbody.innerHTML = linhas.join("");
-        document.getElementById("carrinhoTotal").innerText = Math.max(0, subtotal - desconto).toFixed(2);
-    }
-
-    async function finalizarVenda() {
-        if (!db) return alert("Firestore não inicializado.");
-        if (!carrinho.length) return alert("Carrinho vazio!");
-        const clienteId = document.getElementById("vendaCliente").value;
-        const clienteObj = clientesCache.find(c => c.id === clienteId);
-        if (!clienteObj) return alert("Selecione o cliente.");
-
-        const formaPagamento = document.getElementById("formaPagamento").value;
-        const desconto = Math.max(0, parseFloat(document.getElementById("descontoVenda").value) || 0);
-        const subtotal = carrinho.reduce((acc, i) => acc + i.qtd * i.precoUnit, 0);
-        const total = Math.max(0, subtotal - desconto);
-        const vendedorBase = clienteObj.vendedor || usuarioLogado.nome;
-
-        const hoje = new Date();
-        const dataStr = hoje.toISOString().slice(0, 10).replace(/-/g, "");
-        const isFiado = formaPagamento === "Fiado";
-
-        const vendaDados = {
-            numeroPedido: "",
-            sequencial: 0,
-            dataStr,
-            dataHora: hoje.toLocaleString("pt-BR"),
-            data: hoje.toISOString(),
-            clienteId: clienteObj.id,
-            cliente: clienteObj.nome,
-            clienteDoc: clienteObj.documento || "",
-            vendedor: vendedorBase,
-            formaPagamento,
-            statusFiado: isFiado ? "Aberto" : "Pago",
-            saldoDevedor: isFiado ? total : 0,
-            movimentacoesFiado: isFiado ? [{ data: hoje.toLocaleString("pt-BR"), tipo: "Venda Fiado", valor: total }] : [],
-            desconto,
-            total,
-            itens: [...carrinho]
-        };
-
-        try {
-            const contadorRef = db.collection("contadores").doc("pedidos");
-            await db.runTransaction(async tx => {
-                const contadorDoc = await tx.get(contadorRef);
-                const ultimo = contadorDoc.exists ? Number(contadorDoc.data().ultimo || 0) : 0;
-                const proximo = ultimo + 1;
-                const numeroPedido = String(proximo).padStart(4, "0");
-
-                const refs = carrinho.map(item => ({ item, ref: db.collection("produtos").doc(item.produtoId) }));
-                const docs = await Promise.all(refs.map(r => tx.get(r.ref)));
-                docs.forEach((doc, i) => {
-                    if (!doc.exists) throw new Error(`Produto não encontrado: ${refs[i].item.nome}`);
-                    const estAtual = Number(doc.data().estoque || 0);
-                    if (estAtual < refs[i].item.qtd) throw new Error(`Estoque insuficiente para ${refs[i].item.nome}`);
-                    tx.update(refs[i].ref, { estoque: estAtual - refs[i].item.qtd });
-                });
-
-                const vendaFinal = { ...vendaDados, numeroPedido, sequencial: proximo };
-                const vendaRef = db.collection("vendas").doc();
-                const backupRef = db.collection("vendas_backup").doc(vendaRef.id);
-
-                tx.set(contadorRef, { ultimo: proximo }, { merge: true });
-                tx.set(vendaRef, vendaFinal);
-                tx.set(backupRef, { ...vendaFinal, copiadoEm: new Date().toISOString() });
-                vendaDados.numeroPedido = numeroPedido;
-                vendaDados.sequencial = proximo;
-            });
-
-            carrinho = [];
-            document.getElementById("vendaForm").reset();
-            document.getElementById("vendaVendedorExibicao").value = usuarioLogado.nome;
-            renderizarCarrinho();
-            abrirReciboVenda(vendaDados);
-        } catch (err) {
-            alert("Erro ao finalizar venda: " + err.message);
-        }
-    }
-
-    function carregarHistoricoVendas() {
-        if (!db) return;
-        if (unsubVendas) unsubVendas();
-        unsubVendas = db.collection("vendas")
-            .orderBy("data", "desc")
-            .limit(limiteVendas)
-            .onSnapshot(snap => {
-                vendasCache = [];
-                snap.forEach(doc => vendasCache.push({ id: doc.id, ...doc.data() }));
-                document.getElementById("infoLimiteVendas").innerText = `Exibindo até ${limiteVendas} vendas recentes`;
-                agendarRenderHistorico();
-            }, err => console.error("Erro vendas:", err));
-    }
-
-    function carregarFiadosAbertos() {
-        if (!db) return;
-        if (unsubFiados) unsubFiados();
-        unsubFiados = db.collection("vendas")
-            .where("statusFiado", "==", "Aberto")
-            .onSnapshot(snap => {
-                fiadosAbertosCache = [];
-                snap.forEach(doc => fiadosAbertosCache.push({ id: doc.id, ...doc.data() }));
-                agendarRenderHistorico();
-            }, err => console.error("Erro fiados:", err));
-    }
-
-    function carregarMaisVendas() {
-        limiteVendas += 50;
-        carregarHistoricoVendas();
-    }
-
-    function alternarFiltroFiado() {
-        apenasFiadosAbertos = !apenasFiadosAbertos;
-        document.getElementById("btnFiltroFiado").innerText = apenasFiadosAbertos
-            ? "Mostrar Todas (Paginado)"
-            : "Mostrar só Fiados em Aberto";
-        renderizarHistorico();
-    }
-
-    function vendaPertenceAoVendedor(venda) {
-        if (usuarioLogado.perfil === "admin") return true;
-        const clienteIdsBase = new Set(
-            clientesCache.filter(c => c.vendedor === usuarioLogado.nome).map(c => c.id)
-        );
-        return venda.vendedor === usuarioLogado.nome || clienteIdsBase.has(venda.clienteId);
-    }
-
-    function renderizarHistorico() {
-        const tbody = document.getElementById("tabelaHistorico");
-        if (!tbody) return;
-
-        const baseFonte = apenasFiadosAbertos ? fiadosAbertosCache : vendasCache;
-        const mapa = new Map();
-        baseFonte.forEach(v => mapa.set(v.id, v));
-        const visiveis = Array.from(mapa.values()).filter(vendaPertenceAoVendedor);
-
-        let fatTotal = 0;
-        let saldoFiadoTotal = 0;
-
-        const linhas = visiveis.map(v => {
-            const total = Number(v.total || 0);
+        document.getElementById("tabelaHistorico").innerHTML = vis.map(v => {
+            const total = +v.total || 0;
             const isFiado = v.formaPagamento === "Fiado";
-            const saldo = isFiado ? Number(v.saldoDevedor ?? total) : 0;
-            fatTotal += total;
-            saldoFiadoTotal += saldo;
-
-            const statusBadge = isFiado
-                ? `<span class="badge ${saldo > 0 ? "badge-fiado" : "badge-pago"}">${saldo > 0 ? `Fiado: R$ ${saldo.toFixed(2)}` : "Fiado Liquidado"}</span>`
-                : `<span class="badge badge-pago">Pago</span>`;
-
-            const acoesFiado = isFiado ? `
-                <button type="button" class="btn btn-success" data-acao="abater-fiado" data-id="${escapeHtml(v.id)}">Abater</button>
-                <button type="button" class="btn btn-edit" data-acao="somar-fiado" data-id="${escapeHtml(v.id)}">Somar</button>
-                <button type="button" class="btn btn-primary" style="padding:5px 9px; font-size:12px;" data-acao="liquidar-fiado" data-id="${escapeHtml(v.id)}">Liquidar</button>
-            ` : "";
-
+            const saldo = isFiado ? +(v.saldoDevedor ?? total) : 0;
+            fat += total; saldoTotal += saldo;
             return `<tr>
                 <td><strong>${escapeHtml(v.numeroPedido || v.id.slice(0, 6))}</strong></td>
                 <td>${escapeHtml(v.dataHora || "-")}</td>
-                <td>${escapeHtml(v.cliente || "-")}<br><small>${escapeHtml(v.clienteDoc || "")}</small></td>
+                <td>${escapeHtml(v.cliente || "-")}</td>
                 <td>${escapeHtml(v.vendedor || "-")}</td>
-                <td>${escapeHtml(v.formaPagamento || "-")}<br>${statusBadge}</td>
-                <td>Total: R$ ${total.toFixed(2)}<br>Saldo: <strong>R$ ${saldo.toFixed(2)}</strong></td>
-                <td style="display:flex; flex-wrap:wrap; gap:4px;">
-                    <button type="button" class="btn btn-info" data-acao="recibo" data-id="${escapeHtml(v.id)}">80mm</button>
-                    ${acoesFiado}
-                    ${usuarioLogado.perfil === "admin" ? `<button type="button" class="btn btn-delete" data-acao="excluir-venda" data-id="${escapeHtml(v.id)}">Excluir</button>` : ""}
+                <td>${escapeHtml(v.formaPagamento || "-")} <span class="badge ${isFiado && saldo > 0 ? "badge-fiado" : "badge-pago"}">${isFiado ? (saldo > 0 ? "Aberto" : "Pago") : "Pago"}</span></td>
+                <td>R$ ${total.toFixed(2)} / <strong>R$ ${saldo.toFixed(2)}</strong></td>
+                <td>
+                    <button type="button" class="btn btn-info" data-acao="rec" data-id="${escapeHtml(v.id)}">80mm</button>
+                    ${isFiado ? `<button type="button" class="btn btn-success" data-acao="abater" data-id="${escapeHtml(v.id)}">Abater</button>
+                    <button type="button" class="btn btn-primary" style="padding:5px 8px;font-size:12px;" data-acao="liq" data-id="${escapeHtml(v.id)}">Liquidar</button>` : ""}
                 </td>
             </tr>`;
-        });
+        }).join("");
 
-        tbody.innerHTML = linhas.join("");
-        document.getElementById("fatTotal").innerText = `R$ ${fatTotal.toFixed(2)}`;
-        document.getElementById("saldoFiadoTotal").innerText = `R$ ${saldoFiadoTotal.toFixed(2)}`;
-        document.getElementById("totalQtdVendas").innerText = visiveis.length;
+        document.getElementById("fatTotal").innerText = `R$ ${fat.toFixed(2)}`;
+        document.getElementById("saldoFiadoTotal").innerText = `R$ ${saldoTotal.toFixed(2)}`;
+        document.getElementById("totalQtdVendas").innerText = vis.length;
     }
 
-    async function ajustarFiado(id, acao) {
-        if (!db) return;
-        const venda = vendasCache.find(v => v.id === id) || fiadosAbertosCache.find(v => v.id === id);
-        if (!venda) return;
-        const saldoAtual = Number(venda.saldoDevedor ?? venda.total ?? 0);
-        const promptMsg = acao === "abater"
-            ? `Saldo atual: R$ ${saldoAtual.toFixed(2)}. Quanto o cliente pagou para abater?`
-            : `Saldo atual: R$ ${saldoAtual.toFixed(2)}. Quanto deseja adicionar ao saldo devedor?`;
-        const valor = parseFloat((prompt(promptMsg) || "").replace(",", "."));
-        if (!valor || valor <= 0) return alert("Valor inválido.");
-
-        const novoSaldo = acao === "abater" ? Math.max(0, saldoAtual - valor) : saldoAtual + valor;
-        const mov = [...(venda.movimentacoesFiado || []), {
-            data: new Date().toLocaleString("pt-BR"),
-            tipo: acao === "abater" ? "Pagamento/Abatimento" : "Acrescimo Fiado",
-            valor
-        }];
-
-        await db.collection("vendas").doc(id).update({
-            saldoDevedor: novoSaldo,
-            statusFiado: novoSaldo <= 0 ? "Liquidado" : "Aberto",
-            movimentacoesFiado: mov
-        });
-    }
-
-    async function liquidarFiado(id) {
-        if (!db) return;
-        const venda = vendasCache.find(v => v.id === id) || fiadosAbertosCache.find(v => v.id === id);
-        if (!venda) return;
-        const saldoAtual = Number(venda.saldoDevedor ?? venda.total ?? 0);
-        if (saldoAtual <= 0) return alert("Este fiado já está liquidado.");
-        if (!confirm(`Liquidar saldo de R$ ${saldoAtual.toFixed(2)}?`)) return;
-
-        const mov = [...(venda.movimentacoesFiado || []), {
-            data: new Date().toLocaleString("pt-BR"),
-            tipo: "Liquidacao Total",
-            valor: saldoAtual
-        }];
-
-        await db.collection("vendas").doc(id).update({
-            saldoDevedor: 0,
-            statusFiado: "Liquidado",
-            movimentacoesFiado: mov
-        });
-    }
-
-    function excluirVenda(id) {
-        if (usuarioLogado.perfil !== "admin") return alert("Apenas o Administrador pode excluir vendas.");
-        if (db && confirm("Excluir registro de venda?")) db.collection("vendas").doc(id).delete();
-    }
-
-    async function exportarBackupVendasJSON() {
-        if (!db) return;
-        if (usuarioLogado.perfil !== "admin") return alert("Backup geral disponível apenas para o Administrador.");
-        const snap = await db.collection("vendas").orderBy("data", "desc").get();
-        const dados = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        const blob = new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `backup-pedidos-frazao-${new Date().toISOString().slice(0, 10)}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-    }
-
-    function carregarVendedores() {
-        if (!db) return;
-        if (unsubVendedores) unsubVendedores();
-        unsubVendedores = db.collection("vendedores").onSnapshot(snap => {
-            vendedoresCache = [];
-            const linhas = [];
-            snap.forEach(doc => {
-                const v = { id: doc.id, ...doc.data() };
-                vendedoresCache.push(v);
-                linhas.push(`<tr>
-                    <td>${escapeHtml(v.nome)}</td>
-                    <td>${escapeHtml(v.tipo)}</td>
-                    <td>${escapeHtml(v.telefone || "-")}</td>
-                    <td>******</td>
-                    <td><button type="button" class="btn btn-delete" data-acao="excluir-vend" data-id="${escapeHtml(v.id)}">Excluir</button></td>
-                </tr>`);
-            });
-            const tbody = document.getElementById("tabelaVendedores");
-            if (tbody) tbody.innerHTML = linhas.join("");
-            preencherSelectVendedoresLogin();
-            atualizarSelectVendedoresClienteForm();
-            renderizarClientes();
-        }, err => console.error("Erro vendedores:", err));
-    }
-
-    async function cadastrarVendedorRapidoModal() {
-        if (!db) return;
-        const nome = prompt("Nome do novo vendedor:");
-        if (!nome) return;
-        const telefone = prompt("Telefone:") || "";
-        const senha = prompt("Senha de acesso:") || "";
-        await db.collection("vendedores").add({ nome, tipo: "Externo", telefone, senha });
-        alert("Vendedor cadastrado!");
-    }
-
-    function excluirVendedor(id) {
-        if (db && confirm("Excluir vendedor?")) db.collection("vendedores").doc(id).delete();
-    }
-
-    function montarReciboTexto(v) {
-        const sep = "------------------------------------------------";
-        const linhas = [
-            "DISTRIBUIDORA FRAZAO (A.R. FRAZAO LTDA)",
-            "Sao Goncalo - RJ | Recibo 80mm",
-            sep,
-            `Pedido: ${v.numeroPedido || v.id || "-"}`,
-            `Data:   ${v.dataHora || "-"}`,
-            `Vended: ${v.vendedor || "-"}`,
-            `Client: ${v.cliente || "-"}`,
-            v.clienteDoc ? `Doc:    ${v.clienteDoc}` : "",
-            `Pagto:  ${v.formaPagamento || "-"}`,
-            sep,
-            "ITEM                  QTD  VL.UN    SUBTOTAL"
-        ].filter(Boolean);
-
-        (v.itens || []).forEach(i => {
-            const nome = String(i.nome || "").slice(0, 20).padEnd(20, " ");
-            const qtd = String(i.qtd || 0).padStart(3, " ");
-            const unit = Number(i.precoUnit || 0).toFixed(2).padStart(7, " ");
-            const sub = (Number(i.qtd || 0) * Number(i.precoUnit || 0)).toFixed(2).padStart(10, " ");
-            linhas.push(`${nome} ${qtd} ${unit} ${sub}`);
-        });
-
-        linhas.push(sep);
-        if (Number(v.desconto || 0) > 0) linhas.push(`Desconto:       R$ ${Number(v.desconto).toFixed(2)}`);
-        linhas.push(`TOTAL:          R$ ${Number(v.total || 0).toFixed(2)}`);
-        if (v.formaPagamento === "Fiado") {
-            linhas.push(`SALDO DEVEDOR:  R$ ${Number(v.saldoDevedor ?? v.total ?? 0).toFixed(2)}`);
+    function renderCarrinho() {
+        const desc = Math.max(0, parseFloat(document.getElementById("descontoVenda").value) || 0);
+        if (!carrinho.length) {
+            document.getElementById("carrinhoItens").innerHTML = '<tr><td colspan="5" style="text-align:center;">Carrinho vazio</td></tr>';
+            document.getElementById("carrinhoTotal").innerText = "0.00";
+            return;
         }
-        linhas.push(sep, "Obrigado pela preferencia!", "");
-        return linhas.join("\n");
+        let sub = 0;
+        document.getElementById("carrinhoItens").innerHTML = carrinho.map((i, idx) => {
+            const s = i.qtd * i.precoUnit; sub += s;
+            return `<tr><td>${escapeHtml(i.nome)}</td><td>${i.qtd}</td><td>R$ ${i.precoUnit.toFixed(2)}</td><td>R$ ${s.toFixed(2)}</td><td><button type="button" class="btn btn-delete" data-acao="rem" data-idx="${idx}">X</button></td></tr>`;
+        }).join("");
+        document.getElementById("carrinhoTotal").innerText = Math.max(0, sub - desc).toFixed(2);
     }
 
-    function montarEscPos(texto) {
-        const ESC = "\x1B", GS = "\x1D";
-        return `${ESC}@${ESC}a\x01${texto}\n\n\n${GS}V\x41\x00`;
-    }
+    async function finalizarVenda() {
+        if (!db || !carrinho.length) return alert("Carrinho vazio.");
+        const cli = clientesCache.find(c => c.id === document.getElementById("vendaCliente").value);
+        if (!cli) return alert("Selecione o cliente.");
+        const forma = document.getElementById("formaPagamento").value;
+        const desc = Math.max(0, parseFloat(document.getElementById("descontoVenda").value) || 0);
+        const total = Math.max(0, carrinho.reduce((a, i) => a + i.qtd * i.precoUnit, 0) - desc);
+        const isFiado = forma === "Fiado";
+        const hoje = new Date();
+        const venda = {
+            dataHora: hoje.toLocaleString("pt-BR"), data: hoje.toISOString(),
+            clienteId: cli.id, cliente: cli.nome, clienteDoc: cli.documento || "",
+            vendedor: cli.vendedor || usuarioLogado.nome, formaPagamento: forma,
+            statusFiado: isFiado ? "Aberto" : "Pago", saldoDevedor: isFiado ? total : 0,
+            desconto: desc, total, itens: [...carrinho]
+        };
 
-    function abrirReciboVenda(v) {
-        const texto = montarReciboTexto(v);
-        ultimoPayloadEscPos = montarEscPos(texto);
-        document.getElementById("reciboTextoPreview").textContent = texto;
-        document.getElementById("areaImpressao80mm").textContent = texto;
-        document.getElementById("modalRecibo").classList.add("open");
-    }
+        try {
+            await db.runTransaction(async tx => {
+                const cRef = db.collection("contadores").doc("pedidos");
+                const cDoc = await tx.get(cRef);
+                const prox = (cDoc.exists ? +cDoc.data().ultimo || 0 : 0) + 1;
+                venda.numeroPedido = String(prox).padStart(4, "0");
 
-    function abrirReciboPorId(id) {
-        const v = vendasCache.find(item => item.id === id) || fiadosAbertosCache.find(item => item.id === id);
-        if (v) abrirReciboVenda(v);
-    }
+                const refs = carrinho.map(i => ({ i, ref: db.collection("produtos").doc(i.produtoId) }));
+                const docs = await Promise.all(refs.map(r => tx.get(r.ref)));
+                docs.forEach((doc, idx) => {
+                    if (!doc.exists) throw new Error("Produto ausente");
+                    const est = +doc.data().estoque || 0;
+                    if (est < refs[idx].i.qtd) throw new Error(`Sem estoque: ${refs[idx].i.nome}`);
+                    tx.update(refs[idx].ref, { estoque: est - refs[idx].i.qtd });
+                });
 
-    function fecharModalRecibo() {
-        document.getElementById("modalRecibo").classList.remove("open");
-    }
-
-    function imprimirRecibo80mm() {
-        document.getElementById("areaImpressao80mm").style.display = "block";
-        window.print();
-        document.getElementById("areaImpressao80mm").style.display = "none";
-    }
-
-    function copiarEscPos() {
-        navigator.clipboard?.writeText(ultimoPayloadEscPos)
-            .then(() => alert("Comandos ESC/POS copiados!"))
-            .catch(() => alert("Não foi possível copiar automaticamente."));
-    }
-
-    function enviarRawBT() {
-        window.location.href = `intent://base64,${btoa(unescape(encodeURIComponent(ultimoPayloadEscPos)))}#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;`;
+                const vRef = db.collection("vendas").doc();
+                tx.set(cRef, { ultimo: prox }, { merge: true });
+                tx.set(vRef, venda);
+                tx.set(db.collection("vendas_backup").doc(vRef.id), { ...venda, copiadoEm: new Date().toISOString() });
+            });
+            carrinho = []; renderCarrinho();
+            const txt = `FRAZAO 80mm\nPedido: ${venda.numeroPedido}\nCliente: ${venda.cliente}\nTotal: R$ ${venda.total.toFixed(2)}\n`;
+            ultimoEscPos = `\x1B@${txt}\n\n\x1DV\x41\x00`;
+            document.getElementById("reciboTextoPreview").textContent = txt;
+            document.getElementById("areaImpressao80mm").textContent = txt;
+            document.getElementById("modalRecibo").classList.add("open");
+            carregarHistorico();
+        } catch (e) { alert("Erro: " + e.message); }
     }
 
     window.mudarAba = mudarAba;
-    window.realizarLogin = realizarLogin;
-    window.alternarCampoLogin = alternarCampoLogin;
-    window.cadastrarSenhaAdminRapido = cadastrarSenhaAdminRapido;
-    window.sairDoSistema = sairDoSistema;
 
     document.addEventListener("DOMContentLoaded", () => {
-        document.getElementById("loginPerfil")?.addEventListener("change", alternarCampoLogin);
-        document.getElementById("btnEntrarSistema")?.addEventListener("click", realizarLogin);
-        document.getElementById("btnDefinirSenhaAdmin")?.addEventListener("click", cadastrarSenhaAdminRapido);
-        document.getElementById("btnSairSistema")?.addEventListener("click", sairDoSistema);
-
-        document.getElementById("filtroCategoriaVenda")?.addEventListener("change", renderizarProdutosPDV);
-        document.getElementById("filtroCategoriaProdutos")?.addEventListener("change", renderizarProdutosPDV);
-        document.getElementById("btnAdicionarItem")?.addEventListener("click", adicionarItemCarrinho);
-        document.getElementById("descontoVenda")?.addEventListener("change", renderizarCarrinho);
-        document.getElementById("docClienteCad")?.addEventListener("input", e => formatarDocInput(e.target));
-
-        document.getElementById("vendaForm")?.addEventListener("submit", e => {
-            e.preventDefault();
-            finalizarVenda();
+        document.getElementById("loginPerfil").addEventListener("change", alternarCampoLogin);
+        document.getElementById("btnEntrarSistema").addEventListener("click", realizarLogin);
+        document.getElementById("btnDefinirSenhaAdmin").addEventListener("click", () => {
+            const s = prompt("Nova senha admin:");
+            if (s !== null) s.trim() ? localStorage.setItem("frazao_admin_pass", s.trim()) : localStorage.removeItem("frazao_admin_pass");
         });
+        document.getElementById("btnSairSistema").addEventListener("click", sairDoSistema);
 
-        document.getElementById("produtoForm")?.addEventListener("submit", e => {
+        ["filtroCategoriaVenda", "buscaProdutoVenda", "filtroCategoriaProdutos", "buscaProdutoTabela"].forEach(id =>
+            document.getElementById(id).addEventListener("input", renderProdutos)
+        );
+        document.getElementById("btnAdicionarItem").addEventListener("click", () => {
+            const id = document.getElementById("selectProdutoVenda").value;
+            const qtd = parseInt(document.getElementById("qtdProdutoVenda").value, 10);
+            const p = produtosCache.find(x => x.id === id);
+            if (!p || !qtd || qtd <= 0 || qtd > p.estoque) return alert("Verifique produto e estoque.");
+            const ex = carrinho.find(i => i.produtoId === id);
+            if (ex) ex.qtd = Math.min(p.estoque, ex.qtd + qtd);
+            else carrinho.push({ produtoId: id, nome: p.nome, qtd, precoUnit: p.preco });
+            renderCarrinho();
+        });
+        document.getElementById("descontoVenda").addEventListener("change", renderCarrinho);
+        document.getElementById("vendaForm").addEventListener("submit", e => { e.preventDefault(); finalizarVenda(); });
+
+        document.getElementById("produtoForm").addEventListener("submit", e => {
             e.preventDefault();
-            if (!db) return alert("Firestore não inicializado.");
             const id = document.getElementById("produtoId").value;
             const dados = {
                 nome: document.getElementById("nomeProduto").value.trim(),
-                categoria: normalizarCategoria(document.getElementById("categoriaProduto").value),
+                categoria: normCat(document.getElementById("categoriaProduto").value),
                 preco: parseFloat(document.getElementById("precoProduto").value) || 0,
-                estoque: parseInt(document.getElementById("estoqueProduto").value, 10) || 0,
-                imagem: document.getElementById("fotoProduto").value.trim()
+                estoque: parseInt(document.getElementById("estoqueProduto").value, 10) || 0
             };
-            const req = id ? db.collection("produtos").doc(id).set(dados, { merge: true }) : db.collection("produtos").add(dados);
-            req.then(() => {
-                alert("Produto salvo!");
-                e.target.reset();
-                document.getElementById("produtoId").value = "";
-                document.getElementById("categoriaProduto").value = CATEGORIAS_PRODUTOS[0];
+            (id ? db.collection("produtos").doc(id).set(dados, { merge: true }) : db.collection("produtos").add(dados)).then(() => {
+                e.target.reset(); document.getElementById("produtoId").value = "";
             });
         });
 
-        document.getElementById("clienteForm")?.addEventListener("submit", e => {
+        document.getElementById("docClienteCad").addEventListener("input", e => formatarDocInput(e.target));
+        document.getElementById("clienteForm").addEventListener("submit", e => {
             e.preventDefault();
-            if (!db) return alert("Firestore não inicializado.");
             const docVal = document.getElementById("docClienteCad").value.trim();
-            if (!validarCpfCnpj(docVal)) {
-                return alert("CPF ou CNPJ inválido. Digite um documento real com 11 ou 14 dígitos.");
-            }
+            if (!validarCpfCnpj(docVal)) return alert("CPF/CNPJ inválido.");
             const id = document.getElementById("clienteIdInput").value;
-            const vendedorResp = usuarioLogado.perfil === "vendedor"
-                ? usuarioLogado.nome
-                : document.getElementById("vendedorClienteCad").value;
             const dados = {
                 nome: document.getElementById("nomeClienteCad").value.trim(),
                 documento: docVal,
                 telefone: document.getElementById("telClienteCad").value.trim(),
-                vendedor: vendedorResp,
-                endereco: document.getElementById("enderecoClienteCad").value.trim()
+                endereco: document.getElementById("enderecoClienteCad").value.trim(),
+                vendedor: usuarioLogado.perfil === "vendedor" ? usuarioLogado.nome : document.getElementById("vendedorClienteCad").value
             };
-            const req = id ? db.collection("clientes").doc(id).set(dados, { merge: true }) : db.collection("clientes").add(dados);
-            req.then(() => {
-                alert("Cliente salvo!");
-                e.target.reset();
-                document.getElementById("clienteIdInput").value = "";
-                atualizarSelectVendedoresClienteForm();
+            (id ? db.collection("clientes").doc(id).set(dados, { merge: true }) : db.collection("clientes").add(dados)).then(() => {
+                e.target.reset(); document.getElementById("clienteIdInput").value = "";
             });
         });
 
-        document.getElementById("vendedorForm")?.addEventListener("submit", e => {
+        document.getElementById("vendedorForm").addEventListener("submit", e => {
             e.preventDefault();
-            if (!db) return alert("Firestore não inicializado.");
-            const dados = {
+            db.collection("vendedores").add({
                 nome: document.getElementById("nomeVendedor").value.trim(),
                 tipo: document.getElementById("tipoVendedor").value,
                 telefone: document.getElementById("telefoneVendedor").value.trim(),
                 senha: document.getElementById("senhaVendedor").value
-            };
-            db.collection("vendedores").add(dados).then(() => {
-                alert("Vendedor cadastrado!");
-                e.target.reset();
-            });
+            }).then(() => e.target.reset());
         });
 
-        document.getElementById("btnCadastroRapidoVendedor")?.addEventListener("click", cadastrarVendedorRapidoModal);
-        document.getElementById("btnCarregarMaisVendas")?.addEventListener("click", carregarMaisVendas);
-        document.getElementById("btnFiltroFiado")?.addEventListener("click", alternarFiltroFiado);
-        document.getElementById("btnExportarBackup")?.addEventListener("click", exportarBackupVendasJSON);
+        document.getElementById("btnCarregarMaisVendas").addEventListener("click", () => { limiteVendas += 50; carregarHistorico(); });
+        document.getElementById("btnFiltroFiado").addEventListener("click", () => { apenasFiados = !apenasFiados; renderHistorico(); });
+        document.getElementById("btnExportarBackup").addEventListener("click", async () => {
+            const snap = await db.collection("vendas").orderBy("data", "desc").get();
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(new Blob([JSON.stringify(snap.docs.map(d => ({ id: d.id, ...d.data() })), null, 2)], { type: "application/json" }));
+            a.download = `backup-frazao-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+        });
 
-        document.getElementById("btnImprimir80mm")?.addEventListener("click", imprimirRecibo80mm);
-        document.getElementById("btnRawBT")?.addEventListener("click", enviarRawBT);
-        document.getElementById("btnCopiarEscPos")?.addEventListener("click", copiarEscPos);
-        document.getElementById("btnFecharModal")?.addEventListener("click", fecharModalRecibo);
+        document.getElementById("btnImprimir80mm").addEventListener("click", () => {
+            document.getElementById("areaImpressao80mm").style.display = "block"; window.print(); document.getElementById("areaImpressao80mm").style.display = "none";
+        });
+        document.getElementById("btnRawBT").addEventListener("click", () => {
+            window.location.href = `intent://base64,${btoa(unescape(encodeURIComponent(ultimoEscPos)))}#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;`;
+        });
+        document.getElementById("btnCopiarEscPos").addEventListener("click", () => navigator.clipboard?.writeText(ultimoEscPos));
+        document.getElementById("btnFecharModal").addEventListener("click", () => document.getElementById("modalRecibo").classList.remove("open"));
 
-        document.body.addEventListener("click", e => {
+        document.body.addEventListener("click", async e => {
             const btn = e.target.closest("button[data-acao]");
             if (!btn) return;
-            const acao = btn.dataset.acao;
-            const id = btn.dataset.id;
-            if (acao === "editar-prod") editarProduto(id);
-            else if (acao === "excluir-prod") excluirProduto(id);
-            else if (acao === "editar-cli") editarCliente(id);
-            else if (acao === "excluir-cli") excluirCliente(id);
-            else if (acao === "rem-item") removerItemCarrinho(Number(btn.dataset.idx));
-            else if (acao === "recibo") abrirReciboPorId(id);
-            else if (acao === "abater-fiado") ajustarFiado(id, "abater");
-            else if (acao === "somar-fiado") ajustarFiado(id, "adicionar");
-            else if (acao === "liquidar-fiado") liquidarFiado(id);
-            else if (acao === "excluir-venda") excluirVenda(id);
-            else if (acao === "excluir-vend") excluirVendedor(id);
+            const { acao, id, idx } = btn.dataset;
+            if (acao === "rem") { carrinho.splice(+idx, 1); renderCarrinho(); }
+            if (acao === "ed-prod") {
+                const p = produtosCache.find(x => x.id === id); if (!p) return;
+                produtoId.value = p.id; nomeProduto.value = p.nome; categoriaProduto.value = p.categoria; precoProduto.value = p.preco; estoqueProduto.value = p.estoque;
+                mudarAba("produtos");
+            }
+            if (acao === "ex-prod" && confirm("Excluir?")) db.collection("produtos").doc(id).delete();
+            if (acao === "ed-cli") {
+                const c = clientesCache.find(x => x.id === id); if (!c) return;
+                clienteIdInput.value = c.id; nomeClienteCad.value = c.nome; docClienteCad.value = c.documento || ""; telClienteCad.value = c.telefone || ""; enderecoClienteCad.value = c.endereco || "";
+            }
+            if (acao === "ex-cli" && confirm("Excluir?")) db.collection("clientes").doc(id).delete();
+            if (acao === "ex-vend" && confirm("Excluir?")) db.collection("vendedores").doc(id).delete();
+            if (acao === "rec") {
+                const v = vendasCache.find(x => x.id === id) || fiadosCache.find(x => x.id === id); if (!v) return;
+                const txt = `FRAZAO 80mm\nPedido: ${v.numeroPedido || v.id.slice(0, 6)}\nCliente: ${v.cliente}\nTotal: R$ ${(+v.total || 0).toFixed(2)}\n`;
+                ultimoEscPos = `\x1B@${txt}\n\n\x1DV\x41\x00`;
+                document.getElementById("reciboTextoPreview").textContent = txt;
+                document.getElementById("areaImpressao80mm").textContent = txt;
+                document.getElementById("modalRecibo").classList.add("open");
+            }
+            if (acao === "abater" || acao === "liq") {
+                const v = vendasCache.find(x => x.id === id) || fiadosCache.find(x => x.id === id); if (!v) return;
+                const atual = +(v.saldoDevedor ?? v.total ?? 0);
+                const novo = acao === "liq" ? 0 : Math.max(0, atual - (parseFloat((prompt(`Saldo R$ ${atual.toFixed(2)}. Abater quanto?`) || "0").replace(",", ".")) || 0));
+                await db.collection("vendas").doc(id).update({ saldoDevedor: novo, statusFiado: novo <= 0 ? "Liquidado" : "Aberto" });
+                carregarHistorico();
+            }
         });
     });
 })();

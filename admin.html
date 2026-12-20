@@ -21,7 +21,6 @@
         #tela-login { max-width: 420px; margin: 40px auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); text-align: center; }
         #tela-login select, #tela-login input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ced4da; border-radius: 4px; font-size: 14px; box-sizing: border-box; }
 
-        /* Painel em retângulos clicáveis */
         .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-bottom: 25px; }
         .menu-card { background: #fff; color: var(--dark); padding: 22px; border-radius: 8px; cursor: pointer; text-align: left; box-shadow: 0 2px 5px rgba(0,0,0,0.08); border-left: 6px solid var(--primary); border-top: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee; transition: transform 0.15s, box-shadow 0.15s; }
         .menu-card:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(0,0,0,0.12); }
@@ -59,7 +58,8 @@
         .card h4 { margin: 0 0 5px 0; color: #666; font-size: 13px; }
         .card p { font-size: 20px; font-weight: bold; margin: 0; color: var(--primary); }
 
-        /* Modal de Recibo Térmico 80mm */
+        .toolbar-historico { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+
         .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 2000; justify-content: center; align-items: center; padding: 15px; }
         .modal-backdrop.open { display: flex; }
         .modal-box { background: #fff; width: 100%; max-width: 460px; border-radius: 8px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
@@ -103,7 +103,6 @@
         </div>
     </div>
 
-    <!-- PAINEL RETANGULAR PRINCIPAL -->
     <div id="aba-inicio" class="tab-content active">
         <h2>Painel Principal</h2>
         <div class="menu-grid">
@@ -130,7 +129,6 @@
         </div>
     </div>
 
-    <!-- PDV / NOVA VENDA -->
     <div id="aba-vendas" class="tab-content">
         <button class="btn-voltar" onclick="mudarAba('inicio')">← Voltar ao Painel</button>
         <h2>PDV / Nova Venda</h2>
@@ -177,7 +175,6 @@
         </form>
     </div>
 
-    <!-- PRODUTOS -->
     <div id="aba-produtos" class="tab-content">
         <button class="btn-voltar" onclick="mudarAba('inicio')">← Voltar ao Painel</button>
         <h2>Produtos</h2>
@@ -195,7 +192,6 @@
         </table>
     </div>
 
-    <!-- CLIENTES -->
     <div id="aba-clientes" class="tab-content">
         <button class="btn-voltar" onclick="mudarAba('inicio')">← Voltar ao Painel</button>
         <h2>Cadastro de Clientes</h2>
@@ -229,14 +225,19 @@
         </table>
     </div>
 
-    <!-- HISTÓRICO & FIADO -->
     <div id="aba-historico" class="tab-content">
         <button class="btn-voltar" onclick="mudarAba('inicio')">← Voltar ao Painel</button>
         <h2>Histórico de Vendas &amp; Controle de Fiado</h2>
         <div class="dashboard-cards">
             <div class="card"><h4>Faturamento (Visão Atual)</h4><p id="fatTotal">R$ 0,00</p></div>
             <div class="card"><h4>Saldo Devedor Fiado (Visão Atual)</h4><p id="saldoFiadoTotal" style="color:#e67e22;">R$ 0,00</p></div>
-            <div class="card"><h4>Total de Pedidos</h4><p id="totalQtdVendas">0</p></div>
+            <div class="card"><h4>Pedidos Carregados</h4><p id="totalQtdVendas">0</p></div>
+        </div>
+        <div class="toolbar-historico">
+            <button type="button" class="btn btn-primary" onclick="carregarMaisVendas()">Carregar mais 50 vendas</button>
+            <button type="button" class="btn btn-info" id="btnFiltroFiado" onclick="alternarFiltroFiado()">Mostrar só Fiados em Aberto</button>
+            <button type="button" class="btn btn-edit" onclick="exportarBackupVendasJSON()">Baixar Backup (JSON)</button>
+            <span id="infoLimiteVendas" style="font-size:13px; color:#666;">Exibindo até 50 vendas recentes</span>
         </div>
         <table>
             <thead>
@@ -254,7 +255,6 @@
         </table>
     </div>
 
-    <!-- CADASTRO DE VENDEDORES -->
     <div id="aba-vendedores" class="tab-content">
         <button class="btn-voltar" onclick="mudarAba('inicio')">← Voltar ao Painel</button>
         <h2>Cadastro de Vendedores (Admin)</h2>
@@ -276,7 +276,6 @@
     </div>
 </div>
 
-<!-- MODAL RECIBO TÉRMICO 80MM ESC/POS -->
 <div class="modal-backdrop" id="modalRecibo">
     <div class="modal-box">
         <h3 style="margin-top:0;">Recibo Térmico 80mm (ESC/POS)</h3>
@@ -310,14 +309,24 @@
     let clientesCache = [];
     let vendedoresCache = [];
     let vendasCache = [];
+    let fiadosAbertosCache = [];
     let carrinho = [];
     let ultimoPayloadEscPos = "";
+
+    let limiteVendas = 50;
+    let apenasFiadosAbertos = false;
+    let listenersAtivos = false;
+    let unsubProdutos = null;
+    let unsubClientes = null;
+    let unsubVendedores = null;
+    let unsubVendas = null;
+    let unsubFiados = null;
+    let timerRenderHistorico = null;
 
     function escapeHtml(str) {
         return String(str ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     }
 
-    /* Validação CPF / CNPJ real */
     function validarCPF(cpf) {
         const d = String(cpf || "").replace(/\D/g, "");
         if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
@@ -361,7 +370,6 @@
         }
     }
 
-    /* Login */
     function alternarCampoLogin() {
         const perfil = document.getElementById("loginPerfil").value;
         document.getElementById("grupoSeletorVendedor").style.display = perfil === "vendedor" ? "block" : "none";
@@ -398,8 +406,19 @@
         mudarAba("inicio");
     }
 
+    function pararListeners() {
+        [unsubProdutos, unsubClientes, unsubVendedores, unsubVendas, unsubFiados].forEach(fn => {
+            if (typeof fn === "function") fn();
+        });
+        unsubProdutos = unsubClientes = unsubVendedores = unsubVendas = unsubFiados = null;
+        listenersAtivos = false;
+    }
+
     function sairDoSistema() {
+        pararListeners();
         carrinho = [];
+        apenasFiadosAbertos = false;
+        limiteVendas = 50;
         document.getElementById("sistemaPrincipal").style.display = "none";
         document.getElementById("tela-login").style.display = "block";
     }
@@ -407,42 +426,56 @@
     function mudarAba(aba) {
         document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
         document.getElementById(`aba-${aba}`)?.classList.add("active");
-        if (aba === "historico") renderizarHistorico();
+        if (aba === "historico") {
+            carregarHistoricoVendas();
+            agendarRenderHistorico();
+        }
+    }
+
+    function agendarRenderHistorico() {
+        clearTimeout(timerRenderHistorico);
+        timerRenderHistorico = setTimeout(renderizarHistorico, 60);
     }
 
     function iniciarListeners() {
+        if (listenersAtivos) return;
+        listenersAtivos = true;
         carregarProdutos();
         carregarClientes();
         carregarVendedores();
-        carregarHistoricoVendas();
+        carregarFiadosAbertos();
     }
 
     /* Produtos */
     function carregarProdutos() {
-        db.collection("produtos").onSnapshot(snap => {
+        if (unsubProdutos) unsubProdutos();
+        unsubProdutos = db.collection("produtos").onSnapshot(snap => {
             produtosCache = [];
-            const tbody = document.getElementById("tabelaProdutos");
-            const select = document.getElementById("selectProdutoVenda");
-            if (tbody) tbody.innerHTML = "";
-            if (select) select.innerHTML = '<option value="">Selecione o produto...</option>';
+            const linhasTabela = [];
+            const opcoesSelect = ['<option value="">Selecione o produto...</option>'];
+
             snap.forEach(doc => {
                 const p = { id: doc.id, ...doc.data() };
                 produtosCache.push(p);
-                if (tbody) {
-                    tbody.innerHTML += `<tr>
-                        <td>${escapeHtml(p.nome)}</td>
-                        <td>R$ ${Number(p.preco || 0).toFixed(2)}</td>
-                        <td>${Number(p.estoque || 0)}</td>
-                        <td>
-                            <button class="btn btn-edit" onclick="editarProduto('${doc.id}')">Editar</button>
-                            <button class="btn btn-delete" onclick="excluirProduto('${doc.id}')">Excluir</button>
-                        </td>
-                    </tr>`;
-                }
-                if (select && Number(p.estoque || 0) > 0) {
-                    select.innerHTML += `<option value="${doc.id}">${escapeHtml(p.nome)} (Est: ${p.estoque})</option>`;
+                const est = Number(p.estoque || 0);
+                linhasTabela.push(`<tr>
+                    <td>${escapeHtml(p.nome)}</td>
+                    <td>R$ ${Number(p.preco || 0).toFixed(2)}</td>
+                    <td>${est}</td>
+                    <td>
+                        <button class="btn btn-edit" onclick="editarProduto('${doc.id}')">Editar</button>
+                        <button class="btn btn-delete" onclick="excluirProduto('${doc.id}')">Excluir</button>
+                    </td>
+                </tr>`);
+                if (est > 0) {
+                    opcoesSelect.push(`<option value="${doc.id}">${escapeHtml(p.nome)} (Est: ${est})</option>`);
                 }
             });
+
+            const tbody = document.getElementById("tabelaProdutos");
+            const select = document.getElementById("selectProdutoVenda");
+            if (tbody) tbody.innerHTML = linhasTabela.join("");
+            if (select) select.innerHTML = opcoesSelect.join("");
         });
     }
 
@@ -478,15 +511,14 @@
         });
     });
 
-    /* Clientes */
+    /* Clientes (ordem alfabética pt-BR) */
     function atualizarSelectVendedoresClienteForm() {
         const select = document.getElementById("vendedorClienteCad");
         if (!select) return;
-        select.innerHTML = '<option value="">Selecione o vendedor...</option>';
-        vendedoresCache.forEach(v => {
-            select.innerHTML += `<option value="${escapeHtml(v.nome)}">${escapeHtml(v.nome)}</option>`;
-        });
-        select.innerHTML += `<option value="Administrador">Administrador</option>`;
+        const opts = ['<option value="">Selecione o vendedor...</option>'];
+        vendedoresCache.forEach(v => opts.push(`<option value="${escapeHtml(v.nome)}">${escapeHtml(v.nome)}</option>`));
+        opts.push('<option value="Administrador">Administrador</option>');
+        select.innerHTML = opts.join("");
         if (usuarioLogado.perfil === "vendedor") {
             select.value = usuarioLogado.nome;
             select.disabled = true;
@@ -496,42 +528,45 @@
     }
 
     function carregarClientes() {
-        db.collection("clientes").onSnapshot(snap => {
+        if (unsubClientes) unsubClientes();
+        unsubClientes = db.collection("clientes").onSnapshot(snap => {
             clientesCache = [];
             snap.forEach(doc => clientesCache.push({ id: doc.id, ...doc.data() }));
+            clientesCache.sort((a, b) =>
+                String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR", { sensitivity: "base" })
+            );
             renderizarClientes();
-            renderizarHistorico();
+            agendarRenderHistorico();
         });
     }
 
     function renderizarClientes() {
-        const tbody = document.getElementById("tabelaClientes");
-        const selectVenda = document.getElementById("vendaCliente");
         const listaVisivel = usuarioLogado.perfil === "admin"
             ? clientesCache
             : clientesCache.filter(c => c.vendedor === usuarioLogado.nome);
 
-        if (tbody) tbody.innerHTML = "";
-        if (selectVenda) selectVenda.innerHTML = '<option value="">Selecione o cliente...</option>';
+        const linhas = [];
+        const opcoes = ['<option value="">Selecione o cliente...</option>'];
 
         listaVisivel.forEach(c => {
-            if (tbody) {
-                tbody.innerHTML += `<tr>
-                    <td>${escapeHtml(c.nome)}</td>
-                    <td>${escapeHtml(c.documento || "-")}</td>
-                    <td>${escapeHtml(c.telefone || "-")}</td>
-                    <td>${escapeHtml(c.endereco || "-")}</td>
-                    <td>${escapeHtml(c.vendedor || "-")}</td>
-                    <td>
-                        <button class="btn btn-edit" onclick="editarCliente('${c.id}')">Editar</button>
-                        <button class="btn btn-delete" onclick="excluirCliente('${c.id}')">Excluir</button>
-                    </td>
-                </tr>`;
-            }
-            if (selectVenda) {
-                selectVenda.innerHTML += `<option value="${c.id}">${escapeHtml(c.nome)}</option>`;
-            }
+            linhas.push(`<tr>
+                <td>${escapeHtml(c.nome)}</td>
+                <td>${escapeHtml(c.documento || "-")}</td>
+                <td>${escapeHtml(c.telefone || "-")}</td>
+                <td>${escapeHtml(c.endereco || "-")}</td>
+                <td>${escapeHtml(c.vendedor || "-")}</td>
+                <td>
+                    <button class="btn btn-edit" onclick="editarCliente('${c.id}')">Editar</button>
+                    <button class="btn btn-delete" onclick="excluirCliente('${c.id}')">Excluir</button>
+                </td>
+            </tr>`);
+            opcoes.push(`<option value="${c.id}">${escapeHtml(c.nome)}</option>`);
         });
+
+        const tbody = document.getElementById("tabelaClientes");
+        const selectVenda = document.getElementById("vendaCliente");
+        if (tbody) tbody.innerHTML = linhas.join("");
+        if (selectVenda) selectVenda.innerHTML = opcoes.join("");
     }
 
     function editarCliente(id) {
@@ -608,18 +643,19 @@
             return;
         }
         let subtotal = 0;
-        tbody.innerHTML = "";
+        const linhas = [];
         carrinho.forEach((item, idx) => {
             const sub = item.qtd * item.precoUnit;
             subtotal += sub;
-            tbody.innerHTML += `<tr>
+            linhas.push(`<tr>
                 <td>${escapeHtml(item.nome)}</td>
                 <td>${item.qtd}</td>
                 <td>R$ ${item.precoUnit.toFixed(2)}</td>
                 <td>R$ ${sub.toFixed(2)}</td>
                 <td><button type="button" class="btn btn-delete" onclick="removerItemCarrinho(${idx})">X</button></td>
-            </tr>`;
+            </tr>`);
         });
+        tbody.innerHTML = linhas.join("");
         document.getElementById("carrinhoTotal").innerText = Math.max(0, subtotal - desconto).toFixed(2);
     }
 
@@ -637,12 +673,11 @@
 
         const hoje = new Date();
         const dataStr = hoje.toISOString().slice(0, 10).replace(/-/g, "");
-        const pedidosSnap = await db.collection("vendas").where("dataStr", "==", dataStr).get();
-        const numeroPedido = `${dataStr}-${String(pedidosSnap.size + 1).padStart(3, "0")}`;
-
         const isFiado = formaPagamento === "Fiado";
+
         const vendaDados = {
-            numeroPedido,
+            numeroPedido: "",
+            sequencial: 0,
             dataStr,
             dataHora: hoje.toLocaleString("pt-BR"),
             data: hoje.toISOString(),
@@ -660,7 +695,13 @@
         };
 
         try {
+            const contadorRef = db.collection("contadores").doc("pedidos");
             await db.runTransaction(async tx => {
+                const contadorDoc = await tx.get(contadorRef);
+                const ultimo = contadorDoc.exists ? Number(contadorDoc.data().ultimo || 0) : 0;
+                const proximo = ultimo + 1;
+                const numeroPedido = String(proximo).padStart(4, "0");
+
                 const refs = carrinho.map(item => ({ item, ref: db.collection("produtos").doc(item.produtoId) }));
                 const docs = await Promise.all(refs.map(r => tx.get(r.ref)));
                 docs.forEach((doc, i) => {
@@ -669,7 +710,16 @@
                     if (estAtual < refs[i].item.qtd) throw new Error(`Estoque insuficiente para ${refs[i].item.nome}`);
                     tx.update(refs[i].ref, { estoque: estAtual - refs[i].item.qtd });
                 });
-                tx.set(db.collection("vendas").doc(), vendaDados);
+
+                const vendaFinal = { ...vendaDados, numeroPedido, sequencial: proximo };
+                const vendaRef = db.collection("vendas").doc();
+                const backupRef = db.collection("vendas_backup").doc(vendaRef.id);
+
+                tx.set(contadorRef, { ultimo: proximo }, { merge: true });
+                tx.set(vendaRef, vendaFinal);
+                tx.set(backupRef, { ...vendaFinal, copiadoEm: new Date().toISOString() });
+                vendaDados.numeroPedido = numeroPedido;
+                vendaDados.sequencial = proximo;
             });
 
             carrinho = [];
@@ -682,13 +732,42 @@
         }
     }
 
-    /* Histórico & Fiado (isolado por base do vendedor) */
+    /* Histórico & Fiado paginado */
     function carregarHistoricoVendas() {
-        db.collection("vendas").orderBy("data", "desc").onSnapshot(snap => {
-            vendasCache = [];
-            snap.forEach(doc => vendasCache.push({ id: doc.id, ...doc.data() }));
-            renderizarHistorico();
-        });
+        if (unsubVendas) unsubVendas();
+        unsubVendas = db.collection("vendas")
+            .orderBy("data", "desc")
+            .limit(limiteVendas)
+            .onSnapshot(snap => {
+                vendasCache = [];
+                snap.forEach(doc => vendasCache.push({ id: doc.id, ...doc.data() }));
+                document.getElementById("infoLimiteVendas").innerText = `Exibindo até ${limiteVendas} vendas recentes`;
+                agendarRenderHistorico();
+            });
+    }
+
+    function carregarFiadosAbertos() {
+        if (unsubFiados) unsubFiados();
+        unsubFiados = db.collection("vendas")
+            .where("statusFiado", "==", "Aberto")
+            .onSnapshot(snap => {
+                fiadosAbertosCache = [];
+                snap.forEach(doc => fiadosAbertosCache.push({ id: doc.id, ...doc.data() }));
+                agendarRenderHistorico();
+            });
+    }
+
+    function carregarMaisVendas() {
+        limiteVendas += 50;
+        carregarHistoricoVendas();
+    }
+
+    function alternarFiltroFiado() {
+        apenasFiadosAbertos = !apenasFiadosAbertos;
+        document.getElementById("btnFiltroFiado").innerText = apenasFiadosAbertos
+            ? "Mostrar Todas (Paginado)"
+            : "Mostrar só Fiados em Aberto";
+        renderizarHistorico();
     }
 
     function vendaPertenceAoVendedor(venda) {
@@ -702,11 +781,15 @@
     function renderizarHistorico() {
         const tbody = document.getElementById("tabelaHistorico");
         if (!tbody) return;
-        const visiveis = vendasCache.filter(vendaPertenceAoVendedor);
+
+        const baseFonte = apenasFiadosAbertos ? fiadosAbertosCache : vendasCache;
+        const mapa = new Map();
+        baseFonte.forEach(v => mapa.set(v.id, v));
+        const visiveis = Array.from(mapa.values()).filter(vendaPertenceAoVendedor);
 
         let fatTotal = 0;
         let saldoFiadoTotal = 0;
-        tbody.innerHTML = "";
+        const linhas = [];
 
         visiveis.forEach(v => {
             const total = Number(v.total || 0);
@@ -725,7 +808,7 @@
                 <button class="btn btn-primary" style="padding:5px 9px; font-size:12px;" onclick="liquidarFiado('${v.id}')">Liquidar</button>
             ` : "";
 
-            tbody.innerHTML += `<tr>
+            linhas.push(`<tr>
                 <td><strong>${escapeHtml(v.numeroPedido || v.id.slice(0, 6))}</strong></td>
                 <td>${escapeHtml(v.dataHora || "-")}</td>
                 <td>${escapeHtml(v.cliente || "-")}<br><small>${escapeHtml(v.clienteDoc || "")}</small></td>
@@ -737,16 +820,17 @@
                     ${acoesFiado}
                     ${usuarioLogado.perfil === "admin" ? `<button class="btn btn-delete" onclick="excluirVenda('${v.id}')">Excluir</button>` : ""}
                 </td>
-            </tr>`;
+            </tr>`);
         });
 
+        tbody.innerHTML = linhas.join("");
         document.getElementById("fatTotal").innerText = `R$ ${fatTotal.toFixed(2)}`;
         document.getElementById("saldoFiadoTotal").innerText = `R$ ${saldoFiadoTotal.toFixed(2)}`;
         document.getElementById("totalQtdVendas").innerText = visiveis.length;
     }
 
     async function ajustarFiado(id, acao) {
-        const venda = vendasCache.find(v => v.id === id);
+        const venda = vendasCache.find(v => v.id === id) || fiadosAbertosCache.find(v => v.id === id);
         if (!venda) return;
         const saldoAtual = Number(venda.saldoDevedor ?? venda.total ?? 0);
         const promptMsg = acao === "abater"
@@ -756,12 +840,11 @@
         if (!valor || valor <= 0) return alert("Valor inválido.");
 
         const novoSaldo = acao === "abater" ? Math.max(0, saldoAtual - valor) : saldoAtual + valor;
-        const mov = venda.movimentacoesFiado || [];
-        mov.push({
+        const mov = [...(venda.movimentacoesFiado || []), {
             data: new Date().toLocaleString("pt-BR"),
             tipo: acao === "abater" ? "Pagamento/Abatimento" : "Acrescimo Fiado",
             valor
-        });
+        }];
 
         await db.collection("vendas").doc(id).update({
             saldoDevedor: novoSaldo,
@@ -771,14 +854,17 @@
     }
 
     async function liquidarFiado(id) {
-        const venda = vendasCache.find(v => v.id === id);
+        const venda = vendasCache.find(v => v.id === id) || fiadosAbertosCache.find(v => v.id === id);
         if (!venda) return;
         const saldoAtual = Number(venda.saldoDevedor ?? venda.total ?? 0);
         if (saldoAtual <= 0) return alert("Este fiado já está liquidado.");
         if (!confirm(`Liquidar saldo de R$ ${saldoAtual.toFixed(2)}?`)) return;
 
-        const mov = venda.movimentacoesFiado || [];
-        mov.push({ data: new Date().toLocaleString("pt-BR"), tipo: "Liquidacao Total", valor: saldoAtual });
+        const mov = [...(venda.movimentacoesFiado || []), {
+            data: new Date().toLocaleString("pt-BR"),
+            tipo: "Liquidacao Total",
+            valor: saldoAtual
+        }];
 
         await db.collection("vendas").doc(id).update({
             saldoDevedor: 0,
@@ -792,28 +878,42 @@
         if (confirm("Excluir registro de venda?")) db.collection("vendas").doc(id).delete();
     }
 
+    async function exportarBackupVendasJSON() {
+        if (usuarioLogado.perfil !== "admin") return alert("Backup geral disponível apenas para o Administrador.");
+        const snap = await db.collection("vendas").orderBy("data", "desc").get();
+        const dados = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        const blob = new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `backup-pedidos-frazao-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
     /* Vendedores */
     function carregarVendedores() {
-        db.collection("vendedores").onSnapshot(snap => {
+        if (unsubVendedores) unsubVendedores();
+        unsubVendedores = db.collection("vendedores").onSnapshot(snap => {
             vendedoresCache = [];
-            const tbody = document.getElementById("tabelaVendedores");
-            const selectLogin = document.getElementById("loginVendedorSelect");
-            if (tbody) tbody.innerHTML = "";
-            if (selectLogin) selectLogin.innerHTML = '<option value="">Selecione seu nome...</option>';
+            const linhas = [];
+            const optsLogin = ['<option value="">Selecione seu nome...</option>'];
             snap.forEach(doc => {
                 const v = { id: doc.id, ...doc.data() };
                 vendedoresCache.push(v);
-                if (tbody) {
-                    tbody.innerHTML += `<tr>
-                        <td>${escapeHtml(v.nome)}</td>
-                        <td>${escapeHtml(v.tipo)}</td>
-                        <td>${escapeHtml(v.telefone || "-")}</td>
-                        <td>******</td>
-                        <td><button class="btn btn-delete" onclick="excluirVendedor('${doc.id}')">Excluir</button></td>
-                    </tr>`;
-                }
-                if (selectLogin) selectLogin.innerHTML += `<option value="${escapeHtml(v.nome)}">${escapeHtml(v.nome)}</option>`;
+                linhas.push(`<tr>
+                    <td>${escapeHtml(v.nome)}</td>
+                    <td>${escapeHtml(v.tipo)}</td>
+                    <td>${escapeHtml(v.telefone || "-")}</td>
+                    <td>******</td>
+                    <td><button class="btn btn-delete" onclick="excluirVendedor('${doc.id}')">Excluir</button></td>
+                </tr>`);
+                optsLogin.push(`<option value="${escapeHtml(v.nome)}">${escapeHtml(v.nome)}</option>`);
             });
+            const tbody = document.getElementById("tabelaVendedores");
+            const selectLogin = document.getElementById("loginVendedorSelect");
+            if (tbody) tbody.innerHTML = linhas.join("");
+            if (selectLogin) selectLogin.innerHTML = optsLogin.join("");
             atualizarSelectVendedoresClienteForm();
             renderizarClientes();
         });
@@ -895,7 +995,7 @@
     }
 
     function abrirReciboPorId(id) {
-        const v = vendasCache.find(item => item.id === id);
+        const v = vendasCache.find(item => item.id === id) || fiadosAbertosCache.find(item => item.id === id);
         if (v) abrirReciboVenda(v);
     }
 
@@ -916,9 +1016,7 @@
     }
 
     function enviarRawBT() {
-        const encoded = encodeURIComponent(ultimoPayloadEscPos);
         window.location.href = `intent://base64,${btoa(unescape(encodeURIComponent(ultimoPayloadEscPos)))}#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;`;
-        if (!encoded) return;
     }
 </script>
 </body>

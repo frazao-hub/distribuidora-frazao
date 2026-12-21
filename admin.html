@@ -36,6 +36,7 @@
         .form-group.full { grid-column: span 2; }
         label { margin-bottom: 4px; font-weight: bold; font-size: 13px; }
         input, select { padding: 9px; border: 1px solid #ced4da; border-radius: 4px; font-size: 14px; }
+        .input-preco-item { width: 92px; padding: 5px 6px; font-size: 13px; }
         button.btn { padding: 8px 12px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
         button.btn:disabled { opacity: 0.6; cursor: not-allowed; }
         .btn-save { background-color: var(--success); color: #fff; grid-column: span 2; }
@@ -111,7 +112,7 @@
 
     <div id="aba-inicio" class="tab-content active">
         <div class="menu-grid">
-            <div class="menu-card" onclick="mudarAba('vendas')"><h3>PDV / Nova Venda</h3><p>Busca rápida, baixa de estoque e Fiado.</p></div>
+            <div class="menu-card" onclick="mudarAba('vendas')"><h3>PDV / Nova Venda</h3><p>Busca rápida, preço editável, estoque e Fiado.</p></div>
             <div class="menu-card" onclick="mudarAba('produtos')"><h3>Produtos</h3><p>10 categorias, custo, venda e estoque.</p></div>
             <div class="menu-card" onclick="mudarAba('clientes')"><h3>Clientes</h3><p>Carteira por vendedor e CPF/CNPJ.</p></div>
             <div class="menu-card" id="cardMenuHistorico" data-admin-only="1" onclick="mudarAba('historico')"><h3>Histórico &amp; Fiado</h3><p>Saldo devedor, arquivo 6m e 80mm.</p></div>
@@ -156,7 +157,7 @@
             <div class="form-group full">
                 <div class="table-wrap">
                     <table>
-                        <thead><tr><th>Produto</th><th>Qtd</th><th>Unit.</th><th>Subtotal</th><th>Ação</th></tr></thead>
+                        <thead><tr><th>Produto</th><th>Qtd</th><th>Unit. (R$ editável)</th><th>Subtotal</th><th>Ação</th></tr></thead>
                         <tbody id="carrinhoItens"><tr><td colspan="5" style="text-align:center;">Carrinho vazio</td></tr></tbody>
                     </table>
                 </div>
@@ -726,7 +727,6 @@
             const bRef = db.collection("vendas_backup").doc(vendaId);
 
             await db.runTransaction(async (tx) => {
-                // 1. TODAS AS LEITURAS PRIMEIRO
                 const vSnap = await tx.get(vRef);
                 if (!vSnap.exists) throw new Error("Nota não encontrada.");
                 const venda = vSnap.data();
@@ -750,7 +750,6 @@
                     }
                 }
 
-                // 2. TODAS AS ESCRITAS DEPOIS
                 const patch = {
                     status: "Cancelada",
                     statusFiado: "Cancelado",
@@ -837,16 +836,30 @@
         }
         let subtotalGeral = 0;
         tbody.innerHTML = carrinho.map((item, idx) => {
-            const sub = item.qtd * item.precoUnit;
+            const unit = Math.max(0, +item.precoUnit || 0);
+            const sub = item.qtd * unit;
             subtotalGeral += sub;
             return `<tr>
                 <td>${escapeHtml(item.nome)}</td>
                 <td>${item.qtd}</td>
-                <td>R$ ${item.precoUnit.toFixed(2)}</td>
-                <td>R$ ${sub.toFixed(2)}</td>
+                <td><input type="number" step="0.01" min="0" class="input-preco-item" data-acao="preco-item" data-idx="${idx}" value="${unit.toFixed(2)}"></td>
+                <td data-sub-idx="${idx}">R$ ${sub.toFixed(2)}</td>
                 <td><button type="button" class="btn btn-delete" data-acao="rem" data-idx="${idx}">Remover</button></td>
             </tr>`;
         }).join("");
+        document.getElementById("carrinhoTotal").innerText = Math.max(0, subtotalGeral - desc).toFixed(2);
+    }
+
+    function atualizarTotaisCarrinhoSemRedesenhar() {
+        const desc = Math.max(0, parseFloat(document.getElementById("descontoVenda").value) || 0);
+        let subtotalGeral = 0;
+        carrinho.forEach((item, idx) => {
+            const unit = Math.max(0, +item.precoUnit || 0);
+            const sub = item.qtd * unit;
+            subtotalGeral += sub;
+            const tdSub = document.querySelector(`td[data-sub-idx="${idx}"]`);
+            if (tdSub) tdSub.innerText = `R$ ${sub.toFixed(2)}`;
+        });
         document.getElementById("carrinhoTotal").innerText = Math.max(0, subtotalGeral - desc).toFixed(2);
     }
 
@@ -860,7 +873,11 @@
 
         const formaPagamento = document.getElementById("formaPagamento").value;
         const desconto = Math.max(0, parseFloat(document.getElementById("descontoVenda").value) || 0);
-        const bruto = carrinho.reduce((acc, i) => acc + (i.qtd * i.precoUnit), 0);
+        const itensFinal = carrinho.map(i => ({
+            ...i,
+            precoUnit: Math.max(0, +i.precoUnit || 0)
+        }));
+        const bruto = itensFinal.reduce((acc, i) => acc + (i.qtd * i.precoUnit), 0);
         const total = Math.max(0, bruto - desconto);
         const agora = new Date();
 
@@ -876,7 +893,7 @@
             status: "Ativa",
             statusFiado: formaPagamento === "Fiado" ? "Aberto" : "Liquidado",
             saldoDevedor: formaPagamento === "Fiado" ? total : 0,
-            itens: carrinho.map(i => ({ ...i }))
+            itens: itensFinal
         };
 
         operacaoEmAndamento = true;
@@ -884,26 +901,36 @@
         if (btn) btn.disabled = true;
 
         try {
+            // 1. Transação isolada APENAS no contador (leitura -> escrita)
             const cRef = db.collection("contadores").doc("pedidos");
-            await db.runTransaction(async (tx) => {
+            const prox = await db.runTransaction(async (tx) => {
                 const cSnap = await tx.get(cRef);
-                const prox = (cSnap.exists ? (+cSnap.data().ultimo || 0) : 0) + 1;
-                venda.numeroPedido = String(prox).padStart(6, "0");
-
-                for (const item of carrinho) {
-                    const pRef = db.collection("produtos").doc(item.produtoId);
-                    const pSnap = await tx.get(pRef);
-                    if (pSnap.exists) {
-                        const estAtual = +pSnap.data().estoque || 0;
-                        tx.update(pRef, { estoque: estAtual - item.qtd });
-                    }
-                }
-
-                const vRef = db.collection("vendas").doc();
-                tx.set(cRef, { ultimo: prox }, { merge: true });
-                tx.set(vRef, venda);
-                tx.set(db.collection("vendas_backup").doc(vRef.id), { ...venda, copiadoEm: new Date().toISOString() });
+                const proximoNumero = (cSnap.exists ? (+cSnap.data().ultimo || 0) : 0) + 1;
+                tx.set(cRef, { ultimo: proximoNumero }, { merge: true });
+                return proximoNumero;
             });
+
+            venda.numeroPedido = String(prox).padStart(6, "0");
+
+            // 2. Escritas em lote (venda, backup e baixa atômica de estoque)
+            const batch = db.batch();
+            const vRef = db.collection("vendas").doc();
+            const bRef = db.collection("vendas_backup").doc(vRef.id);
+
+            batch.set(vRef, venda);
+            batch.set(bRef, { ...venda, copiadoEm: new Date().toISOString() });
+
+            for (const item of itensFinal) {
+                if (!item.produtoId) continue;
+                const qtd = +item.qtd || 0;
+                if (qtd <= 0) continue;
+                const pRef = db.collection("produtos").doc(item.produtoId);
+                batch.update(pRef, {
+                    estoque: firebase.firestore.FieldValue.increment(-qtd)
+                });
+            }
+
+            await batch.commit();
 
             carrinho = [];
             document.getElementById("descontoVenda").value = "0";
@@ -950,7 +977,18 @@
             else carrinho.push({ produtoId: id, nome: p.nome, qtd, precoUnit: p.preco });
             renderCarrinho();
         });
-        document.getElementById("descontoVenda").addEventListener("change", renderCarrinho);
+        document.getElementById("carrinhoItens").addEventListener("change", e => {
+            const inp = e.target.closest('input[data-acao="preco-item"]');
+            if (!inp) return;
+            const idx = +inp.dataset.idx;
+            if (!carrinho[idx]) return;
+            const val = parseFloat(String(inp.value || "0").replace(",", "."));
+            const novoUnit = Number.isFinite(val) && val >= 0 ? val : 0;
+            carrinho[idx].precoUnit = novoUnit;
+            inp.value = novoUnit.toFixed(2);
+            atualizarTotaisCarrinhoSemRedesenhar();
+        });
+        document.getElementById("descontoVenda").addEventListener("change", () => atualizarTotaisCarrinhoSemRedesenhar());
         document.getElementById("vendaForm").addEventListener("submit", e => { e.preventDefault(); finalizarVenda(); });
 
         document.getElementById("produtoForm").addEventListener("submit", e => {

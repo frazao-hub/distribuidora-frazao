@@ -292,8 +292,9 @@
         <div class="recibo-preview" id="reciboTextoPreview"></div>
         <div class="modal-actions">
             <button type="button" id="btnImprimir80mm" class="btn btn-primary">Imprimir</button>
-            <button type="button" id="btnRawBT" class="btn btn-success">RawBT</button>
-            <button type="button" id="btnCopiarEscPos" class="btn btn-info">Copiar ESC/POS</button>
+            <button type="button" id="btnWhatsappRecibo" class="btn btn-success">WhatsApp</button>
+            <button type="button" id="btnRawBT" class="btn btn-success" data-admin-only="1">RawBT</button>
+            <button type="button" id="btnCopiarEscPos" class="btn btn-info" data-admin-only="1">Copiar ESC/POS</button>
             <button type="button" id="btnFecharModal" class="btn-voltar" style="margin:0;">Fechar</button>
         </div>
     </div>
@@ -328,11 +329,33 @@
 
     let usuarioLogado = { perfil: "admin", nome: "Administrador" };
     let produtosCache = [], clientesCache = [], vendedoresCache = [], vendasCache = [], fiadosCache = [], carrinho = [];
-    let limiteVendas = 50, apenasFiados = false, listenersAtivos = false, ultimoEscPos = "";
+    let limiteVendas = 50, apenasFiados = false, listenersAtivos = false, ultimoEscPos = "", ultimoReciboTexto = "", ultimoTelefoneCliente = "";
     let unsubs = [], timerProd = null, timerHist = null;
 
+    const isAdmin = () => usuarioLogado.perfil === "admin";
     const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     const normCat = c => CATEGORIAS.find(x => x.toLowerCase() === String(c || "").trim().toLowerCase()) || "Mercearia";
+
+    function normalizarFoneWhatsapp(fone) {
+        const d = String(fone || "").replace(/\D/g, "");
+        if (!d) return "";
+        if (d.startsWith("55") && d.length >= 12) return d;
+        if (d.length === 10 || d.length === 11) return "55" + d;
+        return d;
+    }
+
+    function buscarTelefoneCliente(clienteId, clienteNome) {
+        const cli = clientesCache.find(c => (clienteId && c.id === clienteId) || (clienteNome && c.nome === clienteNome));
+        return normalizarFoneWhatsapp(cli?.telefone || "");
+    }
+
+    function aplicarPermissoesUI() {
+        const admin = isAdmin();
+        document.querySelectorAll('[data-admin-only="1"]').forEach(el => {
+            el.style.display = admin ? "" : "none";
+            el.disabled = !admin;
+        });
+    }
 
     function validarCpfCnpj(v) {
         const d = String(v || "").replace(/\D/g, "");
@@ -396,7 +419,8 @@
         document.getElementById("sistemaPrincipal").style.display = "block";
         document.getElementById("infoUsuarioLogado").innerText = `${usuarioLogado.nome} (${usuarioLogado.perfil})`;
         document.getElementById("vendaVendedorExibicao").value = usuarioLogado.nome;
-        document.getElementById("cardMenuVendedores").style.display = usuarioLogado.perfil === "admin" ? "block" : "none";
+        document.getElementById("cardMenuVendedores").style.display = isAdmin() ? "block" : "none";
+        aplicarPermissoesUI();
         mudarAba("inicio");
         iniciarListeners();
     }
@@ -412,6 +436,7 @@
         document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
         document.getElementById(`aba-${aba}`)?.classList.add("active");
         if (aba === "historico") carregarHistorico();
+        aplicarPermissoesUI();
     }
 
     function iniciarListeners() {
@@ -449,24 +474,29 @@
         const catTab = document.getElementById("filtroCategoriaProdutos")?.value || "TODAS";
         const buscaTab = (document.getElementById("buscaProdutoTabela")?.value || "").toLowerCase().trim();
         const listaTab = produtosCache.filter(p => (catTab === "TODAS" || p.categoria === catTab) && (!buscaTab || p.nome.toLowerCase().includes(buscaTab)));
+        const admin = isAdmin();
 
         document.getElementById("contadorCategoriaProdutos").innerText = `${listaTab.length} itens (mostrando até 80)`;
         document.getElementById("tabelaProdutos").innerHTML = listaTab.slice(0, 80).map(p => `<tr>
             <td>${escapeHtml(p.nome)}</td><td>${escapeHtml(p.categoria)}</td><td>R$ ${p.preco.toFixed(2)}</td><td>${p.estoque}</td>
-            <td><button type="button" class="btn btn-edit" data-acao="ed-prod" data-id="${escapeHtml(p.id)}">Editar</button>
-                <button type="button" class="btn btn-delete" data-acao="ex-prod" data-id="${escapeHtml(p.id)}">Excluir</button></td>
+            <td>${admin
+                ? `<button type="button" class="btn btn-edit" data-acao="ed-prod" data-id="${escapeHtml(p.id)}">Editar</button>
+                   <button type="button" class="btn btn-delete" data-acao="ex-prod" data-id="${escapeHtml(p.id)}">Excluir</button>`
+                : `<span style="color:#888;font-size:12px;">Somente Admin</span>`
+            }</td>
         </tr>`).join("");
 
+        // Venda sem estoque liberada para todos os perfis
         const catVenda = document.getElementById("filtroCategoriaVenda")?.value || "TODAS";
         const buscaVenda = (document.getElementById("buscaProdutoVenda")?.value || "").toLowerCase().trim();
-        const listaVenda = produtosCache.filter(p => p.estoque > 0 && (catVenda === "TODAS" || p.categoria === catVenda) && (!buscaVenda || p.nome.toLowerCase().includes(buscaVenda))).slice(0, 120);
+        const listaVenda = produtosCache.filter(p => (catVenda === "TODAS" || p.categoria === catVenda) && (!buscaVenda || p.nome.toLowerCase().includes(buscaVenda))).slice(0, 120);
 
         document.getElementById("selectProdutoVenda").innerHTML = '<option value="">Selecione...</option>' +
             listaVenda.map(p => `<option value="${escapeHtml(p.id)}">[${escapeHtml(p.categoria)}] ${escapeHtml(p.nome)} (Est: ${p.estoque})</option>`).join("");
     }
 
     function renderClientes() {
-        const vis = usuarioLogado.perfil === "admin" ? clientesCache : clientesCache.filter(c => c.vendedor === usuarioLogado.nome);
+        const vis = isAdmin() ? clientesCache : clientesCache.filter(c => c.vendedor === usuarioLogado.nome);
         document.getElementById("tabelaClientes").innerHTML = vis.map(c => `<tr>
             <td>${escapeHtml(c.nome)}</td><td>${escapeHtml(c.documento || "-")}</td><td>${escapeHtml(c.telefone || "-")}</td>
             <td>${escapeHtml(c.endereco || "-")}</td><td>${escapeHtml(c.vendedor || "-")}</td>
@@ -477,7 +507,7 @@
 
         const selVend = document.getElementById("vendedorClienteCad");
         selVend.innerHTML = '<option value="">Selecione...</option>' + vendedoresCache.map(v => `<option value="${escapeHtml(v.nome)}">${escapeHtml(v.nome)}</option>`).join("") + '<option value="Administrador">Administrador</option>';
-        if (usuarioLogado.perfil === "vendedor") { selVend.value = usuarioLogado.nome; selVend.disabled = true; } else selVend.disabled = false;
+        if (!isAdmin()) { selVend.value = usuarioLogado.nome; selVend.disabled = true; } else selVend.disabled = false;
     }
 
     function renderVendedores() {
@@ -499,7 +529,8 @@
     function renderHistorico() {
         const fonte = apenasFiados ? fiadosCache : vendasCache;
         const map = new Map(); fonte.forEach(v => map.set(v.id, v));
-        const vis = Array.from(map.values()).filter(v => usuarioLogado.perfil === "admin" || v.vendedor === usuarioLogado.nome);
+        const vis = Array.from(map.values()).filter(v => isAdmin() || v.vendedor === usuarioLogado.nome);
+        const admin = isAdmin();
         let fat = 0, saldoTotal = 0;
 
         document.getElementById("tabelaHistorico").innerHTML = vis.map(v => {
@@ -516,8 +547,11 @@
                 <td>R$ ${total.toFixed(2)} / <strong>R$ ${saldo.toFixed(2)}</strong></td>
                 <td>
                     <button type="button" class="btn btn-info" data-acao="rec" data-id="${escapeHtml(v.id)}">80mm</button>
-                    ${isFiado ? `<button type="button" class="btn btn-success" data-acao="abater" data-id="${escapeHtml(v.id)}">Abater</button>
-                    <button type="button" class="btn btn-primary" style="padding:5px 8px;font-size:12px;" data-acao="liq" data-id="${escapeHtml(v.id)}">Liquidar</button>` : ""}
+                    ${(isFiado && admin) ? `
+                        <button type="button" class="btn btn-success" data-acao="abater" data-id="${escapeHtml(v.id)}">Abater</button>
+                        <button type="button" class="btn btn-warning" style="padding:5px 8px;font-size:12px;" data-acao="somar" data-id="${escapeHtml(v.id)}">Somar</button>
+                        <button type="button" class="btn btn-primary" style="padding:5px 8px;font-size:12px;" data-acao="liq" data-id="${escapeHtml(v.id)}">Liquidar</button>
+                    ` : ""}
                 </td>
             </tr>`;
         }).join("");
@@ -529,62 +563,87 @@
 
     function renderCarrinho() {
         const desc = Math.max(0, parseFloat(document.getElementById("descontoVenda").value) || 0);
+        const tbody = document.getElementById("carrinhoItens");
         if (!carrinho.length) {
-            document.getElementById("carrinhoItens").innerHTML = '<tr><td colspan="5" style="text-align:center;">Carrinho vazio</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Carrinho vazio</td></tr>';
             document.getElementById("carrinhoTotal").innerText = "0.00";
             return;
         }
-        let sub = 0;
-        document.getElementById("carrinhoItens").innerHTML = carrinho.map((i, idx) => {
-            const s = i.qtd * i.precoUnit; sub += s;
-            return `<tr><td>${escapeHtml(i.nome)}</td><td>${i.qtd}</td><td>R$ ${i.precoUnit.toFixed(2)}</td><td>R$ ${s.toFixed(2)}</td><td><button type="button" class="btn btn-delete" data-acao="rem" data-idx="${idx}">X</button></td></tr>`;
+        let subtotalGeral = 0;
+        tbody.innerHTML = carrinho.map((item, idx) => {
+            const sub = item.qtd * item.precoUnit;
+            subtotalGeral += sub;
+            return `<tr>
+                <td>${escapeHtml(item.nome)}</td>
+                <td>${item.qtd}</td>
+                <td>R$ ${item.precoUnit.toFixed(2)}</td>
+                <td>R$ ${sub.toFixed(2)}</td>
+                <td><button type="button" class="btn btn-delete" data-acao="rem" data-idx="${idx}">Remover</button></td>
+            </tr>`;
         }).join("");
-        document.getElementById("carrinhoTotal").innerText = Math.max(0, sub - desc).toFixed(2);
+        document.getElementById("carrinhoTotal").innerText = Math.max(0, subtotalGeral - desc).toFixed(2);
     }
 
     async function finalizarVenda() {
-        if (!db || !carrinho.length) return alert("Carrinho vazio.");
-        const cli = clientesCache.find(c => c.id === document.getElementById("vendaCliente").value);
-        if (!cli) return alert("Selecione o cliente.");
-        const forma = document.getElementById("formaPagamento").value;
-        const desc = Math.max(0, parseFloat(document.getElementById("descontoVenda").value) || 0);
-        const total = Math.max(0, carrinho.reduce((a, i) => a + i.qtd * i.precoUnit, 0) - desc);
-        const isFiado = forma === "Fiado";
-        const hoje = new Date();
+        if (!db) return alert("Firestore indisponível.");
+        if (!carrinho.length) return alert("Adicione ao menos um produto.");
+        const cliSel = document.getElementById("vendaCliente");
+        const clienteNome = cliSel.options[cliSel.selectedIndex]?.text || "";
+        if (!cliSel.value) return alert("Selecione um cliente.");
+
+        const formaPagamento = document.getElementById("formaPagamento").value;
+        const desconto = Math.max(0, parseFloat(document.getElementById("descontoVenda").value) || 0);
+        const bruto = carrinho.reduce((acc, i) => acc + (i.qtd * i.precoUnit), 0);
+        const total = Math.max(0, bruto - desconto);
+        const agora = new Date();
+
         const venda = {
-            dataHora: hoje.toLocaleString("pt-BR"), data: hoje.toISOString(),
-            clienteId: cli.id, cliente: cli.nome, clienteDoc: cli.documento || "",
-            vendedor: cli.vendedor || usuarioLogado.nome, formaPagamento: forma,
-            statusFiado: isFiado ? "Aberto" : "Pago", saldoDevedor: isFiado ? total : 0,
-            desconto: desc, total, itens: [...carrinho]
+            data: agora.toISOString(),
+            dataHora: agora.toLocaleString("pt-BR"),
+            clienteId: cliSel.value,
+            cliente: clienteNome,
+            vendedor: usuarioLogado.nome,
+            formaPagamento,
+            desconto,
+            total,
+            statusFiado: formaPagamento === "Fiado" ? "Aberto" : "Liquidado",
+            saldoDevedor: formaPagamento === "Fiado" ? total : 0,
+            itens: carrinho.map(i => ({ ...i }))
         };
 
         try {
-            await db.runTransaction(async tx => {
-                const cRef = db.collection("contadores").doc("pedidos");
-                const cDoc = await tx.get(cRef);
-                const prox = (cDoc.exists ? +cDoc.data().ultimo || 0 : 0) + 1;
-                venda.numeroPedido = String(prox).padStart(4, "0");
+            const cRef = db.collection("contadores").doc("pedidos");
+            await db.runTransaction(async (tx) => {
+                const cSnap = await tx.get(cRef);
+                const prox = (cSnap.exists ? (+cSnap.data().ultimo || 0) : 0) + 1;
+                venda.numeroPedido = String(prox).padStart(6, "0");
 
-                const refs = carrinho.map(i => ({ i, ref: db.collection("produtos").doc(i.produtoId) }));
-                const docs = await Promise.all(refs.map(r => tx.get(r.ref)));
-                docs.forEach((doc, idx) => {
-                    if (!doc.exists) throw new Error("Produto ausente");
-                    const est = +doc.data().estoque || 0;
-                    if (est < refs[idx].i.qtd) throw new Error(`Sem estoque: ${refs[idx].i.nome}`);
-                    tx.update(refs[idx].ref, { estoque: est - refs[idx].i.qtd });
-                });
+                for (const item of carrinho) {
+                    const pRef = db.collection("produtos").doc(item.produtoId);
+                    const pSnap = await tx.get(pRef);
+                    if (pSnap.exists) {
+                        const estAtual = +pSnap.data().estoque || 0;
+                        tx.update(pRef, { estoque: estAtual - item.qtd });
+                    }
+                }
 
                 const vRef = db.collection("vendas").doc();
                 tx.set(cRef, { ultimo: prox }, { merge: true });
                 tx.set(vRef, venda);
                 tx.set(db.collection("vendas_backup").doc(vRef.id), { ...venda, copiadoEm: new Date().toISOString() });
             });
-            carrinho = []; renderCarrinho();
-            const txt = `FRAZAO 80mm\nPedido: ${venda.numeroPedido}\nCliente: ${venda.cliente}\nTotal: R$ ${venda.total.toFixed(2)}\n`;
+
+            carrinho = [];
+            document.getElementById("descontoVenda").value = "0";
+            renderCarrinho();
+
+            const txt = `FRAZAO 80mm\nPedido: ${venda.numeroPedido}\nCliente: ${venda.cliente}\nPagto: ${venda.formaPagamento}\nTotal: R$ ${venda.total.toFixed(2)}\n`;
+            ultimoReciboTexto = txt;
+            ultimoTelefoneCliente = buscarTelefoneCliente(venda.clienteId, venda.cliente);
             ultimoEscPos = `\x1B@${txt}\n\n\x1DV\x41\x00`;
             document.getElementById("reciboTextoPreview").textContent = txt;
             document.getElementById("areaImpressao80mm").textContent = txt;
+            aplicarPermissoesUI();
             document.getElementById("modalRecibo").classList.add("open");
             carregarHistorico();
         } catch (e) { alert("Erro: " + e.message); }
@@ -593,6 +652,7 @@
     window.mudarAba = mudarAba;
 
     document.addEventListener("DOMContentLoaded", () => {
+        aplicarPermissoesUI();
         document.getElementById("loginPerfil").addEventListener("change", alternarCampoLogin);
         document.getElementById("btnEntrarSistema").addEventListener("click", realizarLogin);
         document.getElementById("btnDefinirSenhaAdmin").addEventListener("click", () => {
@@ -608,9 +668,9 @@
             const id = document.getElementById("selectProdutoVenda").value;
             const qtd = parseInt(document.getElementById("qtdProdutoVenda").value, 10);
             const p = produtosCache.find(x => x.id === id);
-            if (!p || !qtd || qtd <= 0 || qtd > p.estoque) return alert("Verifique produto e estoque.");
+            if (!p || !qtd || qtd <= 0) return alert("Selecione produto e quantidade válida.");
             const ex = carrinho.find(i => i.produtoId === id);
-            if (ex) ex.qtd = Math.min(p.estoque, ex.qtd + qtd);
+            if (ex) ex.qtd += qtd;
             else carrinho.push({ produtoId: id, nome: p.nome, qtd, precoUnit: p.preco });
             renderCarrinho();
         });
@@ -619,6 +679,7 @@
 
         document.getElementById("produtoForm").addEventListener("submit", e => {
             e.preventDefault();
+            if (!isAdmin()) return alert("Apenas o Administrador pode cadastrar ou editar produtos.");
             const id = document.getElementById("produtoId").value;
             const dados = {
                 nome: document.getElementById("nomeProduto").value.trim(),
@@ -642,7 +703,7 @@
                 documento: docVal,
                 telefone: document.getElementById("telClienteCad").value.trim(),
                 endereco: document.getElementById("enderecoClienteCad").value.trim(),
-                vendedor: usuarioLogado.perfil === "vendedor" ? usuarioLogado.nome : document.getElementById("vendedorClienteCad").value
+                vendedor: !isAdmin() ? usuarioLogado.nome : document.getElementById("vendedorClienteCad").value
             };
             (id ? db.collection("clientes").doc(id).set(dados, { merge: true }) : db.collection("clientes").add(dados)).then(() => {
                 e.target.reset(); document.getElementById("clienteIdInput").value = "";
@@ -651,6 +712,7 @@
 
         document.getElementById("vendedorForm").addEventListener("submit", e => {
             e.preventDefault();
+            if (!isAdmin()) return alert("Apenas o Administrador pode gerenciar vendedores.");
             db.collection("vendedores").add({
                 nome: document.getElementById("nomeVendedor").value.trim(),
                 tipo: document.getElementById("tipoVendedor").value,
@@ -671,10 +733,21 @@
         document.getElementById("btnImprimir80mm").addEventListener("click", () => {
             document.getElementById("areaImpressao80mm").style.display = "block"; window.print(); document.getElementById("areaImpressao80mm").style.display = "none";
         });
+        document.getElementById("btnWhatsappRecibo").addEventListener("click", () => {
+            const texto = encodeURIComponent(ultimoReciboTexto || "Recibo Distribuidora Frazão");
+            const url = ultimoTelefoneCliente
+                ? `https://wa.me/${ultimoTelefoneCliente}?text=${texto}`
+                : `https://wa.me/?text=${texto}`;
+            window.open(url, "_blank");
+        });
         document.getElementById("btnRawBT").addEventListener("click", () => {
+            if (!isAdmin()) return alert("Apenas o Administrador pode enviar para o RawBT.");
             window.location.href = `intent://base64,${btoa(unescape(encodeURIComponent(ultimoEscPos)))}#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;`;
         });
-        document.getElementById("btnCopiarEscPos").addEventListener("click", () => navigator.clipboard?.writeText(ultimoEscPos));
+        document.getElementById("btnCopiarEscPos").addEventListener("click", () => {
+            if (!isAdmin()) return alert("Apenas o Administrador pode copiar ESC/POS.");
+            navigator.clipboard?.writeText(ultimoEscPos);
+        });
         document.getElementById("btnFecharModal").addEventListener("click", () => document.getElementById("modalRecibo").classList.remove("open"));
 
         document.body.addEventListener("click", async e => {
@@ -683,29 +756,49 @@
             const { acao, id, idx } = btn.dataset;
             if (acao === "rem") { carrinho.splice(+idx, 1); renderCarrinho(); }
             if (acao === "ed-prod") {
+                if (!isAdmin()) return alert("Apenas o Administrador pode editar produtos.");
                 const p = produtosCache.find(x => x.id === id); if (!p) return;
                 produtoId.value = p.id; nomeProduto.value = p.nome; categoriaProduto.value = p.categoria; precoProduto.value = p.preco; estoqueProduto.value = p.estoque;
                 mudarAba("produtos");
             }
-            if (acao === "ex-prod" && confirm("Excluir?")) db.collection("produtos").doc(id).delete();
+            if (acao === "ex-prod") {
+                if (!isAdmin()) return alert("Apenas o Administrador pode excluir produtos.");
+                if (confirm("Excluir?")) db.collection("produtos").doc(id).delete();
+            }
             if (acao === "ed-cli") {
                 const c = clientesCache.find(x => x.id === id); if (!c) return;
                 clienteIdInput.value = c.id; nomeClienteCad.value = c.nome; docClienteCad.value = c.documento || ""; telClienteCad.value = c.telefone || ""; enderecoClienteCad.value = c.endereco || "";
             }
             if (acao === "ex-cli" && confirm("Excluir?")) db.collection("clientes").doc(id).delete();
-            if (acao === "ex-vend" && confirm("Excluir?")) db.collection("vendedores").doc(id).delete();
+            if (acao === "ex-vend") {
+                if (!isAdmin()) return alert("Apenas o Administrador pode excluir vendedores.");
+                if (confirm("Excluir?")) db.collection("vendedores").doc(id).delete();
+            }
             if (acao === "rec") {
                 const v = vendasCache.find(x => x.id === id) || fiadosCache.find(x => x.id === id); if (!v) return;
                 const txt = `FRAZAO 80mm\nPedido: ${v.numeroPedido || v.id.slice(0, 6)}\nCliente: ${v.cliente}\nTotal: R$ ${(+v.total || 0).toFixed(2)}\n`;
+                ultimoReciboTexto = txt;
+                ultimoTelefoneCliente = buscarTelefoneCliente(v.clienteId, v.cliente);
                 ultimoEscPos = `\x1B@${txt}\n\n\x1DV\x41\x00`;
                 document.getElementById("reciboTextoPreview").textContent = txt;
                 document.getElementById("areaImpressao80mm").textContent = txt;
+                aplicarPermissoesUI();
                 document.getElementById("modalRecibo").classList.add("open");
             }
-            if (acao === "abater" || acao === "liq") {
+            if (acao === "abater" || acao === "somar" || acao === "liq") {
+                if (!isAdmin()) return alert("Apenas o Administrador pode alterar fiados.");
                 const v = vendasCache.find(x => x.id === id) || fiadosCache.find(x => x.id === id); if (!v) return;
                 const atual = +(v.saldoDevedor ?? v.total ?? 0);
-                const novo = acao === "liq" ? 0 : Math.max(0, atual - (parseFloat((prompt(`Saldo R$ ${atual.toFixed(2)}. Abater quanto?`) || "0").replace(",", ".")) || 0));
+                let novo = atual;
+                if (acao === "liq") {
+                    novo = 0;
+                } else if (acao === "abater") {
+                    const val = parseFloat((prompt(`Saldo R$ ${atual.toFixed(2)}. Abater quanto?`) || "0").replace(",", ".")) || 0;
+                    novo = Math.max(0, atual - val);
+                } else if (acao === "somar") {
+                    const val = parseFloat((prompt(`Saldo R$ ${atual.toFixed(2)}. Somar quanto?`) || "0").replace(",", ".")) || 0;
+                    novo = Math.max(0, atual + val);
+                }
                 await db.collection("vendas").doc(id).update({ saldoDevedor: novo, statusFiado: novo <= 0 ? "Liquidado" : "Aberto" });
                 carregarHistorico();
             }

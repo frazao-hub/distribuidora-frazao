@@ -716,6 +716,7 @@
             const bRef = db.collection("vendas_backup").doc(vendaId);
 
             await db.runTransaction(async (tx) => {
+                // 1. TODAS AS LEITURAS PRIMEIRO
                 const vSnap = await tx.get(vRef);
                 if (!vSnap.exists) throw new Error("Nota não encontrada.");
                 const venda = vSnap.data();
@@ -723,7 +724,11 @@
                     throw new Error("Esta nota já está cancelada.");
                 }
 
+                const bSnap = await tx.get(bRef);
+
                 const itens = Array.isArray(venda.itens) ? venda.itens : [];
+                const ajustesEstoque = [];
+
                 for (const item of itens) {
                     if (!item.produtoId) continue;
                     const pRef = db.collection("produtos").doc(item.produtoId);
@@ -731,10 +736,11 @@
                     if (pSnap.exists) {
                         const estAtual = +pSnap.data().estoque || 0;
                         const qtd = +item.qtd || 0;
-                        tx.update(pRef, { estoque: estAtual + qtd });
+                        ajustesEstoque.push({ pRef, novoEstoque: estAtual + qtd });
                     }
                 }
 
+                // 2. TODAS AS ESCRITAS DEPOIS
                 const patch = {
                     status: "Cancelada",
                     statusFiado: "Cancelado",
@@ -744,8 +750,11 @@
                     canceladaPor: usuarioLogado.nome
                 };
 
+                for (const aj of ajustesEstoque) {
+                    tx.update(aj.pRef, { estoque: aj.novoEstoque });
+                }
+
                 tx.update(vRef, patch);
-                const bSnap = await tx.get(bRef);
                 if (bSnap.exists) tx.update(bRef, patch);
             });
 

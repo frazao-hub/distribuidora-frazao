@@ -37,6 +37,7 @@
         label { margin-bottom: 4px; font-weight: bold; font-size: 13px; }
         input, select { padding: 9px; border: 1px solid #ced4da; border-radius: 4px; font-size: 14px; }
         button.btn { padding: 8px 12px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        button.btn:disabled { opacity: 0.6; cursor: not-allowed; }
         .btn-save { background-color: var(--success); color: #fff; grid-column: span 2; }
         .btn-edit { background-color: var(--warning); color: #222; padding: 5px 8px; font-size: 12px; }
         .btn-delete { background-color: var(--danger); color: #fff; padding: 5px 8px; font-size: 12px; }
@@ -113,8 +114,8 @@
             <div class="menu-card" onclick="mudarAba('vendas')"><h3>PDV / Nova Venda</h3><p>Busca rápida, baixa de estoque e Fiado.</p></div>
             <div class="menu-card" onclick="mudarAba('produtos')"><h3>Produtos</h3><p>10 categorias, custo, venda e estoque.</p></div>
             <div class="menu-card" onclick="mudarAba('clientes')"><h3>Clientes</h3><p>Carteira por vendedor e CPF/CNPJ.</p></div>
-            <div class="menu-card" onclick="mudarAba('historico')"><h3>Histórico &amp; Fiado</h3><p>Saldo devedor, cancelamento e 80mm.</p></div>
-            <div class="menu-card" id="cardMenuVendedores" onclick="mudarAba('vendedores')"><h3>Vendedores</h3><p>Equipe e senhas (Admin).</p></div>
+            <div class="menu-card" id="cardMenuHistorico" data-admin-only="1" onclick="mudarAba('historico')"><h3>Histórico &amp; Fiado</h3><p>Saldo devedor, arquivo 6m e 80mm.</p></div>
+            <div class="menu-card" id="cardMenuVendedores" data-admin-only="1" onclick="mudarAba('vendedores')"><h3>Vendedores</h3><p>Equipe e senhas (Admin).</p></div>
         </div>
     </div>
 
@@ -175,7 +176,7 @@
                 <label for="descontoVenda">Desconto (R$):</label>
                 <input type="number" step="0.01" min="0" id="descontoVenda" value="0">
             </div>
-            <button type="submit" class="btn btn-save">Finalizar Venda e Gerar 80mm</button>
+            <button type="submit" id="btnFinalizarVenda" class="btn btn-save">Finalizar Venda e Gerar 80mm</button>
         </form>
     </div>
 
@@ -270,11 +271,11 @@
         </div>
     </div>
 
-    <div id="aba-historico" class="tab-content">
+    <div id="aba-historico" class="tab-content" data-admin-only="1">
         <button type="button" class="btn-voltar" onclick="mudarAba('inicio')">← Voltar</button>
         <h2>Histórico &amp; Fiado</h2>
         <div class="dashboard-cards">
-            <div class="card"><h4>Faturamento</h4><p id="fatTotal">R$ 0,00</p></div>
+            <div class="card"><h4>Faturamento (exibido)</h4><p id="fatTotal">R$ 0,00</p></div>
             <div class="card" data-admin-only="1"><h4>Faturamento Mensal</h4><p id="fatMensal" style="color:#1e7e34;">R$ 0,00</p></div>
             <div class="card"><h4>Saldo Fiado</h4><p id="saldoFiadoTotal" style="color:#e67e22;">R$ 0,00</p></div>
             <div class="card"><h4>Pedidos</h4><p id="totalQtdVendas">0</p></div>
@@ -283,6 +284,7 @@
             <button type="button" id="btnCarregarMaisVendas" class="btn btn-primary">+50 vendas</button>
             <button type="button" id="btnFiltroFiado" class="btn btn-info">Só Fiados em Aberto</button>
             <button type="button" id="btnExportarBackup" class="btn btn-edit">Backup JSON</button>
+            <button type="button" id="btnArquivar6Meses" class="btn" style="background:#343a40;color:#fff;">Arquivar +6m (JSON)</button>
             <span id="infoLimiteVendas" style="font-size:13px; color:#666;">Até 50 vendas</span>
         </div>
         <div class="table-wrap">
@@ -293,7 +295,7 @@
         </div>
     </div>
 
-    <div id="aba-vendedores" class="tab-content">
+    <div id="aba-vendedores" class="tab-content" data-admin-only="1">
         <button type="button" class="btn-voltar" onclick="mudarAba('inicio')">← Voltar</button>
         <h2>Vendedores</h2>
         <form id="vendedorForm">
@@ -359,6 +361,7 @@
     let produtosCache = [], clientesCache = [], vendedoresCache = [], vendasCache = [], fiadosCache = [], carrinho = [];
     let limiteVendas = 50, apenasFiados = false, listenersAtivos = false, ultimoReciboTexto = "", ultimoTelefoneCliente = "";
     let unsubs = [], timerProd = null, timerHist = null;
+    let operacaoEmAndamento = false;
 
     const isAdmin = () => usuarioLogado.perfil === "admin";
     const isCancelada = v => v && (v.status === "Cancelada" || v.statusFiado === "Cancelado");
@@ -381,12 +384,15 @@
     function aplicarPermissoesUI() {
         const admin = isAdmin();
         document.querySelectorAll('[data-admin-only="1"]').forEach(el => {
-            if (el.tagName === "TH" || el.tagName === "TD") {
+            if (el.classList.contains("tab-content")) {
+                if (!admin && el.classList.contains("active")) el.classList.remove("active");
+                el.style.display = admin ? "" : "none";
+            } else if (el.tagName === "TH" || el.tagName === "TD") {
                 el.style.display = admin ? "table-cell" : "none";
             } else {
                 el.style.display = admin ? "" : "none";
             }
-            if ("disabled" in el) el.disabled = !admin;
+            if ("disabled" in el && !el.classList.contains("tab-content")) el.disabled = !admin;
         });
 
         const precoInput = document.getElementById("precoProduto");
@@ -523,7 +529,6 @@
         document.getElementById("sistemaPrincipal").style.display = "block";
         document.getElementById("infoUsuarioLogado").innerText = `${usuarioLogado.nome} (${usuarioLogado.perfil})`;
         document.getElementById("vendaVendedorExibicao").value = usuarioLogado.nome;
-        document.getElementById("cardMenuVendedores").style.display = isAdmin() ? "block" : "none";
         aplicarPermissoesUI();
         mudarAba("inicio");
         iniciarListeners();
@@ -537,6 +542,9 @@
     }
 
     function mudarAba(aba) {
+        if ((aba === "historico" || aba === "vendedores") && !isAdmin()) {
+            return alert("Acesso restrito ao Administrador.");
+        }
         document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
         document.getElementById(`aba-${aba}`)?.classList.add("active");
         if (aba === "historico") carregarHistorico();
@@ -569,17 +577,19 @@
             renderClientes();
         }));
 
-        unsubs.push(db.collection("vendedores").onSnapshot(snap => {
-            vendedoresCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-            preencherLoginVendedores();
-            renderVendedores();
-            renderClientes();
-        }));
+        if (isAdmin()) {
+            unsubs.push(db.collection("vendedores").onSnapshot(snap => {
+                vendedoresCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                preencherLoginVendedores();
+                renderVendedores();
+                renderClientes();
+            }));
 
-        unsubs.push(db.collection("vendas").where("statusFiado", "==", "Aberto").onSnapshot(snap => {
-            fiadosCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-            clearTimeout(timerHist); timerHist = setTimeout(renderHistorico, 100);
-        }));
+            unsubs.push(db.collection("vendas").where("statusFiado", "==", "Aberto").onSnapshot(snap => {
+                fiadosCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                clearTimeout(timerHist); timerHist = setTimeout(renderHistorico, 100);
+            }));
+        }
     }
 
     function renderProdutos() {
@@ -633,7 +643,7 @@
     }
 
     function carregarHistorico() {
-        if (!db) return;
+        if (!db || !isAdmin()) return;
         db.collection("vendas").orderBy("data", "desc").limit(limiteVendas).get().then(snap => {
             vendasCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
             document.getElementById("infoLimiteVendas").innerText = `Até ${limiteVendas} vendas`;
@@ -642,24 +652,22 @@
     }
 
     function renderHistorico() {
+        if (!isAdmin()) return;
         const fonte = apenasFiados ? fiadosCache.filter(v => !isCancelada(v)) : vendasCache;
         const map = new Map(); fonte.forEach(v => map.set(v.id, v));
         const todasVendasMap = new Map();
         vendasCache.forEach(v => todasVendasMap.set(v.id, v));
         fiadosCache.forEach(v => todasVendasMap.set(v.id, v));
 
-        const vis = Array.from(map.values()).filter(v => isAdmin() || v.vendedor === usuarioLogado.nome);
-        const admin = isAdmin();
+        const vis = Array.from(map.values());
         const mesAtual = new Date().toISOString().slice(0, 7);
         let fat = 0, saldoTotal = 0, fatMensal = 0;
 
-        if (admin) {
-            Array.from(todasVendasMap.values()).forEach(v => {
-                if (isCancelada(v)) return;
-                const refMes = String(v.data || "").slice(0, 7);
-                if (refMes === mesAtual) fatMensal += (+v.total || 0);
-            });
-        }
+        Array.from(todasVendasMap.values()).forEach(v => {
+            if (isCancelada(v)) return;
+            const refMes = String(v.data || "").slice(0, 7);
+            if (refMes === mesAtual) fatMensal += (+v.total || 0);
+        });
 
         document.getElementById("tabelaHistorico").innerHTML = vis.map(v => {
             const cancelada = isCancelada(v);
@@ -685,12 +693,12 @@
                 <td>R$ ${total.toFixed(2)} / <strong>R$ ${saldo.toFixed(2)}</strong></td>
                 <td>
                     <button type="button" class="btn btn-info" data-acao="rec" data-id="${escapeHtml(v.id)}">80mm</button>
-                    ${(isFiado && admin && !cancelada) ? `
+                    ${(isFiado && !cancelada) ? `
                         <button type="button" class="btn btn-success" data-acao="abater" data-id="${escapeHtml(v.id)}">Abater</button>
                         <button type="button" class="btn btn-warning" style="padding:5px 8px;font-size:12px;" data-acao="somar" data-id="${escapeHtml(v.id)}">Somar</button>
                         <button type="button" class="btn btn-primary" style="padding:5px 8px;font-size:12px;" data-acao="liq" data-id="${escapeHtml(v.id)}">Liquidar</button>
                     ` : ""}
-                    ${(admin && !cancelada) ? `
+                    ${(!cancelada) ? `
                         <button type="button" class="btn btn-delete" data-acao="cancelar-nota" data-id="${escapeHtml(v.id)}">Cancelar</button>
                     ` : ""}
                 </td>
@@ -706,11 +714,13 @@
     async function cancelarNota(vendaId) {
         if (!db) return alert("Firestore indisponível.");
         if (!isAdmin()) return alert("Apenas o Administrador pode cancelar notas.");
+        if (operacaoEmAndamento) return;
 
         const motivo = prompt("Motivo do cancelamento (opcional):");
         if (motivo === null) return;
         if (!confirm("Confirma o cancelamento desta nota e o estorno do estoque?")) return;
 
+        operacaoEmAndamento = true;
         try {
             const vRef = db.collection("vendas").doc(vendaId);
             const bRef = db.collection("vendas_backup").doc(vendaId);
@@ -762,6 +772,58 @@
             carregarHistorico();
         } catch (e) {
             alert("Erro ao cancelar nota: " + e.message);
+        } finally {
+            operacaoEmAndamento = false;
+        }
+    }
+
+    async function arquivarVendas6Meses() {
+        if (!db || !isAdmin()) return alert("Apenas o Administrador pode arquivar vendas.");
+        if (operacaoEmAndamento) return;
+
+        const corte = new Date();
+        corte.setMonth(corte.getMonth() - 6);
+        const corteIso = corte.toISOString();
+
+        if (!confirm(`Arquivar vendas anteriores a ${corte.toLocaleDateString("pt-BR")} (apenas quitadas ou canceladas; fiados em aberto não entram)?`)) return;
+
+        operacaoEmAndamento = true;
+        const btn = document.getElementById("btnArquivar6Meses");
+        if (btn) btn.disabled = true;
+
+        try {
+            const snap = await db.collection("vendas").where("data", "<", corteIso).limit(200).get();
+            const elegiveis = snap.docs.filter(d => {
+                const v = d.data();
+                const saldo = +(v.saldoDevedor ?? 0);
+                return isCancelada(v) || v.formaPagamento !== "Fiado" || saldo <= 0;
+            });
+
+            if (!elegiveis.length) {
+                return alert("Nenhuma venda elegível (+6 meses e sem fiado em aberto) encontrada no lote.");
+            }
+
+            const payload = elegiveis.map(d => ({ id: d.id, ...d.data() }));
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+            a.download = `arquivo-frazao-6m-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+
+            const batch = db.batch();
+            elegiveis.forEach(d => {
+                const arqRef = db.collection("vendas_arquivo").doc(d.id);
+                batch.set(arqRef, { ...d.data(), arquivadoEm: new Date().toISOString(), arquivadoPor: usuarioLogado.nome });
+                batch.delete(d.ref);
+            });
+            await batch.commit();
+
+            alert(`${elegiveis.length} venda(s) arquivada(s) em JSON e movida(s) para vendas_arquivo.`);
+            carregarHistorico();
+        } catch (e) {
+            alert("Erro ao arquivar: " + e.message);
+        } finally {
+            operacaoEmAndamento = false;
+            if (btn) btn.disabled = false;
         }
     }
 
@@ -790,6 +852,7 @@
 
     async function finalizarVenda() {
         if (!db) return alert("Firestore indisponível.");
+        if (operacaoEmAndamento) return;
         if (!carrinho.length) return alert("Adicione ao menos um produto.");
         const cliSel = document.getElementById("vendaCliente");
         const clienteNome = cliSel.options[cliSel.selectedIndex]?.text || "";
@@ -815,6 +878,10 @@
             saldoDevedor: formaPagamento === "Fiado" ? total : 0,
             itens: carrinho.map(i => ({ ...i }))
         };
+
+        operacaoEmAndamento = true;
+        const btn = document.getElementById("btnFinalizarVenda");
+        if (btn) btn.disabled = true;
 
         try {
             const cRef = db.collection("contadores").doc("pedidos");
@@ -849,8 +916,13 @@
             document.getElementById("areaImpressao80mm").textContent = txt;
             aplicarPermissoesUI();
             document.getElementById("modalRecibo").classList.add("open");
-            carregarHistorico();
-        } catch (e) { alert("Erro: " + e.message); }
+            if (isAdmin()) carregarHistorico();
+        } catch (e) {
+            alert("Erro: " + e.message);
+        } finally {
+            operacaoEmAndamento = false;
+            if (btn) btn.disabled = false;
+        }
     }
 
     window.mudarAba = mudarAba;
@@ -930,8 +1002,10 @@
 
         document.getElementById("btnCarregarMaisVendas").addEventListener("click", () => { limiteVendas += 50; carregarHistorico(); });
         document.getElementById("btnFiltroFiado").addEventListener("click", () => { apenasFiados = !apenasFiados; renderHistorico(); });
+        document.getElementById("btnArquivar6Meses").addEventListener("click", arquivarVendas6Meses);
         document.getElementById("btnExportarBackup").addEventListener("click", async () => {
-            const snap = await db.collection("vendas").orderBy("data", "desc").get();
+            if (!isAdmin()) return alert("Acesso restrito ao Administrador.");
+            const snap = await db.collection("vendas").orderBy("data", "desc").limit(500).get();
             const a = document.createElement("a");
             a.href = URL.createObjectURL(new Blob([JSON.stringify(snap.docs.map(d => ({ id: d.id, ...d.data() })), null, 2)], { type: "application/json" }));
             a.download = `backup-frazao-${new Date().toISOString().slice(0, 10)}.json`; a.click();
@@ -995,6 +1069,7 @@
                 if (confirm("Excluir?")) db.collection("vendedores").doc(id).delete();
             }
             if (acao === "rec") {
+                if (!isAdmin()) return alert("Acesso restrito ao Administrador.");
                 const v = vendasCache.find(x => x.id === id) || fiadosCache.find(x => x.id === id); if (!v) return;
                 const txt = montarTextoRecibo(v);
                 ultimoReciboTexto = txt;

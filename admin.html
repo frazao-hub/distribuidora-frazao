@@ -188,7 +188,7 @@
     <div id="aba-produtos" class="tab-content">
         <button type="button" class="btn-voltar" onclick="mudarAba('inicio')">← Voltar</button>
         <h2>Produtos (10 Categorias)</h2>
-        <form id="produtoForm">
+        <form id="produtoForm" data-admin-only="1">
             <input type="hidden" id="produtoId">
             <div class="form-group"><label for="nomeProduto">Nome:</label><input type="text" id="nomeProduto" required></div>
             <div class="form-group">
@@ -206,7 +206,7 @@
                     <option value="Papelaria">Papelaria</option>
                 </select>
             </div>
-            <div class="form-group" data-admin-only="1">
+            <div class="form-group">
                 <label for="custoProduto">Preço de Custo (R$):</label>
                 <input type="number" step="0.01" min="0" id="custoProduto" value="0">
             </div>
@@ -218,7 +218,7 @@
                 <label for="estoqueProduto">Estoque:</label>
                 <input type="number" min="0" id="estoqueProduto" required>
             </div>
-            <button type="submit" class="btn btn-save" data-admin-only="1">Salvar Produto</button>
+            <button type="submit" class="btn btn-save">Salvar Produto</button>
         </form>
 
         <div class="toolbar">
@@ -259,7 +259,7 @@
     <div id="aba-clientes" class="tab-content">
         <button type="button" class="btn-voltar" onclick="mudarAba('inicio')">← Voltar</button>
         <h2>Clientes</h2>
-        <form id="clienteForm">
+        <form id="clienteForm" data-admin-only="1">
             <input type="hidden" id="clienteIdInput">
             <div class="form-group"><label for="nomeClienteCad">Nome / Razão Social:</label><input type="text" id="nomeClienteCad" required></div>
             <div class="form-group"><label for="docClienteCad">CPF ou CNPJ:</label><input type="text" id="docClienteCad" required></div>
@@ -267,6 +267,7 @@
             <div class="form-group"><label for="vendedorClienteCad">Vendedor:</label><select id="vendedorClienteCad" required></select></div>
             <div class="form-group full"><label for="enderecoClienteCad">Endereço:</label><input type="text" id="enderecoClienteCad" required></div>
             <button type="submit" class="btn btn-save">Salvar Cliente</button>
+            <button type="button" id="btnCancelarEdicaoCliente" class="btn-voltar" style="display:none; grid-column: span 2;">Cancelar Edição</button>
         </form>
         <div class="table-wrap">
             <table>
@@ -401,6 +402,14 @@
         return normalizarFoneWhatsapp(cli?.telefone || "");
     }
 
+    function resetarFormCliente() {
+        const form = document.getElementById("clienteForm");
+        if (form) form.reset();
+        document.getElementById("clienteIdInput").value = "";
+        const btnCancel = document.getElementById("btnCancelarEdicaoCliente");
+        if (btnCancel) btnCancel.style.display = "none";
+    }
+
     function atualizarResumoSaldoClienteVenda() {
         const sel = document.getElementById("vendaCliente");
         const box = document.getElementById("infoSaldoClienteVenda");
@@ -424,12 +433,14 @@
             if (el.classList.contains("tab-content")) {
                 if (!admin && el.classList.contains("active")) el.classList.remove("active");
                 el.style.display = admin ? "" : "none";
+            } else if (el.tagName === "FORM") {
+                el.style.display = admin ? "grid" : "none";
             } else if (el.tagName === "TH" || el.tagName === "TD") {
                 el.style.display = admin ? "table-cell" : "none";
             } else {
                 el.style.display = admin ? "" : "none";
             }
-            if ("disabled" in el && !el.classList.contains("tab-content")) el.disabled = !admin;
+            if ("disabled" in el && !el.classList.contains("tab-content") && el.tagName !== "FORM") el.disabled = !admin;
         });
 
         const precoInput = document.getElementById("precoProduto");
@@ -569,6 +580,7 @@
         document.getElementById("sistemaPrincipal").style.display = "block";
         document.getElementById("infoUsuarioLogado").innerText = `${usuarioLogado.nome} (${usuarioLogado.perfil})`;
         document.getElementById("vendaVendedorExibicao").value = usuarioLogado.nome;
+        resetarFormCliente();
         aplicarPermissoesUI();
         mudarAba("inicio");
         iniciarListeners();
@@ -577,6 +589,7 @@
     function sairDoSistema() {
         unsubs.forEach(fn => typeof fn === "function" && fn());
         unsubs = []; listenersAtivos = false; carrinho = [];
+        resetarFormCliente();
         document.getElementById("sistemaPrincipal").style.display = "none";
         document.getElementById("tela-login").style.display = "block";
     }
@@ -680,7 +693,8 @@
     }
 
     function renderClientes() {
-        const vis = isAdmin() ? clientesCache : clientesCache.filter(c => c.vendedor === usuarioLogado.nome);
+        const admin = isAdmin();
+        const vis = admin ? clientesCache : clientesCache.filter(c => c.vendedor === usuarioLogado.nome);
         const selCliAtual = document.getElementById("vendaCliente")?.value || "";
 
         const tbody = document.getElementById("tabelaClientes");
@@ -698,8 +712,13 @@
                     <td>${escapeHtml(c.vendedor || "-")}</td>
                     <td>${badge}</td>
                     <td>
-                        <button type="button" class="btn btn-edit" data-acao="ed-cli" data-id="${escapeHtml(c.id)}">Editar</button>
-                        <button type="button" class="btn btn-delete" data-acao="ex-cli" data-id="${escapeHtml(c.id)}">Excluir</button>
+                        ${admin ? `
+                            <button type="button" class="btn btn-edit" data-acao="ed-cli" data-id="${escapeHtml(c.id)}">Editar</button>
+                            <button type="button" class="btn btn-success" data-acao="cli-somar" data-id="${escapeHtml(c.id)}">Somar</button>
+                            <button type="button" class="btn btn-info" data-acao="cli-abater" data-id="${escapeHtml(c.id)}">Abater</button>
+                            <button type="button" class="btn btn-primary" data-acao="cli-liq" data-id="${escapeHtml(c.id)}">Liquidar</button>
+                            <button type="button" class="btn btn-delete" data-acao="ex-cli" data-id="${escapeHtml(c.id)}">Excluir</button>
+                        ` : `<span style="color:#888;font-size:12px;">Somente consulta</span>`}
                     </td>
                 </tr>`;
             }).join("");
@@ -722,8 +741,73 @@
         if (selVend) {
             const vendAtual = selVend.value;
             selVend.innerHTML = '<option value="">Selecione...</option>' + vendedoresCache.map(v => `<option value="${escapeHtml(v.nome)}">${escapeHtml(v.nome)}</option>`).join("") + '<option value="Administrador">Administrador</option>';
-            if (!isAdmin()) { selVend.value = usuarioLogado.nome; selVend.disabled = true; }
+            if (!admin) { selVend.value = usuarioLogado.nome; selVend.disabled = true; }
             else { selVend.disabled = false; if (vendAtual) selVend.value = vendAtual; }
+        }
+    }
+
+    async function ajustarDebitoCliente(clienteId, acao) {
+        if (!db || !isAdmin()) return alert("Apenas o Administrador pode alterar o débito do cliente.");
+        if (operacaoEmAndamento) return;
+
+        const cli = clientesCache.find(c => c.id === clienteId);
+        if (!cli) return;
+
+        const atual = roundMoney(cli.saldoDevedor);
+        let novo = atual;
+        let tipoMov = "";
+        let valorMov = 0;
+
+        if (acao === "cli-liq") {
+            if (atual <= 0) return alert("Cliente já está sem débito.");
+            if (!confirm(`Liquidar todo o débito de R$ ${atual.toFixed(2)} de ${cli.nome}?`)) return;
+            novo = 0;
+            tipoMov = "Liquidar";
+            valorMov = atual;
+        } else if (acao === "cli-somar") {
+            const val = parseFloat((prompt(`Débito atual de ${cli.nome}: R$ ${atual.toFixed(2)}. Somar quanto?`) || "0").replace(",", ".")) || 0;
+            if (val <= 0) return;
+            novo = roundMoney(atual + val);
+            tipoMov = "Somar";
+            valorMov = val;
+        } else if (acao === "cli-abater") {
+            const val = parseFloat((prompt(`Débito atual de ${cli.nome}: R$ ${atual.toFixed(2)}. Abater quanto?`) || "0").replace(",", ".")) || 0;
+            if (val <= 0) return;
+            novo = Math.max(0, roundMoney(atual - val));
+            tipoMov = "Abater";
+            valorMov = val;
+        }
+
+        operacaoEmAndamento = true;
+        try {
+            const cRef = db.collection("clientes").doc(clienteId);
+            await db.runTransaction(async (tx) => {
+                const cSnap = await tx.get(cRef);
+                if (!cSnap.exists) throw new Error("Cliente não encontrado.");
+                const saldoAtualTx = roundMoney(cSnap.data().saldoDevedor);
+                let saldoNovoTx = saldoAtualTx;
+                if (acao === "cli-liq") saldoNovoTx = 0;
+                else if (acao === "cli-somar") saldoNovoTx = roundMoney(saldoAtualTx + valorMov);
+                else if (acao === "cli-abater") saldoNovoTx = Math.max(0, roundMoney(saldoAtualTx - valorMov));
+
+                tx.set(cRef, { saldoDevedor: saldoNovoTx }, { merge: true });
+                const movRef = db.collection("historico_fiado").doc();
+                tx.set(movRef, {
+                    clienteId,
+                    cliente: cli.nome,
+                    acao: tipoMov,
+                    valor: valorMov,
+                    saldoAnterior: saldoAtualTx,
+                    saldoNovo: saldoNovoTx,
+                    data: new Date().toISOString(),
+                    por: usuarioLogado.nome
+                });
+            });
+            alert(`Débito de ${cli.nome} atualizado para R$ ${novo.toFixed(2)}.`);
+        } catch (err) {
+            alert("Erro ao atualizar débito: " + err.message);
+        } finally {
+            operacaoEmAndamento = false;
         }
     }
 
@@ -1013,7 +1097,6 @@
         if (btn) btn.disabled = true;
 
         try {
-            // 1. Transação atômica: contador + soma acumulativa do saldo do cliente no Fiado
             const cRef = db.collection("clientes").doc(clienteId);
             const cRefContador = db.collection("contadores").doc("pedidos");
 
@@ -1039,7 +1122,6 @@
                 venda.saldoAcumuladoCliente = resultadoTx.saldoAcumulado;
             }
 
-            // 2. Escritas em lote (venda, backup e baixa atômica de estoque)
             const batch = db.batch();
             const vRef = db.collection("vendas").doc();
             const bRef = db.collection("vendas_backup").doc(vRef.id);
@@ -1092,6 +1174,7 @@
         document.getElementById("btnSairSistema").addEventListener("click", sairDoSistema);
 
         document.getElementById("vendaCliente").addEventListener("change", atualizarResumoSaldoClienteVenda);
+        document.getElementById("btnCancelarEdicaoCliente").addEventListener("click", resetarFormCliente);
 
         ["filtroCategoriaVenda", "buscaProdutoVenda", "filtroCategoriaProdutos", "buscaProdutoTabela"].forEach(id =>
             document.getElementById(id).addEventListener("input", renderProdutos)
@@ -1141,6 +1224,7 @@
         document.getElementById("docClienteCad").addEventListener("input", e => formatarDocInput(e.target));
         document.getElementById("clienteForm").addEventListener("submit", e => {
             e.preventDefault();
+            if (!isAdmin()) return alert("Apenas o Administrador pode cadastrar ou editar clientes.");
             const docVal = document.getElementById("docClienteCad").value.trim();
             if (!validarCpfCnpj(docVal)) return alert("CPF/CNPJ inválido.");
             const id = document.getElementById("clienteIdInput").value;
@@ -1150,12 +1234,13 @@
                 documento: docVal,
                 telefone: document.getElementById("telClienteCad").value.trim(),
                 endereco: document.getElementById("enderecoClienteCad").value.trim(),
-                vendedor: !isAdmin() ? usuarioLogado.nome : document.getElementById("vendedorClienteCad").value,
+                vendedor: document.getElementById("vendedorClienteCad").value,
                 saldoDevedor: existente ? roundMoney(existente.saldoDevedor) : 0
             };
             (id ? db.collection("clientes").doc(id).set(dados, { merge: true }) : db.collection("clientes").add(dados)).then(() => {
-                e.target.reset(); document.getElementById("clienteIdInput").value = "";
+                resetarFormCliente();
                 atualizarResumoSaldoClienteVenda();
+                alert("Cliente salvo com sucesso.");
             });
         });
 
@@ -1226,15 +1311,27 @@
                 if (confirm("Excluir?")) db.collection("produtos").doc(id).delete();
             }
             if (acao === "ed-cli") {
+                if (!isAdmin()) return alert("Apenas o Administrador pode editar clientes.");
                 const c = clientesCache.find(x => x.id === id); if (!c) return;
                 document.getElementById("clienteIdInput").value = c.id;
-                document.getElementById("nomeClienteCad").value = c.nome;
+                document.getElementById("nomeClienteCad").value = c.nome || "";
                 document.getElementById("docClienteCad").value = c.documento || "";
                 document.getElementById("telClienteCad").value = c.telefone || "";
                 document.getElementById("enderecoClienteCad").value = c.endereco || "";
-                if (isAdmin() && c.vendedor) document.getElementById("vendedorClienteCad").value = c.vendedor;
+                const selVend = document.getElementById("vendedorClienteCad");
+                if (selVend) selVend.value = c.vendedor || "";
+                const btnCancel = document.getElementById("btnCancelarEdicaoCliente");
+                if (btnCancel) btnCancel.style.display = "inline-block";
+                document.getElementById("clienteForm")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                document.getElementById("nomeClienteCad")?.focus();
             }
-            if (acao === "ex-cli" && confirm("Excluir?")) db.collection("clientes").doc(id).delete();
+            if (acao === "cli-somar" || acao === "cli-abater" || acao === "cli-liq") {
+                await ajustarDebitoCliente(id, acao);
+            }
+            if (acao === "ex-cli") {
+                if (!isAdmin()) return alert("Apenas o Administrador pode excluir clientes.");
+                if (confirm("Excluir?")) db.collection("clientes").doc(id).delete();
+            }
             if (acao === "ex-vend") {
                 if (!isAdmin()) return alert("Apenas o Administrador pode excluir vendedores.");
                 if (confirm("Excluir?")) db.collection("vendedores").doc(id).delete();

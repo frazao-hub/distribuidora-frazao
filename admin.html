@@ -58,6 +58,9 @@
         .badge-fiado { background: #e67e22; }
         .badge-cancelada { background: var(--danger); }
 
+        .saldo-box { margin-top: 6px; padding: 8px 10px; border-radius: 4px; font-size: 13px; font-weight: bold; background: #eef4fb; border: 1px solid #c7dcf5; color: #0b4f94; }
+        .saldo-box.devedor { background: #fff4e8; border-color: #f3c28b; color: #b85b00; }
+
         .dashboard-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
         .card { background: var(--light); padding: 14px; border-radius: 6px; border-left: 5px solid var(--primary); }
         .card h4 { margin: 0 0 4px 0; color: #666; font-size: 12px; }
@@ -114,7 +117,7 @@
         <div class="menu-grid">
             <div class="menu-card" onclick="mudarAba('vendas')"><h3>PDV / Nova Venda</h3><p>Busca rápida, preço editável, estoque e Fiado.</p></div>
             <div class="menu-card" onclick="mudarAba('produtos')"><h3>Produtos</h3><p>10 categorias, custo, venda e estoque.</p></div>
-            <div class="menu-card" onclick="mudarAba('clientes')"><h3>Clientes</h3><p>Carteira por vendedor e CPF/CNPJ.</p></div>
+            <div class="menu-card" onclick="mudarAba('clientes')"><h3>Clientes</h3><p>Carteira por vendedor, CPF/CNPJ e saldo fiado.</p></div>
             <div class="menu-card" id="cardMenuHistorico" data-admin-only="1" onclick="mudarAba('historico')"><h3>Histórico &amp; Fiado</h3><p>Saldo devedor, arquivo 6m e 80mm.</p></div>
             <div class="menu-card" id="cardMenuVendedores" data-admin-only="1" onclick="mudarAba('vendedores')"><h3>Vendedores</h3><p>Equipe e senhas (Admin).</p></div>
         </div>
@@ -127,6 +130,7 @@
             <div class="form-group">
                 <label for="vendaCliente">Cliente:</label>
                 <select id="vendaCliente" required></select>
+                <div id="infoSaldoClienteVenda" class="saldo-box">Saldo devedor do cliente: R$ 0,00</div>
             </div>
             <div class="form-group">
                 <label for="vendaVendedorExibicao">Vendedor:</label>
@@ -266,7 +270,17 @@
         </form>
         <div class="table-wrap">
             <table>
-                <thead><tr><th>Nome</th><th>CPF/CNPJ</th><th>Telefone</th><th>Endereço</th><th>Vendedor</th><th>Ações</th></tr></thead>
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>CPF/CNPJ</th>
+                        <th>Telefone</th>
+                        <th>Endereço</th>
+                        <th>Vendedor</th>
+                        <th>Saldo Devedor</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
                 <tbody id="tabelaClientes"></tbody>
             </table>
         </div>
@@ -278,7 +292,7 @@
         <div class="dashboard-cards">
             <div class="card"><h4>Faturamento (exibido)</h4><p id="fatTotal">R$ 0,00</p></div>
             <div class="card" data-admin-only="1"><h4>Faturamento Mensal</h4><p id="fatMensal" style="color:#1e7e34;">R$ 0,00</p></div>
-            <div class="card"><h4>Saldo Fiado</h4><p id="saldoFiadoTotal" style="color:#e67e22;">R$ 0,00</p></div>
+            <div class="card"><h4>Saldo Fiado (Clientes)</h4><p id="saldoFiadoTotal" style="color:#e67e22;">R$ 0,00</p></div>
             <div class="card"><h4>Pedidos</h4><p id="totalQtdVendas">0</p></div>
         </div>
         <div class="toolbar">
@@ -368,6 +382,7 @@
     const isCancelada = v => v && (v.status === "Cancelada" || v.statusFiado === "Cancelado");
     const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     const normCat = c => CATEGORIAS.find(x => x.toLowerCase() === String(c || "").trim().toLowerCase()) || "Mercearia";
+    const roundMoney = n => Math.round((Number(n) || 0) * 100) / 100;
 
     function normalizarFoneWhatsapp(fone) {
         const d = String(fone || "").replace(/\D/g, "");
@@ -377,9 +392,30 @@
         return d;
     }
 
+    function buscarCliente(clienteId, clienteNome) {
+        return clientesCache.find(c => (clienteId && c.id === clienteId) || (clienteNome && c.nome === clienteNome)) || null;
+    }
+
     function buscarTelefoneCliente(clienteId, clienteNome) {
-        const cli = clientesCache.find(c => (clienteId && c.id === clienteId) || (clienteNome && c.nome === clienteNome));
+        const cli = buscarCliente(clienteId, clienteNome);
         return normalizarFoneWhatsapp(cli?.telefone || "");
+    }
+
+    function atualizarResumoSaldoClienteVenda() {
+        const sel = document.getElementById("vendaCliente");
+        const box = document.getElementById("infoSaldoClienteVenda");
+        if (!sel || !box) return;
+        const cli = clientesCache.find(c => c.id === sel.value);
+        if (!cli) {
+            box.textContent = "Saldo devedor do cliente: R$ 0,00";
+            box.classList.remove("devedor");
+            return;
+        }
+        const saldo = roundMoney(cli.saldoDevedor);
+        box.textContent = saldo > 0
+            ? `Saldo devedor atual de ${cli.nome}: R$ ${saldo.toFixed(2)} (será somado se vender no Fiado)`
+            : `Saldo devedor atual de ${cli.nome}: R$ 0,00`;
+        box.classList.toggle("devedor", saldo > 0);
     }
 
     function aplicarPermissoesUI() {
@@ -443,8 +479,11 @@
         if (desconto > 0) linhas.push(`Desconto: R$ ${desconto.toFixed(2)}`);
         linhas.push(`VALOR TOTAL: R$ ${total.toFixed(2)}`);
         if (venda.formaPagamento === "Fiado" && !isCancelada(venda)) {
-            const saldo = +(venda.saldoDevedor ?? total);
-            linhas.push(`Saldo Fiado: R$ ${saldo.toFixed(2)}`);
+            const saldoNota = +(venda.saldoDevedor ?? total);
+            linhas.push(`Saldo desta nota: R$ ${saldoNota.toFixed(2)}`);
+            if (venda.saldoAcumuladoCliente !== undefined) {
+                linhas.push(`Saldo total cliente: R$ ${(+venda.saldoAcumuladoCliente).toFixed(2)}`);
+            }
         }
         return linhas.join("\n");
     }
@@ -550,7 +589,51 @@
         document.getElementById(`aba-${aba}`)?.classList.add("active");
         if (aba === "historico") carregarHistorico();
         if (aba === "produtos") renderProdutos();
+        if (aba === "clientes") renderClientes();
+        if (aba === "vendas") atualizarResumoSaldoClienteVenda();
         aplicarPermissoesUI();
+    }
+
+    function renderProdutos() {
+        const catVenda = document.getElementById("filtroCategoriaVenda")?.value || "TODAS";
+        const buscaVenda = (document.getElementById("buscaProdutoVenda")?.value || "").trim().toLowerCase();
+        const prodVenda = produtosCache.filter(p =>
+            (catVenda === "TODAS" || p.categoria === catVenda) &&
+            (!buscaVenda || p.nome.toLowerCase().includes(buscaVenda))
+        );
+        const selProd = document.getElementById("selectProdutoVenda");
+        if (selProd) {
+            selProd.innerHTML = prodVenda.length
+                ? prodVenda.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.nome)} — R$ ${(+p.preco || 0).toFixed(2)} (Est: ${p.estoque})</option>`).join("")
+                : '<option value="">Nenhum produto encontrado</option>';
+        }
+
+        const catTab = document.getElementById("filtroCategoriaProdutos")?.value || "TODAS";
+        const buscaTab = (document.getElementById("buscaProdutoTabela")?.value || "").trim().toLowerCase();
+        const vis = produtosCache.filter(p =>
+            (catTab === "TODAS" || p.categoria === catTab) &&
+            (!buscaTab || p.nome.toLowerCase().includes(buscaTab))
+        );
+        const cont = document.getElementById("contadorCategoriaProdutos");
+        if (cont) cont.textContent = `${vis.length} itens`;
+
+        const admin = isAdmin();
+        const tbody = document.getElementById("tabelaProdutos");
+        if (tbody) {
+            tbody.innerHTML = vis.map(p => `<tr>
+                <td>${escapeHtml(p.nome)}</td>
+                <td>${escapeHtml(p.categoria)}</td>
+                <td data-admin-only="1" style="display:${admin ? "table-cell" : "none"};">R$ ${(+p.custo || 0).toFixed(2)}</td>
+                <td>R$ ${(+p.preco || 0).toFixed(2)}</td>
+                <td>${p.estoque}</td>
+                <td>
+                    ${admin ? `
+                        <button type="button" class="btn btn-edit" data-acao="ed-prod" data-id="${escapeHtml(p.id)}">Editar</button>
+                        <button type="button" class="btn btn-delete" data-acao="ex-prod" data-id="${escapeHtml(p.id)}">Excluir</button>
+                    ` : `<span style="color:#888;font-size:12px;">Somente leitura</span>`}
+                </td>
+            </tr>`).join("");
+        }
     }
 
     function iniciarListeners() {
@@ -573,9 +656,12 @@
         }));
 
         unsubs.push(db.collection("clientes").onSnapshot(snap => {
-            clientesCache = snap.docs.map(d => ({ id: d.id, ...d.data() }))
-                .sort((a, b) => String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR", { sensitivity: "base" }));
+            clientesCache = snap.docs.map(d => {
+                const x = d.data();
+                return { id: d.id, ...x, saldoDevedor: roundMoney(x.saldoDevedor) };
+            }).sort((a, b) => String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR", { sensitivity: "base" }));
             renderClientes();
+            if (isAdmin()) renderHistorico();
         }));
 
         if (isAdmin()) {
@@ -586,58 +672,65 @@
                 renderClientes();
             }));
 
-            unsubs.push(db.collection("vendas").where("statusFiado", "==", "Aberto").onSnapshot(snap => {
+            unsubs.push(db.collection("vendas").where("formaPagamento", "==", "Fiado").onSnapshot(snap => {
                 fiadosCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
                 clearTimeout(timerHist); timerHist = setTimeout(renderHistorico, 100);
             }));
         }
     }
 
-    function renderProdutos() {
-        const catTab = document.getElementById("filtroCategoriaProdutos")?.value || "TODAS";
-        const buscaTab = (document.getElementById("buscaProdutoTabela")?.value || "").toLowerCase().trim();
-        const listaTab = produtosCache.filter(p => (catTab === "TODAS" || p.categoria === catTab) && (!buscaTab || p.nome.toLowerCase().includes(buscaTab)));
-        const admin = isAdmin();
-
-        document.getElementById("contadorCategoriaProdutos").innerText = `${listaTab.length} itens (mostrando até 80)`;
-        document.getElementById("tabelaProdutos").innerHTML = listaTab.slice(0, 80).map(p => `<tr>
-            <td>${escapeHtml(p.nome)}</td>
-            <td>${escapeHtml(p.categoria)}</td>
-            <td data-admin-only="1" style="display:${admin ? "table-cell" : "none"};">R$ ${(p.custo || 0).toFixed(2)}</td>
-            <td>R$ ${p.preco.toFixed(2)}</td>
-            <td>${p.estoque}</td>
-            <td>${admin
-                ? `<button type="button" class="btn btn-edit" data-acao="ed-prod" data-id="${escapeHtml(p.id)}">Editar</button>
-                   <button type="button" class="btn btn-delete" data-acao="ex-prod" data-id="${escapeHtml(p.id)}">Excluir</button>`
-                : `<span style="color:#888;font-size:12px;">Somente Admin</span>`
-            }</td>
-        </tr>`).join("");
-
-        const catVenda = document.getElementById("filtroCategoriaVenda")?.value || "TODAS";
-        const buscaVenda = (document.getElementById("buscaProdutoVenda")?.value || "").toLowerCase().trim();
-        const listaVenda = produtosCache.filter(p => (catVenda === "TODAS" || p.categoria === catVenda) && (!buscaVenda || p.nome.toLowerCase().includes(buscaVenda))).slice(0, 120);
-
-        document.getElementById("selectProdutoVenda").innerHTML = '<option value="">Selecione...</option>' +
-            listaVenda.map(p => `<option value="${escapeHtml(p.id)}">[${escapeHtml(p.categoria)}] ${escapeHtml(p.nome)} - R$ ${p.preco.toFixed(2)} (Est: ${p.estoque})</option>`).join("");
-    }
-
     function renderClientes() {
         const vis = isAdmin() ? clientesCache : clientesCache.filter(c => c.vendedor === usuarioLogado.nome);
-        document.getElementById("tabelaClientes").innerHTML = vis.map(c => `<tr>
-            <td>${escapeHtml(c.nome)}</td><td>${escapeHtml(c.documento || "-")}</td><td>${escapeHtml(c.telefone || "-")}</td>
-            <td>${escapeHtml(c.endereco || "-")}</td><td>${escapeHtml(c.vendedor || "-")}</td>
-            <td><button type="button" class="btn btn-edit" data-acao="ed-cli" data-id="${escapeHtml(c.id)}">Editar</button>
-                <button type="button" class="btn btn-delete" data-acao="ex-cli" data-id="${escapeHtml(c.id)}">Excluir</button></td>
-        </tr>`).join("");
-        document.getElementById("vendaCliente").innerHTML = '<option value="">Selecione...</option>' + vis.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.nome)}</option>`).join("");
+        const selCliAtual = document.getElementById("vendaCliente")?.value || "";
+
+        const tbody = document.getElementById("tabelaClientes");
+        if (tbody) {
+            tbody.innerHTML = vis.map(c => {
+                const saldo = roundMoney(c.saldoDevedor);
+                const badge = saldo > 0
+                    ? `<span class="badge badge-fiado">R$ ${saldo.toFixed(2)}</span>`
+                    : `<span class="badge badge-pago">R$ 0,00</span>`;
+                return `<tr>
+                    <td>${escapeHtml(c.nome)}</td>
+                    <td>${escapeHtml(c.documento || "-")}</td>
+                    <td>${escapeHtml(c.telefone || "-")}</td>
+                    <td>${escapeHtml(c.endereco || "-")}</td>
+                    <td>${escapeHtml(c.vendedor || "-")}</td>
+                    <td>${badge}</td>
+                    <td>
+                        <button type="button" class="btn btn-edit" data-acao="ed-cli" data-id="${escapeHtml(c.id)}">Editar</button>
+                        <button type="button" class="btn btn-delete" data-acao="ex-cli" data-id="${escapeHtml(c.id)}">Excluir</button>
+                    </td>
+                </tr>`;
+            }).join("");
+        }
+
+        const selCli = document.getElementById("vendaCliente");
+        if (selCli) {
+            selCli.innerHTML = '<option value="">Selecione...</option>' + vis.map(c => {
+                const saldo = roundMoney(c.saldoDevedor);
+                const sufixo = saldo > 0 ? ` [Deve R$ ${saldo.toFixed(2)}]` : "";
+                return `<option value="${escapeHtml(c.id)}">${escapeHtml(c.nome + sufixo)}</option>`;
+            }).join("");
+            if (selCliAtual && vis.some(c => c.id === selCliAtual)) {
+                selCli.value = selCliAtual;
+            }
+            atualizarResumoSaldoClienteVenda();
+        }
 
         const selVend = document.getElementById("vendedorClienteCad");
-        selVend.innerHTML = '<option value="">Selecione...</option>' + vendedoresCache.map(v => `<option value="${escapeHtml(v.nome)}">${escapeHtml(v.nome)}</option>`).join("") + '<option value="Administrador">Administrador</option>';
-        if (!isAdmin()) { selVend.value = usuarioLogado.nome; selVend.disabled = true; } else selVend.disabled = false;
+        if (selVend) {
+            const vendAtual = selVend.value;
+            selVend.innerHTML = '<option value="">Selecione...</option>' + vendedoresCache.map(v => `<option value="${escapeHtml(v.nome)}">${escapeHtml(v.nome)}</option>`).join("") + '<option value="Administrador">Administrador</option>';
+            if (!isAdmin()) { selVend.value = usuarioLogado.nome; selVend.disabled = true; }
+            else { selVend.disabled = false; if (vendAtual) selVend.value = vendAtual; }
+        }
     }
 
     function renderVendedores() {
-        document.getElementById("tabelaVendedores").innerHTML = vendedoresCache.map(v => `<tr>
+        const tbody = document.getElementById("tabelaVendedores");
+        if (!tbody) return;
+        tbody.innerHTML = vendedoresCache.map(v => `<tr>
             <td>${escapeHtml(v.nome)}</td><td>${escapeHtml(v.tipo || "-")}</td><td>${escapeHtml(v.telefone || "-")}</td>
             <td><button type="button" class="btn btn-delete" data-acao="ex-vend" data-id="${escapeHtml(v.id)}">Excluir</button></td>
         </tr>`).join("");
@@ -662,7 +755,7 @@
 
         const vis = Array.from(map.values());
         const mesAtual = new Date().toISOString().slice(0, 7);
-        let fat = 0, saldoTotal = 0, fatMensal = 0;
+        let fat = 0, fatMensal = 0;
 
         Array.from(todasVendasMap.values()).forEach(v => {
             if (isCancelada(v)) return;
@@ -670,16 +763,15 @@
             if (refMes === mesAtual) fatMensal += (+v.total || 0);
         });
 
+        const saldoTotalClientes = clientesCache.reduce((acc, c) => acc + roundMoney(c.saldoDevedor), 0);
+
         document.getElementById("tabelaHistorico").innerHTML = vis.map(v => {
             const cancelada = isCancelada(v);
             const total = +v.total || 0;
             const isFiado = v.formaPagamento === "Fiado";
             const saldo = cancelada ? 0 : (isFiado ? +(v.saldoDevedor ?? total) : 0);
 
-            if (!cancelada) {
-                fat += total;
-                saldoTotal += saldo;
-            }
+            if (!cancelada) fat += total;
 
             const badgeHtml = cancelada
                 ? `<span class="badge badge-cancelada">Cancelada</span>`
@@ -708,7 +800,7 @@
 
         document.getElementById("fatTotal").innerText = `R$ ${fat.toFixed(2)}`;
         document.getElementById("fatMensal").innerText = `R$ ${fatMensal.toFixed(2)}`;
-        document.getElementById("saldoFiadoTotal").innerText = `R$ ${saldoTotal.toFixed(2)}`;
+        document.getElementById("saldoFiadoTotal").innerText = `R$ ${saldoTotalClientes.toFixed(2)}`;
         document.getElementById("totalQtdVendas").innerText = vis.length;
     }
 
@@ -719,7 +811,7 @@
 
         const motivo = prompt("Motivo do cancelamento (opcional):");
         if (motivo === null) return;
-        if (!confirm("Confirma o cancelamento desta nota e o estorno do estoque?")) return;
+        if (!confirm("Confirma o cancelamento desta nota, estorno do estoque e ajuste do saldo do cliente?")) return;
 
         operacaoEmAndamento = true;
         try {
@@ -736,6 +828,13 @@
 
                 const bSnap = await tx.get(bRef);
 
+                let cRef = null;
+                let cSnap = null;
+                if (venda.clienteId) {
+                    cRef = db.collection("clientes").doc(venda.clienteId);
+                    cSnap = await tx.get(cRef);
+                }
+
                 const itens = Array.isArray(venda.itens) ? venda.itens : [];
                 const ajustesEstoque = [];
 
@@ -750,6 +849,10 @@
                     }
                 }
 
+                const saldoPendenteNota = venda.formaPagamento === "Fiado"
+                    ? roundMoney(venda.saldoDevedor ?? venda.total ?? 0)
+                    : 0;
+
                 const patch = {
                     status: "Cancelada",
                     statusFiado: "Cancelado",
@@ -763,11 +866,17 @@
                     tx.update(aj.pRef, { estoque: aj.novoEstoque });
                 }
 
+                if (cRef && cSnap && cSnap.exists && saldoPendenteNota > 0) {
+                    const saldoCliAtual = roundMoney(cSnap.data().saldoDevedor);
+                    const novoSaldoCli = Math.max(0, roundMoney(saldoCliAtual - saldoPendenteNota));
+                    tx.update(cRef, { saldoDevedor: novoSaldoCli });
+                }
+
                 tx.update(vRef, patch);
                 if (bSnap.exists) tx.update(bRef, patch);
             });
 
-            alert("Nota cancelada e estoque estornado com sucesso.");
+            alert("Nota cancelada, estoque estornado e saldo do cliente atualizado.");
             carregarHistorico();
         } catch (e) {
             alert("Erro ao cancelar nota: " + e.message);
@@ -868,8 +977,11 @@
         if (operacaoEmAndamento) return;
         if (!carrinho.length) return alert("Adicione ao menos um produto.");
         const cliSel = document.getElementById("vendaCliente");
-        const clienteNome = cliSel.options[cliSel.selectedIndex]?.text || "";
-        if (!cliSel.value) return alert("Selecione um cliente.");
+        const clienteId = cliSel.value;
+        if (!clienteId) return alert("Selecione um cliente.");
+
+        const cliObj = clientesCache.find(c => c.id === clienteId);
+        const clienteNome = cliObj?.nome || (cliSel.options[cliSel.selectedIndex]?.text || "");
 
         const formaPagamento = document.getElementById("formaPagamento").value;
         const desconto = Math.max(0, parseFloat(document.getElementById("descontoVenda").value) || 0);
@@ -878,13 +990,13 @@
             precoUnit: Math.max(0, +i.precoUnit || 0)
         }));
         const bruto = itensFinal.reduce((acc, i) => acc + (i.qtd * i.precoUnit), 0);
-        const total = Math.max(0, bruto - desconto);
+        const total = roundMoney(Math.max(0, bruto - desconto));
         const agora = new Date();
 
         const venda = {
             data: agora.toISOString(),
             dataHora: agora.toLocaleString("pt-BR"),
-            clienteId: cliSel.value,
+            clienteId,
             cliente: clienteNome,
             vendedor: usuarioLogado.nome,
             formaPagamento,
@@ -901,16 +1013,31 @@
         if (btn) btn.disabled = true;
 
         try {
-            // 1. Transação isolada APENAS no contador (leitura -> escrita)
-            const cRef = db.collection("contadores").doc("pedidos");
-            const prox = await db.runTransaction(async (tx) => {
-                const cSnap = await tx.get(cRef);
+            // 1. Transação atômica: contador + soma acumulativa do saldo do cliente no Fiado
+            const cRef = db.collection("clientes").doc(clienteId);
+            const cRefContador = db.collection("contadores").doc("pedidos");
+
+            const resultadoTx = await db.runTransaction(async (tx) => {
+                const cSnap = await tx.get(cRefContador);
                 const proximoNumero = (cSnap.exists ? (+cSnap.data().ultimo || 0) : 0) + 1;
-                tx.set(cRef, { ultimo: proximoNumero }, { merge: true });
-                return proximoNumero;
+                tx.set(cRefContador, { ultimo: proximoNumero }, { merge: true });
+
+                let saldoAnterior = 0;
+                let saldoAcumulado = 0;
+                if (formaPagamento === "Fiado") {
+                    const cliSnap = await tx.get(cRef);
+                    saldoAnterior = cliSnap.exists ? roundMoney(cliSnap.data().saldoDevedor) : 0;
+                    saldoAcumulado = roundMoney(saldoAnterior + total);
+                    tx.set(cRef, { saldoDevedor: saldoAcumulado }, { merge: true });
+                }
+                return { proximoNumero, saldoAnterior, saldoAcumulado };
             });
 
-            venda.numeroPedido = String(prox).padStart(6, "0");
+            venda.numeroPedido = String(resultadoTx.proximoNumero).padStart(6, "0");
+            if (formaPagamento === "Fiado") {
+                venda.saldoAnteriorCliente = resultadoTx.saldoAnterior;
+                venda.saldoAcumuladoCliente = resultadoTx.saldoAcumulado;
+            }
 
             // 2. Escritas em lote (venda, backup e baixa atômica de estoque)
             const batch = db.batch();
@@ -964,6 +1091,8 @@
         });
         document.getElementById("btnSairSistema").addEventListener("click", sairDoSistema);
 
+        document.getElementById("vendaCliente").addEventListener("change", atualizarResumoSaldoClienteVenda);
+
         ["filtroCategoriaVenda", "buscaProdutoVenda", "filtroCategoriaProdutos", "buscaProdutoTabela"].forEach(id =>
             document.getElementById(id).addEventListener("input", renderProdutos)
         );
@@ -1015,15 +1144,18 @@
             const docVal = document.getElementById("docClienteCad").value.trim();
             if (!validarCpfCnpj(docVal)) return alert("CPF/CNPJ inválido.");
             const id = document.getElementById("clienteIdInput").value;
+            const existente = id ? clientesCache.find(c => c.id === id) : null;
             const dados = {
                 nome: document.getElementById("nomeClienteCad").value.trim(),
                 documento: docVal,
                 telefone: document.getElementById("telClienteCad").value.trim(),
                 endereco: document.getElementById("enderecoClienteCad").value.trim(),
-                vendedor: !isAdmin() ? usuarioLogado.nome : document.getElementById("vendedorClienteCad").value
+                vendedor: !isAdmin() ? usuarioLogado.nome : document.getElementById("vendedorClienteCad").value,
+                saldoDevedor: existente ? roundMoney(existente.saldoDevedor) : 0
             };
             (id ? db.collection("clientes").doc(id).set(dados, { merge: true }) : db.collection("clientes").add(dados)).then(() => {
                 e.target.reset(); document.getElementById("clienteIdInput").value = "";
+                atualizarResumoSaldoClienteVenda();
             });
         });
 
@@ -1100,6 +1232,7 @@
                 document.getElementById("docClienteCad").value = c.documento || "";
                 document.getElementById("telClienteCad").value = c.telefone || "";
                 document.getElementById("enderecoClienteCad").value = c.endereco || "";
+                if (isAdmin() && c.vendedor) document.getElementById("vendedorClienteCad").value = c.vendedor;
             }
             if (acao === "ex-cli" && confirm("Excluir?")) db.collection("clientes").doc(id).delete();
             if (acao === "ex-vend") {
@@ -1122,21 +1255,53 @@
             }
             if (acao === "abater" || acao === "somar" || acao === "liq") {
                 if (!isAdmin()) return alert("Apenas o Administrador pode alterar fiados.");
+                if (operacaoEmAndamento) return;
                 const v = vendasCache.find(x => x.id === id) || fiadosCache.find(x => x.id === id); if (!v) return;
                 if (isCancelada(v)) return alert("Nota cancelada não pode ter fiado alterado.");
-                const atual = +(v.saldoDevedor ?? v.total ?? 0);
-                let novo = atual;
+
+                const saldoNotaAtual = roundMoney(v.saldoDevedor ?? v.total ?? 0);
+                let novoSaldoNota = saldoNotaAtual;
+
                 if (acao === "liq") {
-                    novo = 0;
+                    novoSaldoNota = 0;
                 } else if (acao === "abater") {
-                    const val = parseFloat((prompt(`Saldo R$ ${atual.toFixed(2)}. Abater quanto?`) || "0").replace(",", ".")) || 0;
-                    novo = Math.max(0, atual - val);
+                    const val = parseFloat((prompt(`Saldo da nota R$ ${saldoNotaAtual.toFixed(2)}. Abater quanto?`) || "0").replace(",", ".")) || 0;
+                    if (val <= 0) return;
+                    novoSaldoNota = Math.max(0, roundMoney(saldoNotaAtual - val));
                 } else if (acao === "somar") {
-                    const val = parseFloat((prompt(`Saldo R$ ${atual.toFixed(2)}. Somar quanto?`) || "0").replace(",", ".")) || 0;
-                    novo = Math.max(0, atual + val);
+                    const val = parseFloat((prompt(`Saldo da nota R$ ${saldoNotaAtual.toFixed(2)}. Somar quanto?`) || "0").replace(",", ".")) || 0;
+                    if (val <= 0) return;
+                    novoSaldoNota = roundMoney(saldoNotaAtual + val);
                 }
-                await db.collection("vendas").doc(id).update({ saldoDevedor: novo, statusFiado: novo <= 0 ? "Liquidado" : "Aberto" });
-                carregarHistorico();
+
+                const delta = roundMoney(novoSaldoNota - saldoNotaAtual);
+                operacaoEmAndamento = true;
+                try {
+                    const vRef = db.collection("vendas").doc(id);
+                    await db.runTransaction(async (tx) => {
+                        const vSnap = await tx.get(vRef);
+                        if (!vSnap.exists) throw new Error("Venda não encontrada.");
+                        const vendaAtual = vSnap.data();
+                        const cRef = vendaAtual.clienteId ? db.collection("clientes").doc(vendaAtual.clienteId) : null;
+                        const cSnap = cRef ? await tx.get(cRef) : null;
+
+                        tx.update(vRef, {
+                            saldoDevedor: novoSaldoNota,
+                            statusFiado: novoSaldoNota <= 0 ? "Liquidado" : "Aberto"
+                        });
+
+                        if (cRef && cSnap && cSnap.exists && delta !== 0) {
+                            const saldoCliAtual = roundMoney(cSnap.data().saldoDevedor);
+                            const novoSaldoCli = Math.max(0, roundMoney(saldoCliAtual + delta));
+                            tx.update(cRef, { saldoDevedor: novoSaldoCli });
+                        }
+                    });
+                    carregarHistorico();
+                } catch (err) {
+                    alert("Erro ao atualizar fiado: " + err.message);
+                } finally {
+                    operacaoEmAndamento = false;
+                }
             }
         });
     });

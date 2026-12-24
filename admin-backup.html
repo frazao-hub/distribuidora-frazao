@@ -781,17 +781,21 @@
         operacaoEmAndamento = true;
         try {
             const cRef = db.collection("clientes").doc(clienteId);
+            const movRef = db.collection("historico_fiado").doc();
+
             await db.runTransaction(async (tx) => {
+                // 1. LEITURA
                 const cSnap = await tx.get(cRef);
                 if (!cSnap.exists) throw new Error("Cliente não encontrado.");
                 const saldoAtualTx = roundMoney(cSnap.data().saldoDevedor);
+
                 let saldoNovoTx = saldoAtualTx;
                 if (acao === "cli-liq") saldoNovoTx = 0;
                 else if (acao === "cli-somar") saldoNovoTx = roundMoney(saldoAtualTx + valorMov);
                 else if (acao === "cli-abater") saldoNovoTx = Math.max(0, roundMoney(saldoAtualTx - valorMov));
 
+                // 2. ESCRITAS
                 tx.set(cRef, { saldoDevedor: saldoNovoTx }, { merge: true });
-                const movRef = db.collection("historico_fiado").doc();
                 tx.set(movRef, {
                     clienteId,
                     cliente: cli.nome,
@@ -903,6 +907,7 @@
             const bRef = db.collection("vendas_backup").doc(vendaId);
 
             await db.runTransaction(async (tx) => {
+                // 1. TODAS AS LEITURAS PRIMEIRO
                 const vSnap = await tx.get(vRef);
                 if (!vSnap.exists) throw new Error("Nota não encontrada.");
                 const venda = vSnap.data();
@@ -911,31 +916,35 @@
                 }
 
                 const bSnap = await tx.get(bRef);
-
-                let cRef = null;
-                let cSnap = null;
-                if (venda.clienteId) {
-                    cRef = db.collection("clientes").doc(venda.clienteId);
-                    cSnap = await tx.get(cRef);
-                }
+                const cRef = venda.clienteId ? db.collection("clientes").doc(venda.clienteId) : null;
+                const cSnap = cRef ? await tx.get(cRef) : null;
 
                 const itens = Array.isArray(venda.itens) ? venda.itens : [];
-                const ajustesEstoque = [];
-
+                const leiturasProdutos = [];
                 for (const item of itens) {
                     if (!item.produtoId) continue;
                     const pRef = db.collection("produtos").doc(item.produtoId);
                     const pSnap = await tx.get(pRef);
+                    leiturasProdutos.push({ pRef, pSnap, qtd: +item.qtd || 0 });
+                }
+
+                // 2. TODAS AS ESCRITAS DEPOIS
+                for (const { pRef, pSnap, qtd } of leiturasProdutos) {
                     if (pSnap.exists) {
                         const estAtual = +pSnap.data().estoque || 0;
-                        const qtd = +item.qtd || 0;
-                        ajustesEstoque.push({ pRef, novoEstoque: estAtual + qtd });
+                        tx.update(pRef, { estoque: estAtual + qtd });
                     }
                 }
 
                 const saldoPendenteNota = venda.formaPagamento === "Fiado"
                     ? roundMoney(venda.saldoDevedor ?? venda.total ?? 0)
                     : 0;
+
+                if (cRef && cSnap && cSnap.exists && saldoPendenteNota > 0) {
+                    const saldoCliAtual = roundMoney(cSnap.data().saldoDevedor);
+                    const novoSaldoCli = Math.max(0, roundMoney(saldoCliAtual - saldoPendenteNota));
+                    tx.update(cRef, { saldoDevedor: novoSaldoCli });
+                }
 
                 const patch = {
                     status: "Cancelada",
@@ -945,16 +954,6 @@
                     canceladaEm: new Date().toISOString(),
                     canceladaPor: usuarioLogado.nome
                 };
-
-                for (const aj of ajustesEstoque) {
-                    tx.update(aj.pRef, { estoque: aj.novoEstoque });
-                }
-
-                if (cRef && cSnap && cSnap.exists && saldoPendenteNota > 0) {
-                    const saldoCliAtual = roundMoney(cSnap.data().saldoDevedor);
-                    const novoSaldoCli = Math.max(0, roundMoney(saldoCliAtual - saldoPendenteNota));
-                    tx.update(cRef, { saldoDevedor: novoSaldoCli });
-                }
 
                 tx.update(vRef, patch);
                 if (bSnap.exists) tx.update(bRef, patch);
@@ -1101,16 +1100,22 @@
             const cRefContador = db.collection("contadores").doc("pedidos");
 
             const resultadoTx = await db.runTransaction(async (tx) => {
+                // 1. TODAS AS LEITURAS PRIMEIRO
                 const cSnap = await tx.get(cRefContador);
-                const proximoNumero = (cSnap.exists ? (+cSnap.data().ultimo || 0) : 0) + 1;
-                tx.set(cRefContador, { ultimo: proximoNumero }, { merge: true });
+                const cliSnap = formaPagamento === "Fiado" ? await tx.get(cRef) : null;
 
+                // 2. CÁLCULOS
+                const proximoNumero = (cSnap.exists ? (+cSnap.data().ultimo || 0) : 0) + 1;
                 let saldoAnterior = 0;
                 let saldoAcumulado = 0;
                 if (formaPagamento === "Fiado") {
-                    const cliSnap = await tx.get(cRef);
-                    saldoAnterior = cliSnap.exists ? roundMoney(cliSnap.data().saldoDevedor) : 0;
+                    saldoAnterior = cliSnap && cliSnap.exists ? roundMoney(cliSnap.data().saldoDevedor) : 0;
                     saldoAcumulado = roundMoney(saldoAnterior + total);
+                }
+
+                // 3. TODAS AS ESCRITAS DEPOIS
+                tx.set(cRefContador, { ultimo: proximoNumero }, { merge: true });
+                if (formaPagamento === "Fiado") {
                     tx.set(cRef, { saldoDevedor: saldoAcumulado }, { merge: true });
                 }
                 return { proximoNumero, saldoAnterior, saldoAcumulado };
@@ -1376,12 +1381,14 @@
                 try {
                     const vRef = db.collection("vendas").doc(id);
                     await db.runTransaction(async (tx) => {
+                        // 1. LEITURAS
                         const vSnap = await tx.get(vRef);
                         if (!vSnap.exists) throw new Error("Venda não encontrada.");
                         const vendaAtual = vSnap.data();
                         const cRef = vendaAtual.clienteId ? db.collection("clientes").doc(vendaAtual.clienteId) : null;
                         const cSnap = cRef ? await tx.get(cRef) : null;
 
+                        // 2. ESCRITAS
                         tx.update(vRef, {
                             saldoDevedor: novoSaldoNota,
                             statusFiado: novoSaldoNota <= 0 ? "Liquidado" : "Aberto"

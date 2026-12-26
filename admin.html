@@ -285,7 +285,7 @@
                         <th>Telefone</th>
                         <th>Endereço</th>
                         <th>Vendedor</th>
-                        <th data-admin-only="1">Saldo Devedor</th>
+                        <th>Saldo Devedor</th>
                         <th>Ações</th>
                     </tr>
                 </thead>
@@ -500,8 +500,9 @@
             }
         }
 
+        // Saldo devedor do cliente visível também para o vendedor (somente leitura)
         const boxSaldoVenda = document.getElementById("infoSaldoClienteVenda");
-        if (boxSaldoVenda) boxSaldoVenda.style.display = admin ? "" : "none";
+        if (boxSaldoVenda) boxSaldoVenda.style.display = "";
     }
 
     function montarTextoRecibo(venda) {
@@ -537,7 +538,7 @@
         );
         if (desconto > 0) linhas.push(`Desconto: R$ ${desconto.toFixed(2)}`);
         linhas.push(`VALOR TOTAL: R$ ${total.toFixed(2)}`);
-        if (isAdmin() && venda.formaPagamento === "Fiado" && !isCancelada(venda)) {
+        if (venda.formaPagamento === "Fiado" && !isCancelada(venda)) {
             const saldoNota = +(venda.saldoDevedor ?? total);
             linhas.push(`Saldo desta nota: R$ ${saldoNota.toFixed(2)}`);
             if (venda.saldoAcumuladoCliente !== undefined) {
@@ -654,7 +655,7 @@
                 <td>${escapeHtml(c.telefone || "")}</td>
                 <td>${escapeHtml(c.endereco || "")}</td>
                 <td>${escapeHtml(c.vendedor || "")}</td>
-                <td data-admin-only="1" style="display:${admin ? "table-cell" : "none"};"><strong>R$ ${saldo.toFixed(2)}</strong></td>
+                <td><strong>R$ ${saldo.toFixed(2)}</strong></td>
                 <td>
                     ${admin ? `
                         <button type="button" class="btn btn-edit" data-acao="ed-cli" data-id="${escapeHtml(c.id)}">Editar</button>

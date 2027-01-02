@@ -299,12 +299,15 @@
         <h2>Histórico &amp; Fiado</h2>
         <div class="dashboard-cards">
             <div class="card"><h4>Faturamento (exibido)</h4><p id="fatTotal">R$ 0,00</p></div>
-            <div class="card" data-admin-only="1"><h4>Faturamento Mensal</h4><p id="fatMensal" style="color:#1e7e34;">R$ 0,00</p></div>
+            <div class="card" data-admin-only="1"><h4 id="tituloFatMensal">Faturamento Mensal</h4><p id="fatMensal" style="color:#1e7e34;">R$ 0,00</p></div>
             <div class="card" data-admin-only="1"><h4>Lucro Estimado (exibido)</h4><p id="lucroEstimadoHist" style="color:#1e7e34;">R$ 0,00</p></div>
             <div class="card" data-admin-only="1"><h4>Saldo Fiado (Clientes)</h4><p id="saldoFiadoTotal" style="color:#e67e22;">R$ 0,00</p></div>
             <div class="card"><h4>Pedidos</h4><p id="totalQtdVendas">0</p></div>
         </div>
         <div class="toolbar">
+            <input type="month" id="filtroMesHistorico" title="Fechamento do mês" style="padding:7px 9px;">
+            <button type="button" id="btnMesAtualHistorico" class="btn btn-info" style="font-size:12px;">Mês atual</button>
+            <button type="button" id="btnTodosMesesHistorico" class="btn" style="background:#6c757d;color:#fff;font-size:12px;">Todos os meses</button>
             <select id="filtroClienteHistorico" style="min-width:220px;">
                 <option value="TODOS">Todos os clientes</option>
             </select>
@@ -409,7 +412,8 @@
     let usuarioLogado = { perfil: "admin", nome: "Administrador" };
     let produtosCache = [], clientesCache = [], vendedoresCache = [], vendasCache = [], fiadosCache = [], carrinho = [];
     let vendasClienteBuscaCache = [], clienteBuscaCarregadoId = "";
-    let filtroClienteHistorico = "TODOS", ultimoTextoItensNF = "";
+    let vendasMesBuscaCache = [], mesBuscaCarregadoChave = "";
+    let filtroClienteHistorico = "TODOS", filtroMesHistorico = "", filtrarTabelaPorMes = true, ultimoTextoItensNF = "";
     let limiteVendas = 50, apenasFiados = false, listenersAtivos = false, ultimoReciboTexto = "", ultimoTelefoneCliente = "";
     let unsubs = [];
     let operacaoEmAndamento = false;
@@ -419,6 +423,35 @@
     const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     const normCat = c => CATEGORIAS.find(x => x.toLowerCase() === String(c || "").trim().toLowerCase()) || "Mercearia";
     const roundMoney = n => Math.round((Number(n) || 0) * 100) / 100;
+
+    function chaveMesAtual() {
+        const agora = new Date();
+        return `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    function obterChaveMesVenda(v) {
+        const raw = v?.data || v?.dataHora || "";
+        if (!raw) return "";
+        const isoMatch = String(raw).match(/^(\d{4}-\d{2})/);
+        if (isoMatch) return isoMatch[1];
+        const brMatch = String(raw).match(/^\d{2}\/(\d{2})\/(\d{4})/);
+        if (brMatch) return `${brMatch[2]}-${brMatch[1]}`;
+        const dt = new Date(raw);
+        if (Number.isNaN(dt.getTime())) return "";
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    function sincronizarControlesMes() {
+        if (!filtroMesHistorico) filtroMesHistorico = chaveMesAtual();
+        const inputMes = document.getElementById("filtroMesHistorico");
+        if (inputMes && inputMes.value !== filtroMesHistorico) {
+            inputMes.value = filtroMesHistorico;
+        }
+        const btnTodos = document.getElementById("btnTodosMesesHistorico");
+        if (btnTodos) {
+            btnTodos.style.background = filtrarTabelaPorMes ? "#6c757d" : "#1e7e34";
+        }
+    }
 
     function normalizarFoneWhatsapp(fone) {
         const d = String(fone || "").replace(/\D/g, "");
@@ -479,7 +512,6 @@
             if ("disabled" in el && !el.classList.contains("tab-content") && el.tagName !== "FORM") el.disabled = !admin;
         });
 
-        // Custo / estoque / cadastro de produto: somente Admin
         ["precoProduto", "custoProduto", "nomeProduto", "estoqueProduto"].forEach(id => {
             const inp = document.getElementById(id);
             if (inp) inp.readOnly = !admin;
@@ -487,7 +519,6 @@
         const catInput = document.getElementById("categoriaProduto");
         if (catInput) catInput.disabled = !admin;
 
-        // Cadastro de cliente: liberado para Vendedor, travado na carteira dele
         const formCliente = document.getElementById("clienteForm");
         if (formCliente) formCliente.style.display = "grid";
         const selVendCli = document.getElementById("vendedorClienteCad");
@@ -500,7 +531,6 @@
             }
         }
 
-        // Saldo devedor do cliente visível também para o vendedor (somente leitura)
         const boxSaldoVenda = document.getElementById("infoSaldoClienteVenda");
         if (boxSaldoVenda) boxSaldoVenda.style.display = "";
     }
@@ -778,6 +808,7 @@
 
     async function carregarHistorico() {
         if (!db || !isAdmin()) return;
+        sincronizarControlesMes();
         const infoLimite = document.getElementById("infoLimiteVendas");
         if (infoLimite) infoLimite.textContent = `Até ${limiteVendas} vendas`;
 
@@ -788,9 +819,39 @@
             ]);
             vendasCache = snapVendas.docs.map(d => ({ id: d.id, ...d.data() }));
             fiadosCache = snapFiados.docs.map(d => ({ id: d.id, ...d.data() }));
+            if (filtroMesHistorico) await buscarVendasMesNoFirestore(filtroMesHistorico, true);
             renderHistorico();
         } catch (e) {
             console.error("Erro ao carregar histórico:", e);
+        }
+    }
+
+    async function buscarVendasMesNoFirestore(chaveMes, forcarAtualizacao = false) {
+        if (!db || !chaveMes || !/^\d{4}-\d{2}$/.test(chaveMes)) {
+            vendasMesBuscaCache = [];
+            mesBuscaCarregadoChave = "";
+            return;
+        }
+        if (!forcarAtualizacao && mesBuscaCarregadoChave === chaveMes) return;
+
+        const [anoStr, mesStr] = chaveMes.split("-");
+        const ano = Number(anoStr);
+        const mes = Number(mesStr);
+        const inicioIso = new Date(ano, mes - 1, 1, 0, 0, 0, 0).toISOString();
+        const fimIso = new Date(ano, mes, 1, 0, 0, 0, 0).toISOString();
+
+        try {
+            const snap = await db.collection("vendas")
+                .where("data", ">=", inicioIso)
+                .where("data", "<", fimIso)
+                .limit(500)
+                .get();
+            vendasMesBuscaCache = snap.docs
+                .map(d => ({ id: d.id, ...d.data() }))
+                .sort((a, b) => String(b.data || "").localeCompare(String(a.data || "")));
+            mesBuscaCarregadoChave = chaveMes;
+        } catch (e) {
+            console.error("Erro ao buscar vendas do mês no Firestore:", e);
         }
     }
 
@@ -840,6 +901,7 @@
         const cli = clientesCache.find(c => c.id === filtroClienteHistorico);
         const nomeCli = cli ? cli.nome : (ativas[0].cliente || "Cliente");
         const docCli = cli && cli.documento ? ` - ${cli.documento}` : "";
+        const sufixoMes = (filtrarTabelaPorMes && filtroMesHistorico) ? ` [${filtroMesHistorico}]` : "";
 
         const mapaItens = new Map();
         let totalBruto = 0, totalDescontos = 0;
@@ -862,7 +924,7 @@
         });
 
         const listaOrdenada = Array.from(mapaItens.values()).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
-        titulo.textContent = `Resumo para NF-e: ${nomeCli}${docCli} (${ativas.length} pedido(s))`;
+        titulo.textContent = `Resumo para NF-e: ${nomeCli}${docCli}${sufixoMes} (${ativas.length} pedido(s))`;
 
         tbody.innerHTML = listaOrdenada.map(item => {
             const unitMedio = item.qtd > 0 ? item.subtotal / item.qtd : 0;
@@ -880,7 +942,7 @@
             : `Total dos itens: R$ ${totalLiquido.toFixed(2)}`;
 
         ultimoTextoItensNF = [
-            `ITENS PARA NF-e - ${nomeCli}${docCli} (${ativas.length} pedido(s))`,
+            `ITENS PARA NF-e - ${nomeCli}${docCli}${sufixoMes} (${ativas.length} pedido(s))`,
             "--------------------------------",
             ...listaOrdenada.map(item => {
                 const unitMedio = item.qtd > 0 ? item.subtotal / item.qtd : 0;
@@ -919,7 +981,7 @@
         try {
             await db.collection("clientes").doc(clienteId).update({ saldoDevedor: novoSaldo });
             clienteBuscaCarregadoId = "";
-            if (filtroClienteHistorico === clienteId) await buscarVendasClienteNoFirestore(clienteId);
+            if (filtroClienteHistorico !== "TODOS") await buscarVendasClienteNoFirestore(clienteId);
             carregarHistorico();
         } catch (e) {
             alert("Erro ao atualizar saldo: " + e.message);
@@ -951,6 +1013,9 @@
         document.getElementById("sistemaPrincipal").style.display = "block";
         document.getElementById("infoUsuarioLogado").textContent = `${usuarioLogado.nome} (${usuarioLogado.perfil})`;
         document.getElementById("vendaVendedorExibicao").value = usuarioLogado.nome;
+        filtroMesHistorico = chaveMesAtual();
+        filtrarTabelaPorMes = true;
+        sincronizarControlesMes();
         aplicarPermissoesUI();
         mudarAba("inicio");
         iniciarListeners();
@@ -962,6 +1027,8 @@
         listenersAtivos = false;
         vendasClienteBuscaCache = [];
         clienteBuscaCarregadoId = "";
+        vendasMesBuscaCache = [];
+        mesBuscaCarregadoChave = "";
         filtroClienteHistorico = "TODOS";
         document.getElementById("loginSenha").value = "";
         document.getElementById("sistemaPrincipal").style.display = "none";
@@ -985,6 +1052,7 @@
             preencherSelectVendedoresCliente();
             renderClientes();
         } else if (aba === "historico") {
+            sincronizarControlesMes();
             preencherFiltroClientesHistorico();
             if (filtroClienteHistorico !== "TODOS") await buscarVendasClienteNoFirestore(filtroClienteHistorico);
             carregarHistorico();
@@ -993,11 +1061,36 @@
         }
     }
 
+    function obterVendasDoMesSelecionado(todasVendasMap) {
+        if (!filtroMesHistorico) return [];
+        const base = Array.from(todasVendasMap.values());
+        if (mesBuscaCarregadoChave === filtroMesHistorico) {
+            const mapaMes = new Map();
+            base.forEach(v => {
+                if (obterChaveMesVenda(v) === filtroMesHistorico) mapaMes.set(v.id, v);
+            });
+            vendasMesBuscaCache.forEach(v => mapaMes.set(v.id, v));
+            return Array.from(mapaMes.values());
+        }
+        return base.filter(v => obterChaveMesVenda(v) === filtroMesHistorico);
+    }
+
     function renderHistorico() {
         if (!isAdmin()) return;
+        sincronizarControlesMes();
         preencherFiltroClientesHistorico();
 
-        const fonte = apenasFiados ? fiadosCache.filter(v => !isCancelada(v)) : vendasCache;
+        const todasVendasMap = new Map();
+        vendasCache.forEach(v => todasVendasMap.set(v.id, v));
+        fiadosCache.forEach(v => todasVendasMap.set(v.id, v));
+        if (mesBuscaCarregadoChave === filtroMesHistorico) {
+            vendasMesBuscaCache.forEach(v => todasVendasMap.set(v.id, v));
+        }
+
+        const fonte = apenasFiados
+            ? Array.from(todasVendasMap.values()).filter(v => !isCancelada(v) && v.formaPagamento === "Fiado" && (+(v.saldoDevedor ?? v.total ?? 0) > 0))
+            : Array.from(todasVendasMap.values());
+
         const map = new Map();
         fonte.forEach(v => map.set(v.id, v));
 
@@ -1009,15 +1102,14 @@
             });
         }
 
-        const todasVendasMap = new Map();
-        vendasCache.forEach(v => todasVendasMap.set(v.id, v));
-        fiadosCache.forEach(v => todasVendasMap.set(v.id, v));
-
         const clienteSelecionado = clientesCache.find(c => c.id === filtroClienteHistorico);
         const nomeClienteSelecionado = (clienteSelecionado?.nome || "").trim().toLowerCase();
 
         const vis = Array.from(map.values())
             .filter(v => {
+                if (filtrarTabelaPorMes && filtroMesHistorico && obterChaveMesVenda(v) !== filtroMesHistorico) {
+                    return false;
+                }
                 if (!filtroClienteHistorico || filtroClienteHistorico === "TODOS") return true;
                 if (v.clienteId && v.clienteId === filtroClienteHistorico) return true;
                 if (!v.clienteId && nomeClienteSelecionado) {
@@ -1027,15 +1119,12 @@
             })
             .sort((a, b) => String(b.data || "").localeCompare(String(a.data || "")));
 
-        const mesAtual = new Date().toISOString().slice(0, 7);
+        const vendasMes = obterVendasDoMesSelecionado(todasVendasMap);
         let fat = 0, fatMensal = 0, lucroEstimado = 0;
-
         const mapaCustos = new Map(produtosCache.map(p => [p.id, roundMoney(p.custo)]));
 
-        Array.from(todasVendasMap.values()).forEach(v => {
-            if (isCancelada(v)) return;
-            const refMes = String(v.data || "").slice(0, 7);
-            if (refMes === mesAtual) fatMensal += (+v.total || 0);
+        vendasMes.forEach(v => {
+            if (!isCancelada(v)) fatMensal += (+v.total || 0);
         });
 
         const saldoTotalClientes = clientesCache.reduce((acc, c) => acc + roundMoney(c.saldoDevedor), 0);
@@ -1078,6 +1167,10 @@
             </tr>`;
         }).join("");
 
+        const elTituloMensal = document.getElementById("tituloFatMensal");
+        if (elTituloMensal) {
+            elTituloMensal.textContent = filtroMesHistorico ? `Faturamento (${filtroMesHistorico})` : "Faturamento Mensal";
+        }
         document.getElementById("fatTotal").innerText = `R$ ${fat.toFixed(2)}`;
         document.getElementById("fatMensal").innerText = `R$ ${fatMensal.toFixed(2)}`;
         const elLucroHist = document.getElementById("lucroEstimadoHist");
@@ -1155,6 +1248,7 @@
 
             alert("Nota cancelada, estoque estornado e saldo do cliente atualizado.");
             clienteBuscaCarregadoId = "";
+            mesBuscaCarregadoChave = "";
             if (filtroClienteHistorico !== "TODOS") await buscarVendasClienteNoFirestore(filtroClienteHistorico);
             carregarHistorico();
         } catch (e) {
@@ -1204,6 +1298,7 @@
 
             alert(`${elegiveis.length} venda(s) arquivada(s) em JSON e movida(s) para vendas_arquivo.`);
             clienteBuscaCarregadoId = "";
+            mesBuscaCarregadoChave = "";
             if (filtroClienteHistorico !== "TODOS") await buscarVendasClienteNoFirestore(filtroClienteHistorico);
             carregarHistorico();
         } catch (e) {
@@ -1344,6 +1439,7 @@
             document.getElementById("modalRecibo").classList.add("open");
 
             clienteBuscaCarregadoId = "";
+            mesBuscaCarregadoChave = "";
             if (isAdmin()) {
                 if (filtroClienteHistorico !== "TODOS") await buscarVendasClienteNoFirestore(filtroClienteHistorico);
                 carregarHistorico();
@@ -1397,6 +1493,7 @@
                 }
             });
             clienteBuscaCarregadoId = "";
+            mesBuscaCarregadoChave = "";
             if (filtroClienteHistorico !== "TODOS") await buscarVendasClienteNoFirestore(filtroClienteHistorico);
             carregarHistorico();
         } catch (e) {
@@ -1409,7 +1506,8 @@
     function abrirModalReciboVenda(vendaId) {
         const venda = vendasCache.find(v => v.id === vendaId)
             || fiadosCache.find(v => v.id === vendaId)
-            || vendasClienteBuscaCache.find(v => v.id === vendaId);
+            || vendasClienteBuscaCache.find(v => v.id === vendaId)
+            || vendasMesBuscaCache.find(v => v.id === vendaId);
         if (!venda) return alert("Venda não encontrada.");
         const txt = montarTextoRecibo(venda);
         ultimoReciboTexto = txt;
@@ -1567,6 +1665,27 @@
             if (confirm("Excluir vendedor?")) db.collection("vendedores").doc(btn.dataset.id).delete();
         });
 
+        document.getElementById("filtroMesHistorico").addEventListener("change", async e => {
+            const novoMes = e.target.value || chaveMesAtual();
+            filtroMesHistorico = novoMes;
+            filtrarTabelaPorMes = true;
+            sincronizarControlesMes();
+            await buscarVendasMesNoFirestore(novoMes);
+            renderHistorico();
+        });
+        document.getElementById("btnMesAtualHistorico").addEventListener("click", async () => {
+            filtroMesHistorico = chaveMesAtual();
+            filtrarTabelaPorMes = true;
+            sincronizarControlesMes();
+            await buscarVendasMesNoFirestore(filtroMesHistorico);
+            renderHistorico();
+        });
+        document.getElementById("btnTodosMesesHistorico").addEventListener("click", () => {
+            filtrarTabelaPorMes = !filtrarTabelaPorMes;
+            sincronizarControlesMes();
+            renderHistorico();
+        });
+
         document.getElementById("filtroClienteHistorico").addEventListener("change", async e => {
             filtroClienteHistorico = e.target.value || "TODOS";
             if (filtroClienteHistorico !== "TODOS") await buscarVendasClienteNoFirestore(filtroClienteHistorico);
@@ -1577,7 +1696,14 @@
         document.getElementById("btnArquivar6Meses").addEventListener("click", arquivarVendas6Meses);
         document.getElementById("btnExportarBackup").addEventListener("click", () => {
             if (!isAdmin()) return;
-            const blob = new Blob([JSON.stringify({ vendas: vendasCache, clientes: clientesCache, produtos: produtosCache }, null, 2)], { type: "application/json" });
+            const payload = {
+                mesFiltro: filtroMesHistorico,
+                vendas: vendasCache,
+                vendasMesSelecionado: vendasMesBuscaCache,
+                clientes: clientesCache,
+                produtos: produtosCache
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
             const a = document.createElement("a");
             a.href = URL.createObjectURL(blob);
             a.download = `backup-frazao-${new Date().toISOString().slice(0, 10)}.json`;
